@@ -6,7 +6,7 @@ Voler à vue au-dessus de lieux réels et reconnaissables : suivre une route, re
 ## Décisions
 - **Moteur** : Godot 4.5, rendu mobile, écran en paysage.
 - **Modèle de vol** : JSBSim (C++, LGPL) via une GDExtension (base possible : Q-coder/godotjsbsim), compilée pour Android ARM64 par GitHub Actions. Premier avion : Cessna 172.
-- **Périmètre de départ** : une seule région d'environ 50 × 50 km autour d'un aérodrome (à choisir), puis extension.
+- **Périmètre de départ** : une seule région d'environ 50 × 50 km autour de Quimper (aérodrome de Quimper-Pluguffan), puis extension.
 - **Relief** : altitudes IGN (BD ALTI / RGE ALTI) ou Copernicus, en heightmaps par tuile.
 - **Sol** : orthophotos IGN (licence ouverte), 1 à 2 m/pixel en vol, plus fin près des aérodromes.
 - **Routes, voies ferrées, rivières** : OpenStreetMap, tracées en vectoriel par-dessus la photo.

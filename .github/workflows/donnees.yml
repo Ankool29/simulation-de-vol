@@ -1,0 +1,26 @@
+# Prépare les données de décor (IGN) et les publie dans une release « donnees-<zone> ».
+name: Données de décor
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/preparer_zone.py"
+      - "tools/zone_*.json"
+permissions:
+  contents: write
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparation
+        run: |
+          pip install pyproj
+          python tools/preparer_zone.py tools/zone_quimper.json | tee resume.txt
+          tail -n 1 resume.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view donnees-quimper >/dev/null 2>&1 || gh release create donnees-quimper --title "Données : Quimper" --notes "Orthophotos et altitudes IGN (licence ouverte Etalab)."
+          gh release upload donnees-quimper data/quimper.zip resume.txt --clobber
