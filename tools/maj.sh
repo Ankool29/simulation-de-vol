@@ -1,13 +1,18 @@
 #!/data/data/com.termux/files/usr/bin/sh
-# maj <projet> : clone le dépôt Ankool29/<projet> dans ~/storage/shared/Godot s'il manque, sinon le met à jour.
-# maj (sans argument) : met à jour tous les projets du dossier.
-cd ~/storage/shared/Godot || { echo "Dossier ~/storage/shared/Godot introuvable (lancer termux-setup-storage)"; exit 1; }
-if [ -z "$1" ]; then
-  for d in */; do
-    [ -d "$d.git" ] && echo "== ${d%/}" && git -C "$d" pull --ff-only
-  done
-elif [ -d "$1/.git" ]; then
-  git -C "$1" pull --ff-only && echo "OK : $1 à jour. Ouvre-le dans Godot puis ▶."
+# maj <projet> : met à jour (ou clone la première fois) le dépôt Ankool29/<projet>
+# dans ~/projets/<projet>, puis copie les fichiers (sans .git) dans ~/storage/shared/Godot/<projet>,
+# le dossier ouvert par l'éditeur Godot. Même commande pour tous les projets, première fois comprise.
+P="$1"
+[ -z "$P" ] && { echo "Usage : maj <projet>   (ex. : maj simulation-de-vol)"; ls ~/projets 2>/dev/null; exit 1; }
+SRC="$HOME/projets/$P"
+DEST="$HOME/storage/shared/Godot/$P"
+[ -d "$HOME/storage/shared" ] || { echo "Stockage non relié : lance termux-setup-storage"; exit 1; }
+mkdir -p "$HOME/projets"
+if [ -d "$SRC/.git" ]; then
+  git -C "$SRC" pull --ff-only || exit 1
 else
-  git clone "https://github.com/Ankool29/$1" && echo "OK : $1 cloné. Dans Godot : Importer > $1/project.godot."
+  git clone --depth 1 "https://github.com/Ankool29/$P" "$SRC" || exit 1
 fi
+mkdir -p "$DEST"
+tar -C "$SRC" --exclude=.git -cf - . | tar -C "$DEST" -xf - || exit 1
+echo "OK : $P à jour dans Godot/$P. Dans Godot : ▶ (première fois : Importer > $P/project.godot)."
