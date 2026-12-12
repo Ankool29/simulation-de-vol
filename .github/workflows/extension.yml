@@ -34,13 +34,22 @@ jobs:
       - name: Extension
         run: |
           cd extension
-          scons -j4 platform=android arch=arm64 target=template_debug disable_exceptions=no ndk_version="$(basename "$NDK")" jsbsim_build=jsbsim/build-android | tail -2
-          scons -j4 platform=linux arch=x86_64 target=template_debug disable_exceptions=no jsbsim_build=jsbsim/build-linux | tail -2
+          scons -j4 platform=android arch=arm64 target=template_debug disable_exceptions=no ndk_version="$(basename "$NDK")" jsbsim_build=jsbsim/build-android > ../journal.txt 2>&1 || { tail -60 ../journal.txt; exit 1; }
+          scons -j4 platform=linux arch=x86_64 target=template_debug disable_exceptions=no jsbsim_build=jsbsim/build-linux >> ../journal.txt 2>&1 || { tail -60 ../journal.txt; exit 1; }
           "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" ../bin/libvol.android.arm64.so
           strip ../bin/libvol.linux.x86_64.so
           echo "Dépendances de la bibliothèque Android :"
-          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d ../bin/libvol.android.arm64.so | grep NEEDED
-          ls -la ../bin
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d ../bin/libvol.android.arm64.so | grep NEEDED | tee -a ../journal.txt
+          ls -la ../bin | tee -a ../journal.txt
+      - name: Journal (release « ci-journal », lisible sans compte)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          touch journal.txt
+          tail -c 200000 journal.txt > journal-extension.txt
+          gh release view ci-journal >/dev/null 2>&1 || gh release create ci-journal --title "Journaux de CI" --notes "Journaux de compilation."
+          gh release upload ci-journal journal-extension.txt --clobber
       - name: Enregistrement dans le dépôt
         run: |
           git config user.name "github-actions"
