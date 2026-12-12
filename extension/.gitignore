@@ -2,3 +2,4 @@ godot-cpp/
 jsbsim/
 *.os
 *.o
+.sconsign.dblite
