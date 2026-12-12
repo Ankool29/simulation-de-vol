@@ -6,7 +6,7 @@
 - Commandes tactiles multi-doigts : manche (rappel au neutre), gaz, palonnier, freins, trim, volets 0/10/20/30°.
 - Vues poursuite et cockpit, quatre instruments 2D ; caméra libre par bouton (simulation en pause).
 - Sol : altitude interpolée du relief transmise à JSBSim à chaque pas ; crash (choc, inclinaison, enfoncement) -> retour au départ.
-- Aides pour l'écran tactile : tenue d'axe au roulage quand le palonnier est relâché ; stabilisateur de roulis du pilote automatique du modèle quand le manche latéral est au neutre en vol (désactivables dans `reglages.json`).
+- Aides pour l'écran tactile (désactivables et réglables dans `reglages.json`) : manche avec zone morte, courbe progressive et autorité limitée ; tenue d'axe au roulage quand le palonnier est relâché ; en vol, manche latéral au neutre -> stabilisateur de roulis du modèle, manche au neutre en tangage -> tenue d'assiette (PID, ±10°) avec protection décrochage sous 55 kt.
 
 ## Hors étape
 Météo, vent, radio, navigation, autres avions, cockpit 3D, collisions avec bâtiments et arbres.

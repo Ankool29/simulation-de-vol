@@ -18,6 +18,9 @@ var _convergence := 0.0
 var _helice: Node3D
 var _attente_crash := 0.0
 var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
+var _assiette_tenue := 0.0  # aide au pilotage : assiette (rad) tenue quand le manche est au neutre en tangage
+var _integrale := 0.0
+var _profondeur := 0.0  # dernière commande de profondeur envoyée
 
 
 static func disponible() -> bool:
@@ -55,6 +58,8 @@ func recommencer() -> void:
 	commandes.gaz = 0.0
 	commandes.volets = 0.0
 	commandes.trim = 0.0
+	_integrale = 0.0
+	_profondeur = 0.0
 	_attente_crash = 0.0
 	_lire_etat()
 	_cap_tenu = mesures.cap_deg
@@ -68,8 +73,24 @@ func _physics_process(delta: float) -> void:
 		if _attente_crash <= 0.0:
 			recommencer()
 		return
-	_fdm.ecrire("fcs/aileron-cmd-norm", commandes.manche_x)
-	_fdm.ecrire("fcs/elevator-cmd-norm", commandes.manche_y)
+	var r := _reglages
+	var lat := _courbe(commandes.manche_x, r.zone_morte, r.autorite_ailerons)
+	var tang := _courbe(commandes.manche_y, r.zone_morte, r.autorite_profondeur)
+	var theta: float = _fdm.lire("attitude/theta-rad")
+	if r.aide_pilotage and tang == 0.0 and not mesures.au_sol:
+		# tenue d'assiette (PID) : profondeur positive = piquer
+		# assiette tenue limitée, et rabaissée sous la vitesse mini (protection décrochage)
+		var cible := clampf(_assiette_tenue, deg_to_rad(-float(r.assiette_max)), deg_to_rad(float(r.assiette_max)))
+		cible -= deg_to_rad(maxf(float(r.vitesse_mini_kt) - mesures.vitesse_kt, 0.0) * 0.8)
+		var e := theta - cible
+		_integrale = clampf(_integrale + e * delta * float(r.tenue_ki), -0.6, 0.6)
+		_profondeur = clampf(e * float(r.tenue_kp) + _integrale + _fdm.lire("velocities/q-rad_sec") * float(r.tenue_kd), -1.0, 1.0)
+	else:
+		_assiette_tenue = theta
+		_integrale = tang
+		_profondeur = tang
+	_fdm.ecrire("fcs/aileron-cmd-norm", lat)
+	_fdm.ecrire("fcs/elevator-cmd-norm", _profondeur)
 	var palonnier: float = commandes.palonnier
 	if commandes.palonnier != 0.0 or not mesures.au_sol:
 		_cap_tenu = mesures.cap_deg
@@ -78,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	_fdm.ecrire("fcs/rudder-cmd-norm", -palonnier)  # dans ce modèle JSBSim, positif = nez à gauche
 	_fdm.ecrire("fcs/steer-cmd-norm", -palonnier)
 	# aide au pilotage : manche latéral au neutre en vol -> stabilisateur de roulis du pilote automatique du modèle
-	var stabilise: bool = _reglages.aide_pilotage and absf(commandes.manche_x) < 0.05 and not mesures.au_sol
+	var stabilise: bool = _reglages.aide_pilotage and lat == 0.0 and not mesures.au_sol
 	_fdm.ecrire("ap/attitude_hold", 1.0 if stabilise else 0.0)
 	_fdm.ecrire("fcs/throttle-cmd-norm", commandes.gaz)
 	_fdm.ecrire("fcs/flap-cmd-norm", commandes.volets)
@@ -89,6 +110,15 @@ func _physics_process(delta: float) -> void:
 	_fdm.avancer(delta)
 	_lire_etat()
 	_verifier_crash()
+
+
+## Zone morte au centre puis courbe progressive (fin autour du neutre), limitée à `autorite`.
+func _courbe(v: float, zone: float, autorite: float) -> float:
+	var a := absf(v)
+	if a < zone:
+		return 0.0
+	var x := (a - zone) / (1.0 - zone)
+	return signf(v) * (0.3 * x + 0.7 * x * x * x) * autorite
 
 
 func _process(delta: float) -> void:

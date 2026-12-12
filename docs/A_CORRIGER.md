@@ -11,3 +11,5 @@
 - Étape 4 : l'aide au roulage oscille de quelques degrés pendant l'accélération (gain à régler après essais).
 - Étape 4 : pas de collision avec bâtiments ni arbres ; un crash ramène toujours au départ.
 - Étape 4 : les fichiers .xml de jsbsim/ devront être ajoutés au filtre d'export pour un APK.
+- Étape 4 : en vol manche lâché, le cap dérive lentement vers la droite (environ 1° toutes les 5 s, effet moteur non compensé).
+- Étape 4 (corrigé) : profondeur inversée sur le manche tactile.

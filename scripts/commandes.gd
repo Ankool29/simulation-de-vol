@@ -106,7 +106,7 @@ func _glisser(nom: String, p: Vector2) -> void:
 		_manche_pos = (p - _manche_centre).limit_length(_manche_rayon)
 		var v := _manche_pos / _manche_rayon
 		avion.commandes.manche_x = v.x
-		avion.commandes.manche_y = v.y  # tirer vers soi (vers le bas) = cabrer (profondeur négative)
+		avion.commandes.manche_y = -v.y  # tirer vers soi (doigt vers le bas, y écran positif) = cabrer = profondeur négative
 	elif nom == "gaz":
 		var r: Rect2 = _zones.gaz
 		avion.commandes.gaz = clampf(1.0 - (p.y - r.position.y - 20) / (r.size.y - 40), 0.0, 1.0)
