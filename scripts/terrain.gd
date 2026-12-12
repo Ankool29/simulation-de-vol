@@ -41,7 +41,8 @@ func construire(dossier: String, lod: Dictionary) -> void:
 			var mat := _materiau(Image.load_from_file(base + ".jpg"))
 			var origine := Vector3(i * tuile_m - taille / 2, 0, j * tuile_m - taille / 2)
 			var pas := int(lod.pas_loin)
-			_instance(h, 0, 0, (n - 1) / pas + 1, pas, mat, origine).visibility_range_begin = bascule
+			var loin := _instance(h, 0, 0, (n - 1) / pas + 1, pas, mat, origine)
+			loin.visibility_range_begin = bascule
 			for sj in sous:
 				for si in sous:
 					var m: StandardMaterial3D = mat.duplicate()
@@ -49,7 +50,7 @@ func construire(dossier: String, lod: Dictionary) -> void:
 					m.uv1_offset = Vector3(float(si) / sous, float(sj) / sous, 0.0)
 					var o := origine + Vector3(si, 0, sj) * (tuile_m / sous)
 					var mi := _instance(h, si * pts, sj * pts, pts + 1, 1, m, o)
-					mi.visibility_range_end = bascule
+					mi.visibility_parent = mi.get_path_to(loin)  # visible exactement quand la maille lointaine est cachée
 					_sous_tuiles[Vector2i(i * sous + si, j * sous + sj)] = mi
 
 
