@@ -1,0 +1,50 @@
+# Compile l'extension « vol » (JSBSim + godot-cpp, une seule .so autonome) pour Android arm64 et Linux x86_64,
+# puis enregistre les bibliothèques dans bin/ (le téléphone les récupère avec le reste du projet).
+name: Extension JSBSim
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "extension/src/**"
+      - "extension/SConstruct"
+      - ".github/workflows/extension.yml"
+permissions:
+  contents: write
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances
+        run: |
+          pip install scons
+          cd extension
+          git clone -q --depth 1 -b 4.5 https://github.com/godotengine/godot-cpp
+          git clone -q --depth 1 -b v1.3.3 https://github.com/JSBSim-Team/jsbsim
+      - name: JSBSim (Android et Linux, statique)
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}"
+          echo "NDK=$NDK" >> "$GITHUB_ENV"
+          cd extension/jsbsim
+          OPTS="-G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_DOCS=OFF -DBUILD_PYTHON_MODULE=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+          cmake -S . -B build-android $OPTS -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static > /dev/null
+          ninja -C build-android libJSBSim | tail -1
+          cmake -S . -B build-linux $OPTS > /dev/null
+          ninja -C build-linux libJSBSim | tail -1
+      - name: Extension
+        run: |
+          cd extension
+          scons -j4 platform=android arch=arm64 target=template_debug disable_exceptions=no ndk_version="$(basename "$NDK")" jsbsim_build=jsbsim/build-android | tail -2
+          scons -j4 platform=linux arch=x86_64 target=template_debug disable_exceptions=no jsbsim_build=jsbsim/build-linux | tail -2
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" ../bin/libvol.android.arm64.so
+          strip ../bin/libvol.linux.x86_64.so
+          echo "Dépendances de la bibliothèque Android :"
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d ../bin/libvol.android.arm64.so | grep NEEDED
+          ls -la ../bin
+      - name: Enregistrement dans le dépôt
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add bin/libvol.android.arm64.so bin/libvol.linux.x86_64.so
+          git commit -m "Extension JSBSim compilée (Android arm64, Linux x86_64)" || exit 0
+          git pull --rebase -q && git push

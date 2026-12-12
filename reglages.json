@@ -2,9 +2,18 @@
   "zone": "quimper",
   "version_donnees": 4,
   "url_donnees": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-quimper/quimper.zip",
-  "brouillard": 0.00006,
-  "lod": { "pas_loin": 4, "distance_bascule": 3500, "rayon_hd": 1200, "marge_hd": 300 },
-  "decor": { "distance_batiments": 4000, "distance_arbres": 2500, "distance_arbres_detail": 900 },
+  "brouillard": 6e-05,
+  "lod": {
+    "pas_loin": 4,
+    "distance_bascule": 3500,
+    "rayon_hd": 1200,
+    "marge_hd": 300
+  },
+  "decor": {
+    "distance_batiments": 4000,
+    "distance_arbres": 2500,
+    "distance_arbres_detail": 900
+  },
   "camera": {
     "altitude_depart": 900,
     "vitesse_rotation": 0.004,
@@ -12,5 +21,26 @@
     "vitesse_altitude": 0.01,
     "altitude_min_sol": 20,
     "altitude_max": 6000
+  },
+  "avion": {
+    "modele": "c172x",
+    "frequence": 120,
+    "depart_lat": 47.975649,
+    "depart_lon": -4.184928,
+    "depart_cap": 93.2,
+    "hauteur_roues_ft": 4.6,
+    "aide_roulage": true,
+    "aide_roulage_gain": 0.15,
+    "aide_pilotage": true
+  },
+  "camera_avion": {
+    "distance": 14.0,
+    "hauteur": 4.0,
+    "lissage": 4.0,
+    "oeil_cockpit": [
+      -0.3,
+      0.66,
+      -0.45
+    ]
   }
 }

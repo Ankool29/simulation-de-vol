@@ -1,0 +1,13 @@
+# Extension « vol » : JSBSim (lié statiquement) exposé à Godot par la classe JSBSimFDM.
+# Dépendances clonées à côté par la CI (ignorées par git) :
+#   godot-cpp (branche 4.5) et jsbsim (compilé en libJSBSim.a statique, PIC).
+# scons platform=android arch=arm64 target=template_debug disable_exceptions=no jsbsim_build=<dossier build>
+env = SConscript("godot-cpp/SConstruct")
+jsb = ARGUMENTS.get("jsbsim", "jsbsim")
+jsb_build = ARGUMENTS.get("jsbsim_build", jsb + "/build")
+env.Append(CPPPATH=["src/", jsb + "/src/", jsb_build + "/src/"])
+env.Append(LIBPATH=[jsb_build + "/src/"])
+env.Prepend(LIBS=["JSBSim"])
+env.Append(LINKFLAGS=["-static-libstdc++"])  # une seule .so autonome (l'éditeur Android ne copie que celle-ci)
+lib = env.SharedLibrary("../bin/libvol.{}.{}{}".format(env["platform"], env["arch"], env["SHLIBSUFFIX"]), Glob("src/*.cpp"))
+Default(lib)

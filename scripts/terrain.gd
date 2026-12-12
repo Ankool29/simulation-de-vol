@@ -9,6 +9,8 @@ var tuile_m := 0.0
 var n := 0
 var tuiles := 0
 var sous := 1
+var centre_x := 0.0  # centre de la zone en Lambert 93 (double précision)
+var centre_y := 0.0
 var _dossier := ""
 var _hauteurs := {}  # Vector2i(i, j) -> PackedFloat32Array
 var _sous_tuiles := {}  # Vector2i(si, sj) global -> MeshInstance3D
@@ -29,6 +31,8 @@ func construire(dossier: String, lod: Dictionary) -> void:
 	n = int(index.alti_pts)
 	tuiles = int(index.tuiles)
 	sous = int(index.get("sous_tuiles", 1))
+	centre_x = float(index.origine_l93[0]) + taille / 2
+	centre_y = float(index.origine_l93[1]) - taille / 2
 	_rayon_hd = float(lod.rayon_hd)
 	_marge_hd = float(lod.marge_hd)
 	var bascule := float(lod.distance_bascule)
@@ -87,6 +91,27 @@ func hauteur(p: Vector3) -> float:
 	var c := clampi(roundi((x - i * tuile_m) / ecart), 0, n - 1)
 	var r := clampi(roundi((z - j * tuile_m) / ecart), 0, n - 1)
 	return h[r * n + c]
+
+
+## Altitude du sol interpolée (bilinéaire), pour les roues de l'avion.
+func hauteur_lisse(p: Vector3) -> float:
+	var x := clampf(p.x + taille / 2, 0.0, taille - 0.01)
+	var z := clampf(p.z + taille / 2, 0.0, taille - 0.01)
+	var i := int(x / tuile_m)
+	var j := int(z / tuile_m)
+	var h: PackedFloat32Array = _hauteurs.get(Vector2i(i, j), PackedFloat32Array())
+	if h.is_empty():
+		return 0.0
+	var ecart := tuile_m / (n - 1)
+	var fc := (x - i * tuile_m) / ecart
+	var fr := (z - j * tuile_m) / ecart
+	var c := mini(int(fc), n - 2)
+	var r := mini(int(fr), n - 2)
+	var tc := fc - c
+	var tr := fr - r
+	var haut := lerpf(h[r * n + c], h[r * n + c + 1], tc)
+	var bas := lerpf(h[(r + 1) * n + c], h[(r + 1) * n + c + 1], tc)
+	return lerpf(haut, bas, tr)
 
 
 func _charger_hd(cle: Vector2i) -> void:

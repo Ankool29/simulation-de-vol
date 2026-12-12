@@ -1,0 +1,204 @@
+class_name Avion
+extends Node3D
+## Avion piloté par JSBSim (extension « vol », classe JSBSimFDM) : commandes -> JSBSim, JSBSim -> position et attitude.
+## L'origine du nœud est le centre de gravité ; avant = -Z, haut = +Y.
+
+const PIEDS := 0.3048
+
+signal message(texte: String)
+
+var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0}
+var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "au_sol": true}
+var gele := false  # vrai en caméra libre : la simulation est en pause
+
+var _fdm: RefCounted
+var _terrain: Terrain
+var _reglages: Dictionary
+var _convergence := 0.0
+var _helice: Node3D
+var _attente_crash := 0.0
+var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
+
+
+static func disponible() -> bool:
+	return ClassDB.class_exists("JSBSimFDM")
+
+
+func preparer(terrain: Terrain, reglages: Dictionary) -> bool:
+	_terrain = terrain
+	_reglages = reglages
+	_construire_modele()
+	var racine := _copier_donnees_jsbsim()
+	_fdm = ClassDB.instantiate("JSBSimFDM")
+	if not _fdm.charger(racine, reglages.modele, 1.0 / float(reglages.frequence)):
+		return false
+	_convergence = Geo.convergence(reglages.depart_lat, reglages.depart_lon)
+	recommencer()
+	return true
+
+
+func recommencer() -> void:
+	var r := _reglages
+	var p := Geo.vers_jeu(r.depart_lat, r.depart_lon, _terrain.centre_x, _terrain.centre_y)
+	var sol := _terrain.hauteur_lisse(Vector3(p.x, 0, p.y)) / PIEDS
+	_fdm.ecrire("ic/lat-geod-deg", r.depart_lat)
+	_fdm.ecrire("ic/long-gc-deg", r.depart_lon)
+	_fdm.ecrire("ic/terrain-elevation-ft", sol)
+	_fdm.ecrire("ic/h-agl-ft", float(r.hauteur_roues_ft))
+	_fdm.ecrire("ic/psi-true-deg", r.depart_cap)
+	_fdm.ecrire("ic/theta-deg", 0.0)
+	_fdm.ecrire("ic/phi-deg", 0.0)
+	_fdm.ecrire("ic/vc-kts", 0.0)
+	_fdm.initialiser()
+	_fdm.ecrire("propulsion/set-running", -1)
+	_fdm.ecrire("fcs/mixture-cmd-norm", 1.0)
+	commandes.gaz = 0.0
+	commandes.volets = 0.0
+	commandes.trim = 0.0
+	_attente_crash = 0.0
+	_lire_etat()
+	_cap_tenu = mesures.cap_deg
+
+
+func _physics_process(delta: float) -> void:
+	if _fdm == null or gele:
+		return
+	if _attente_crash > 0.0:
+		_attente_crash -= delta
+		if _attente_crash <= 0.0:
+			recommencer()
+		return
+	_fdm.ecrire("fcs/aileron-cmd-norm", commandes.manche_x)
+	_fdm.ecrire("fcs/elevator-cmd-norm", commandes.manche_y)
+	var palonnier: float = commandes.palonnier
+	if commandes.palonnier != 0.0 or not mesures.au_sol:
+		_cap_tenu = mesures.cap_deg
+	elif _reglages.aide_roulage:
+		palonnier = clampf(wrapf(_cap_tenu - mesures.cap_deg, -180.0, 180.0) * float(_reglages.aide_roulage_gain), -1.0, 1.0)
+	_fdm.ecrire("fcs/rudder-cmd-norm", -palonnier)  # dans ce modèle JSBSim, positif = nez à gauche
+	_fdm.ecrire("fcs/steer-cmd-norm", -palonnier)
+	# aide au pilotage : manche latéral au neutre en vol -> stabilisateur de roulis du pilote automatique du modèle
+	var stabilise: bool = _reglages.aide_pilotage and absf(commandes.manche_x) < 0.05 and not mesures.au_sol
+	_fdm.ecrire("ap/attitude_hold", 1.0 if stabilise else 0.0)
+	_fdm.ecrire("fcs/throttle-cmd-norm", commandes.gaz)
+	_fdm.ecrire("fcs/flap-cmd-norm", commandes.volets)
+	_fdm.ecrire("fcs/pitch-trim-cmd-norm", commandes.trim)
+	_fdm.ecrire("fcs/left-brake-cmd-norm", commandes.freins)
+	_fdm.ecrire("fcs/right-brake-cmd-norm", commandes.freins)
+	_fdm.ecrire("position/terrain-elevation-asl-ft", _terrain.hauteur_lisse(position) / PIEDS)
+	_fdm.avancer(delta)
+	_lire_etat()
+	_verifier_crash()
+
+
+func _process(delta: float) -> void:
+	if _helice:
+		_helice.rotate_z(mesures.regime / 60.0 * TAU * delta * 0.13)  # ralenti visuel (effet stroboscopique)
+
+
+func _lire_etat() -> void:
+	var p := Geo.vers_jeu(_fdm.lire("position/lat-geod-deg"), _fdm.lire("position/long-gc-deg"), _terrain.centre_x, _terrain.centre_y)
+	position = Vector3(p.x, _fdm.lire("position/h-sl-ft") * PIEDS, p.y)
+	var cap: float = _fdm.lire("attitude/psi-rad") + _convergence
+	basis = Basis(Vector3.UP, -cap) * Basis(Vector3.RIGHT, _fdm.lire("attitude/theta-rad")) * Basis(Vector3.FORWARD, _fdm.lire("attitude/phi-rad"))
+	mesures.vitesse_kt = _fdm.lire("velocities/vc-kts")
+	mesures.altitude_ft = _fdm.lire("position/h-sl-ft")
+	mesures.cap_deg = fposmod(rad_to_deg(_fdm.lire("attitude/psi-rad")), 360.0)
+	mesures.vario_ftmin = _fdm.lire("velocities/h-dot-fps") * 60.0
+	mesures.hauteur_sol_ft = _fdm.lire("position/h-agl-ft")
+	mesures.regime = _fdm.lire("propulsion/engine/engine-rpm")
+	mesures.au_sol = _fdm.lire("gear/unit[0]/WOW") > 0.5 or _fdm.lire("gear/unit[1]/WOW") > 0.5 or _fdm.lire("gear/unit[2]/WOW") > 0.5
+
+
+func _verifier_crash() -> void:
+	var agl: float = mesures.hauteur_sol_ft
+	var phi := absf(rad_to_deg(_fdm.lire("attitude/phi-rad")))
+	var theta := absf(rad_to_deg(_fdm.lire("attitude/theta-rad")))
+	var trop_bas: bool = agl < float(_reglages.hauteur_roues_ft) + 1.0
+	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < -900.0)):
+		_attente_crash = 2.0
+		message.emit("Crash ! Retour au départ…")
+
+
+## JSBSim lit des fichiers réels : copie de res://jsbsim vers user://jsbsim (fonctionne aussi une fois exporté).
+func _copier_donnees_jsbsim() -> String:
+	_copier_dossier("res://jsbsim", "user://jsbsim")
+	return ProjectSettings.globalize_path("user://jsbsim")
+
+
+func _copier_dossier(source: String, cible: String) -> void:
+	DirAccess.make_dir_recursive_absolute(cible)
+	var d := DirAccess.open(source)
+	if d == null:
+		return
+	for f in d.get_files():
+		var contenu := FileAccess.get_file_as_bytes(source.path_join(f))
+		var sortie := FileAccess.open(cible.path_join(f), FileAccess.WRITE)
+		sortie.store_buffer(contenu)
+		sortie.close()
+	for sous in d.get_directories():
+		_copier_dossier(source.path_join(sous), cible.path_join(sous))
+
+
+## Cessna simplifié généré en code (dimensions approchées du C172, en mètres, origine au centre de gravité).
+func _construire_modele() -> void:
+	var blanc := StandardMaterial3D.new()
+	blanc.albedo_color = Color(0.93, 0.93, 0.9)
+	blanc.roughness = 0.5
+	var rouge := StandardMaterial3D.new()
+	rouge.albedo_color = Color(0.7, 0.12, 0.1)
+	var sombre := StandardMaterial3D.new()
+	sombre.albedo_color = Color(0.12, 0.12, 0.13)
+	var vitre := StandardMaterial3D.new()
+	vitre.albedo_color = Color(0.25, 0.35, 0.45)
+	vitre.roughness = 0.1
+	_piece(_boite(1.1, 1.3, 2.6), Vector3(0, 0.05, -0.4), blanc)  # cabine
+	_piece(_boite(1.12, 0.55, 1.4), Vector3(0, 0.5, -0.6), vitre)  # vitres
+	_piece(_boite(0.9, 0.9, 1.1), Vector3(0, -0.1, -2.2), blanc)  # capot moteur
+	var queue := CylinderMesh.new()
+	queue.top_radius = 0.12
+	queue.bottom_radius = 0.55
+	queue.height = 4.0
+	_piece(queue, Vector3(0, 0.15, 2.8), blanc, Vector3(-90, 0, 0))
+	_piece(_boite(11.0, 0.16, 1.5), Vector3(0, 0.82, -0.4), blanc)  # aile haute
+	_piece(_boite(0.6, 0.17, 1.52), Vector3(5.2, 0.82, -0.4), rouge)  # saumons
+	_piece(_boite(0.6, 0.17, 1.52), Vector3(-5.2, 0.82, -0.4), rouge)
+	_piece(_boite(3.4, 0.08, 0.9), Vector3(0, 0.25, 4.4), blanc)  # stabilisateur
+	_piece(_boite(0.08, 1.5, 1.1), Vector3(0, 0.95, 4.45), rouge)  # dérive
+	for x in [-1.0, 1.0]:
+		_piece(_boite(0.06, 1.3, 0.08), Vector3(x * 1.4, 0.15, -0.3), blanc, Vector3(0, 0, x * -48))  # haubans
+		_piece(_boite(0.08, 0.7, 0.12), Vector3(x * 0.9, -0.85, 0.4), sombre, Vector3(0, 0, x * 35))  # jambes de train
+		_piece(_roue(), Vector3(x * 1.15, -1.06, 0.45), sombre, Vector3(0, 0, 90))
+	_piece(_boite(0.08, 0.6, 0.1), Vector3(0, -0.85, -1.9), sombre)
+	_piece(_roue(), Vector3(0, -1.06, -1.95), sombre, Vector3(0, 0, 90))
+	_helice = Node3D.new()
+	_helice.position = Vector3(0, -0.1, -2.8)
+	add_child(_helice)
+	var pale := MeshInstance3D.new()
+	pale.mesh = _boite(1.9, 0.12, 0.04)
+	pale.material_override = sombre
+	_helice.add_child(pale)
+
+
+func _piece(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.material_override = mat
+	add_child(mi)
+
+
+func _boite(x: float, y: float, z: float) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = Vector3(x, y, z)
+	return b
+
+
+func _roue() -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.25
+	c.bottom_radius = 0.25
+	c.height = 0.15
+	c.radial_segments = 12
+	return c

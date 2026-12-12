@@ -23,6 +23,6 @@ func _scripts(dossier: String) -> Array:
 		if f.ends_with(".gd"):
 			liste.append(dossier.path_join(f))
 	for sous in d.get_directories():
-		if not sous.begins_with("."):
+		if not sous.begins_with(".") and not FileAccess.file_exists(dossier.path_join(sous).path_join(".gdignore")):
 			liste.append_array(_scripts(dossier.path_join(sous)))
 	return liste

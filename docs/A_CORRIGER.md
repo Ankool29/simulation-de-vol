@@ -8,3 +8,6 @@
 - Étape 3 : fenêtres aussi sur les pignons, parfois coupées.
 - Étape 2 : lignes électriques à 22 m du sol, sans flèche entre pylônes.
 - Étape 2 : arbres posés à l'altitude interpolée, peuvent flotter ou s'enfoncer légèrement sur les pentes.
+- Étape 4 : l'aide au roulage oscille de quelques degrés pendant l'accélération (gain à régler après essais).
+- Étape 4 : pas de collision avec bâtiments ni arbres ; un crash ramène toujours au départ.
+- Étape 4 : les fichiers .xml de jsbsim/ devront être ajoutés au filtre d'export pour un APK.

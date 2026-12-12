@@ -1,0 +1,4 @@
+godot-cpp/
+jsbsim/
+*.os
+*.o
