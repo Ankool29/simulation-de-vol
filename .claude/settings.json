@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/*.png)",
+      "Read(./**/*.jpg)",
+      "Read(./**/*.webp)",
+      "Read(./**/*.tif)",
+      "Read(./**/*.bil)",
+      "Read(./**/*.raw)",
+      "Read(./**/*.pbf)",
+      "Read(./**/*.glb)",
+      "Read(./**/*.import)",
+      "Read(./**/*.res)",
+      "Read(./**/*.bin)",
+      "Read(./data/**)",
+      "Read(./tools/cache/**)"
+    ]
+  }
+}

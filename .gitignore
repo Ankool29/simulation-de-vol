@@ -1,0 +1,7 @@
+.godot/
+*.import.tmp
+__pycache__/
+/export/
+*.apk
+/data/
+/tools/cache/

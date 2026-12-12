@@ -1,0 +1,19 @@
+# Vérification des scripts GDScript à chaque push (Godot sans écran).
+name: Vérification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_linux.x86_64.zip
+          unzip -q godot.zip && mv Godot_v4.5-stable_linux.x86_64 godot
+      - name: Import
+        run: timeout 300 ./godot --headless --import --path . || true
+      - name: Scripts
+        run: ./godot --headless --path . -s res://tools/verif.gd
