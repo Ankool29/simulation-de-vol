@@ -18,7 +18,12 @@ Godot 4.5, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur pa
 - Décor en tuiles chargées autour de l'avion, avec niveaux de détail ; monde recentré sur l'avion (floating origin).
 
 ## Plan du code
-(vide pour l'instant, à tenir à jour à chaque étape)
+- `reglages.json` : zone, adresse des données, brouillard, niveaux de détail, réglages de la caméra.
+- `scripts/main.gd` : scène de l'étape 1 (ciel, soleil, brouillard, texte d'info), enchaîne données → relief → caméra. Scène : `scenes/main.tscn`.
+- `scripts/donnees.gd` (`Donnees`) : télécharge l'archive de la zone (release `donnees-<zone>`) une fois, l'extrait dans `user://zones/<zone>/`.
+- `scripts/terrain.gd` (`Terrain`) : tuiles de relief (maillage depuis les altitudes, texture orthophoto, 2 niveaux de détail par `visibility_range`), `hauteur(p)`. Repère : x est, z sud, zone centrée sur l'origine.
+- `scripts/camera_libre.gd` (`CameraLibre`) : survol au doigt (1 doigt vue, pincer avancer, 2 doigts altitude).
+- `tools/preparer_zone.py` + `tools/zone_<nom>.json` : WMS IGN (Lambert 93) → `data/<nom>.zip` ; lancé par `.github/workflows/donnees.yml`, qui publie la release.
 
 ## Ailleurs
 - `docs/CONCEPTION.md` : décisions. `docs/ETAPEx.md` : cahiers d'étape (lis seulement celui en cours). `docs/A_CORRIGER.md` : défauts connus.
