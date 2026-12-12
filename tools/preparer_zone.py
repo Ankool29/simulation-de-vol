@@ -374,7 +374,7 @@ def reperes(zone, z):
         nature = (p.get("nature") or "")
         natures[nature] += 1
         c = centre(f)
-        if "château" not in nature.lower() and "chateau" not in nature.lower() or not c:
+        if nature.strip().lower() not in ("château d'eau", "chateau d'eau") or not c:  # pas les réservoirs au sol
             continue
         diametre = max(2 * math.sqrt(c[2].area / math.pi), 8.0) if c[2].area > 0 else 12.0
         u, v = zone.uv(c[0], c[1])
