@@ -5,6 +5,7 @@
 env = SConscript("godot-cpp/SConstruct")
 jsb = ARGUMENTS.get("jsbsim", "jsbsim")
 jsb_build = ARGUMENTS.get("jsbsim_build", jsb + "/build")
+jsb, jsb_build = Dir(jsb).abspath, Dir(jsb_build).abspath
 env.Append(CPPPATH=["src/", jsb + "/src/", jsb_build + "/src/"])
 env.Append(LIBPATH=[jsb_build + "/src/"])
 env.Prepend(LIBS=["JSBSim"])

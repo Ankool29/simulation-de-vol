@@ -31,10 +31,12 @@ jobs:
           ninja -C build-android libJSBSim | tail -1
           cmake -S . -B build-linux $OPTS > /dev/null
           ninja -C build-linux libJSBSim | tail -1
+          find build-android build-linux -name "*.a" | tee ../../journal-libs.txt
       - name: Extension
         run: |
           cd extension
-          scons -j4 platform=android arch=arm64 target=template_debug disable_exceptions=no ndk_version="$(basename "$NDK")" jsbsim_build=jsbsim/build-android > ../journal.txt 2>&1 || { tail -60 ../journal.txt; exit 1; }
+          cat ../journal-libs.txt > ../journal.txt
+          scons -j4 platform=android arch=arm64 target=template_debug disable_exceptions=no ndk_version="$(basename "$NDK")" jsbsim_build=jsbsim/build-android >> ../journal.txt 2>&1 || { tail -60 ../journal.txt; exit 1; }
           scons -j4 platform=linux arch=x86_64 target=template_debug disable_exceptions=no jsbsim_build=jsbsim/build-linux >> ../journal.txt 2>&1 || { tail -60 ../journal.txt; exit 1; }
           "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" ../bin/libvol.android.arm64.so
           strip ../bin/libvol.linux.x86_64.so
