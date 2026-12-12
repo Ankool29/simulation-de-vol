@@ -1,5 +1,5 @@
 extends Node3D
-## Étape 1 : télécharge la zone si besoin, construit le relief, survol libre, compteur d'images/s.
+## Télécharge la zone si besoin, construit relief et décor, survol libre, compteur d'images/s.
 
 var _reglages: Dictionary
 var _donnees: Donnees
@@ -24,11 +24,12 @@ func _ready() -> void:
 	add_child(_donnees)
 	_donnees.pret.connect(_construire)
 	_donnees.erreur.connect(func(m: String) -> void: _message = m)
-	_donnees.charger(_reglages.url_donnees, _reglages.zone)
+	_donnees.charger(_reglages.url_donnees, _reglages.zone, int(_reglages.version_donnees))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _camera:
+		_terrain.mettre_a_jour(_camera.global_position, delta)
 		var sol := _terrain.hauteur(_camera.global_position)
 		_info.text = "%d img/s   altitude %d m   sol %d m" % [Engine.get_frames_per_second(), _camera.global_position.y, sol]
 	else:
@@ -59,7 +60,12 @@ func _construire(dossier: String) -> void:
 	await get_tree().process_frame
 	_terrain = Terrain.new()
 	add_child(_terrain)
-	_terrain.construire(dossier, int(_reglages.lod.pas_loin), float(_reglages.lod.distance_bascule))
+	_terrain.construire(dossier, _reglages.lod)
+	_message = "Construction du décor…"
+	await get_tree().process_frame
+	var decor := Decor.new()
+	add_child(decor)
+	decor.construire(dossier, _terrain.tuile_m, _terrain.tuiles, _terrain.taille, _reglages.decor)
 	var cam := CameraLibre.new()
 	cam.reglages = _reglages.camera
 	cam.terrain = _terrain

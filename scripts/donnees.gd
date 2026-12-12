@@ -1,6 +1,6 @@
 class_name Donnees
 extends Node
-## Télécharge l'archive de la zone (release GitHub) une seule fois, puis la garde dans user://.
+## Télécharge l'archive de la zone (release GitHub) une fois, la garde dans user://, la retélécharge si sa version est périmée.
 
 signal pret(dossier: String)
 signal erreur(message: String)
@@ -10,11 +10,15 @@ var _zip := ""
 var _dossier := ""
 
 
-func charger(url: String, nom: String) -> void:
+func charger(url: String, nom: String, version: int) -> void:
 	_dossier = "user://zones/" + nom
-	if FileAccess.file_exists(_dossier + "/index.json"):
-		pret.emit.call_deferred(_dossier)
-		return
+	var index := _dossier + "/index.json"
+	if FileAccess.file_exists(index):
+		var infos = JSON.parse_string(FileAccess.get_file_as_string(index))
+		if infos is Dictionary and int(infos.get("version", 1)) >= version:
+			pret.emit.call_deferred(_dossier)
+			return
+		DirAccess.remove_absolute(index)  # données périmées : on retélécharge
 	_zip = "user://" + nom + ".zip"
 	_http = HTTPRequest.new()
 	_http.download_file = _zip

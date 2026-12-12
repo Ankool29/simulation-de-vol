@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Préparation
         run: |
-          pip install pyproj
+          pip install pyproj mapbox-earcut shapely numpy pillow
           python tools/preparer_zone.py tools/zone_quimper.json | tee resume.txt
-          tail -n 1 resume.txt >> "$GITHUB_STEP_SUMMARY"
+          cat resume.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Publication
         env:
           GH_TOKEN: ${{ github.token }}

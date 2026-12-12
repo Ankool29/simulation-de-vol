@@ -19,11 +19,13 @@ Godot 4.5, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur pa
 
 ## Plan du code
 - `reglages.json` : zone, adresse des données, brouillard, niveaux de détail, réglages de la caméra.
-- `scripts/main.gd` : scène de l'étape 1 (ciel, soleil, brouillard, texte d'info), enchaîne données → relief → caméra. Scène : `scenes/main.tscn`.
-- `scripts/donnees.gd` (`Donnees`) : télécharge l'archive de la zone (release `donnees-<zone>`) une fois, l'extrait dans `user://zones/<zone>/`.
-- `scripts/terrain.gd` (`Terrain`) : tuiles de relief (maillage depuis les altitudes, texture orthophoto, 2 niveaux de détail par `visibility_range`), `hauteur(p)`. Repère : x est, z sud, zone centrée sur l'origine.
+- `scripts/main.gd` : scène (ciel, soleil, brouillard, texte d'info), enchaîne données → relief → décor → caméra. Scène : `scenes/main.tscn`.
+- `scripts/donnees.gd` (`Donnees`) : télécharge l'archive de la zone (release `donnees-<zone>`), l'extrait dans `user://zones/<zone>/`, la retélécharge si `version` d'index.json < `version_donnees` des réglages.
+- `scripts/terrain.gd` (`Terrain`) : relief ; de près sous-tuiles de 640 m (photo 2 m, remplacée par la photo 50 cm chargée en tâche de fond dans `rayon_hd`), de loin une maille allégée par tuile ; `hauteur(p)`. Repère : x est, z sud, zone centrée sur l'origine.
+- `scripts/decor.gd` (`Decor`) : bâtiments (glb par tuile, shader `shaders/batiment.gdshader`), arbres et repères VFR (MultiMesh dont le tampon vient tel quel des données), modèles de repères générés en code.
 - `scripts/camera_libre.gd` (`CameraLibre`) : survol au doigt (1 doigt vue, pincer avancer, 2 doigts altitude).
-- `tools/preparer_zone.py` + `tools/zone_<nom>.json` : WMS IGN (Lambert 93) → `data/<nom>.zip` ; lancé par `.github/workflows/donnees.yml`, qui publie la release.
+- `tools/preparer_zone.py` + `tools/zone_<nom>.json` : WMS (photos, relief) et WFS BD TOPO (bâtiments, végétation, repères) de l'IGN → `data/<nom>.zip` (format décrit en tête du script) ; lancé par `.github/workflows/donnees.yml`, qui publie la release. Changer le format = augmenter `version` dans la zone et `version_donnees` dans les réglages.
+- Rendu testable ici sans téléphone : Xvfb + lavapipe (`VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run godot --rendering-driver vulkan -s <script de capture>`), données extraites dans `~/.local/share/godot/app_userdata/Simulation de vol/zones/`.
 
 ## Ailleurs
 - `docs/CONCEPTION.md` : décisions. `docs/ETAPEx.md` : cahiers d'étape (lis seulement celui en cours). `docs/A_CORRIGER.md` : défauts connus.

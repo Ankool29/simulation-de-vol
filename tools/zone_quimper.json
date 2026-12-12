@@ -1,9 +1,16 @@
 {
+  "version": 2,
   "nom": "quimper",
   "centre_lat": 47.986,
   "centre_lon": -4.135,
   "taille_m": 10240,
   "tuiles": 4,
   "ortho_px": 1280,
-  "alti_pts": 129
+  "alti_pts": 129,
+  "sous_tuiles": 4,
+  "hd_px": 1280,
+  "hd_qualite": 80,
+  "hauteur_defaut": 7,
+  "arbres_m2": 120,
+  "arbres_max_tuile": 25000
 }

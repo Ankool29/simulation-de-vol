@@ -1,35 +1,74 @@
 class_name Terrain
 extends Node3D
-## Relief en tuiles : maillage depuis les altitudes, texturé par l'orthophoto, deux niveaux de détail.
-## Repère : x vers l'est, z vers le sud, y en mètres ; zone centrée sur l'origine.
+## Relief en tuiles : maillage depuis les altitudes, texturé par l'orthophoto.
+## De près : sous-tuiles (photo 2 m, remplacée par la photo 50 cm chargée en arrière-plan près de la caméra).
+## De loin : une maille allégée par tuile. Repère : x vers l'est, z vers le sud, zone centrée sur l'origine.
 
 var taille := 0.0
 var tuile_m := 0.0
 var n := 0
 var tuiles := 0
+var sous := 1
+var _dossier := ""
 var _hauteurs := {}  # Vector2i(i, j) -> PackedFloat32Array
+var _sous_tuiles := {}  # Vector2i(si, sj) global -> MeshInstance3D
+var _hd := {}  # Vector2i -> StandardMaterial3D (ou null si l'image manque)
+var _taches := {}  # Vector2i -> identifiant WorkerThreadPool
+var _prets := []  # [Vector2i, Image], rempli par les tâches
+var _verrou := Mutex.new()
+var _rayon_hd := 0.0
+var _marge_hd := 0.0
+var _minuteur := 0.0
 
 
-func construire(dossier: String, pas_loin: int, bascule: float) -> void:
+func construire(dossier: String, lod: Dictionary) -> void:
+	_dossier = dossier
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json"))
 	taille = index.taille_m
 	tuile_m = index.tuile_m
 	n = int(index.alti_pts)
 	tuiles = int(index.tuiles)
+	sous = int(index.get("sous_tuiles", 1))
+	_rayon_hd = float(lod.rayon_hd)
+	_marge_hd = float(lod.marge_hd)
+	var bascule := float(lod.distance_bascule)
+	var pts := (n - 1) / sous
 	for j in tuiles:
 		for i in tuiles:
 			var base := "%s/tuiles/t_%d_%d" % [dossier, i, j]
 			var h := FileAccess.get_file_as_bytes(base + ".bin").to_float32_array()
 			_hauteurs[Vector2i(i, j)] = h
-			var img := Image.load_from_file(base + ".jpg")
-			img.generate_mipmaps()
-			var mat := StandardMaterial3D.new()
-			mat.albedo_texture = ImageTexture.create_from_image(img)
-			mat.roughness = 1.0
-			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			var mat := _materiau(Image.load_from_file(base + ".jpg"))
 			var origine := Vector3(i * tuile_m - taille / 2, 0, j * tuile_m - taille / 2)
-			_instance(h, 1, mat, origine).visibility_range_end = bascule
-			_instance(h, pas_loin, mat, origine).visibility_range_begin = bascule
+			var pas := int(lod.pas_loin)
+			_instance(h, 0, 0, (n - 1) / pas + 1, pas, mat, origine).visibility_range_begin = bascule
+			for sj in sous:
+				for si in sous:
+					var m: StandardMaterial3D = mat.duplicate()
+					m.uv1_scale = Vector3(1.0 / sous, 1.0 / sous, 1.0)
+					m.uv1_offset = Vector3(float(si) / sous, float(sj) / sous, 0.0)
+					var o := origine + Vector3(si, 0, sj) * (tuile_m / sous)
+					var mi := _instance(h, si * pts, sj * pts, pts + 1, 1, m, o)
+					mi.visibility_range_end = bascule
+					_sous_tuiles[Vector2i(i * sous + si, j * sous + sj)] = mi
+
+
+## Charge ou libère les photos fines selon la position de la caméra.
+func mettre_a_jour(pos: Vector3, delta: float) -> void:
+	_appliquer_prets(2)
+	_minuteur -= delta
+	if _minuteur > 0.0 or sous <= 1:
+		return
+	_minuteur = 0.25
+	var cote := tuile_m / sous
+	for cle: Vector2i in _sous_tuiles:
+		var d := Vector2(pos.x - ((cle.x + 0.5) * cote - taille / 2), pos.z - ((cle.y + 0.5) * cote - taille / 2)).length()
+		if d < _rayon_hd:
+			if not _hd.has(cle) and not _taches.has(cle):
+				_taches[cle] = WorkerThreadPool.add_task(_charger_hd.bind(cle))
+		elif d > _rayon_hd + _marge_hd and _hd.has(cle):
+			_hd.erase(cle)
+			_sous_tuiles[cle].material_override = null
 
 
 ## Altitude du sol sous un point (point d'altitude le plus proche), 0 hors zone.
@@ -49,8 +88,41 @@ func hauteur(p: Vector3) -> float:
 	return h[r * n + c]
 
 
-func _instance(h: PackedFloat32Array, pas: int, mat: Material, origine: Vector3) -> MeshInstance3D:
-	var m := (n - 1) / pas + 1
+func _charger_hd(cle: Vector2i) -> void:
+	var img := Image.load_from_file("%s/hd/h_%d_%d.jpg" % [_dossier, cle.x, cle.y])
+	if img:
+		img.generate_mipmaps()
+	_verrou.lock()
+	_prets.append([cle, img])
+	_verrou.unlock()
+
+
+func _appliquer_prets(maxi_par_image: int) -> void:
+	_verrou.lock()
+	var lot := _prets.slice(0, maxi_par_image)
+	_prets = _prets.slice(maxi_par_image)
+	_verrou.unlock()
+	for p in lot:
+		var cle: Vector2i = p[0]
+		WorkerThreadPool.wait_for_task_completion(_taches[cle])
+		_taches.erase(cle)
+		var mat: StandardMaterial3D = _materiau(p[1]) if p[1] else null
+		_hd[cle] = mat
+		_sous_tuiles[cle].material_override = mat
+
+
+func _materiau(img: Image) -> StandardMaterial3D:
+	if not img.has_mipmaps():
+		img.generate_mipmaps()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.roughness = 1.0
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return mat
+
+
+## Maille de m x m points de la grille h, à partir du point (c0, r0), tous les `pas` points.
+func _instance(h: PackedFloat32Array, c0: int, r0: int, m: int, pas: int, mat: Material, origine: Vector3) -> MeshInstance3D:
 	var ecart := tuile_m / (n - 1)
 	var sommets := PackedVector3Array()
 	var normales := PackedVector3Array()
@@ -60,14 +132,14 @@ func _instance(h: PackedFloat32Array, pas: int, mat: Material, origine: Vector3)
 	uvs.resize(m * m)
 	for r in m:
 		for c in m:
-			var gc := c * pas
-			var gr := r * pas
+			var gc := c0 + c * pas
+			var gr := r0 + r * pas
 			var k := r * m + c
-			sommets[k] = Vector3(gc * ecart, h[gr * n + gc], gr * ecart)
+			sommets[k] = Vector3((gc - c0) * ecart, h[gr * n + gc], (gr - r0) * ecart)
 			var dx := h[gr * n + mini(gc + 1, n - 1)] - h[gr * n + maxi(gc - 1, 0)]
 			var dz := h[mini(gr + 1, n - 1) * n + gc] - h[maxi(gr - 1, 0) * n + gc]
 			normales[k] = Vector3(-dx, 2.0 * ecart, -dz).normalized()
-			uvs[k] = Vector2(float(gc) / (n - 1), float(gr) / (n - 1))
+			uvs[k] = Vector2(float(c) / (m - 1), float(r) / (m - 1))
 	var indices := PackedInt32Array()
 	indices.resize((m - 1) * (m - 1) * 6)
 	var t := 0
