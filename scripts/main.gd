@@ -65,7 +65,7 @@ func _construire(dossier: String) -> void:
 	await get_tree().process_frame
 	var decor := Decor.new()
 	add_child(decor)
-	decor.construire(dossier, _terrain.tuile_m, _terrain.tuiles, _terrain.taille, _reglages.decor)
+	decor.construire(dossier, _terrain.tuile_m, _terrain.tuiles, _terrain.sous, _terrain.taille, _reglages.decor)
 	var cam := CameraLibre.new()
 	cam.reglages = _reglages.camera
 	cam.terrain = _terrain

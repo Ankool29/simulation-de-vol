@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "nom": "quimper",
   "centre_lat": 47.986,
   "centre_lon": -4.135,
@@ -11,6 +11,6 @@
   "hd_px": 1280,
   "hd_qualite": 80,
   "hauteur_defaut": 7,
-  "arbres_m2": 120,
-  "arbres_max_tuile": 25000
+  "arbres_m2": 80,
+  "arbres_max_sous_tuile": 5000
 }

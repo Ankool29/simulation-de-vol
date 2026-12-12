@@ -1,10 +1,10 @@
 {
   "zone": "quimper",
-  "version_donnees": 3,
+  "version_donnees": 4,
   "url_donnees": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-quimper/quimper.zip",
   "brouillard": 0.00006,
   "lod": { "pas_loin": 4, "distance_bascule": 3500, "rayon_hd": 1200, "marge_hd": 300 },
-  "decor": { "distance_batiments": 4000, "distance_arbres": 2500 },
+  "decor": { "distance_batiments": 4000, "distance_arbres": 2500, "distance_arbres_detail": 900 },
   "camera": {
     "altitude_depart": 900,
     "vitesse_rotation": 0.004,

@@ -1,6 +1,6 @@
 class_name Decor
 extends Node3D
-## Bâtiments (un .glb par tuile), arbres et repères VFR (tampons MultiMesh préparés hors du jeu).
+## Bâtiments (un .glb par tuile), arbres (par sous-tuile, deux niveaux de détail) et repères VFR (tampons MultiMesh préparés hors du jeu).
 
 const TOIT_ET_MURS := preload("res://shaders/batiment.gdshader")
 
@@ -12,14 +12,26 @@ var _couleurs := {
 }
 
 
-func construire(dossier: String, tuile_m: float, tuiles: int, taille: float, reglages: Dictionary) -> void:
+func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille: float, reglages: Dictionary) -> void:
 	var mat_bat := ShaderMaterial.new()
 	mat_bat.shader = TOIT_ET_MURS
-	var mat_arbre := StandardMaterial3D.new()
-	mat_arbre.vertex_color_use_as_albedo = true
-	mat_arbre.vertex_color_is_srgb = true
-	mat_arbre.roughness = 1.0
-	var modeles_arbres := {"feuillu": _feuillu(), "conifere": _conifere()}
+	var mat_tronc := StandardMaterial3D.new()
+	mat_tronc.albedo_color = Color(0.3, 0.22, 0.15)
+	mat_tronc.roughness = 1.0
+	var mat_feuillage := StandardMaterial3D.new()
+	mat_feuillage.vertex_color_use_as_albedo = true
+	mat_feuillage.vertex_color_is_srgb = true
+	mat_feuillage.roughness = 1.0
+	# [modèle simple (loin), modèle détaillé (près)] ; feuillage en surface 0, tronc en surface 1
+	var arbres := {
+		"feuillu": [_arbre([[_sphere(0.5, 0.8, 6, 3), _en(0.6)]], null, mat_feuillage, mat_tronc),
+			_arbre([[_sphere(0.36, 0.55, 8, 4), _en(0.68)], [_sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.17, 0.52, 0.06))],
+				[_sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(-0.13, 0.56, -0.14))]], _cyl(0.025, 0.045, 0.5, 5), mat_feuillage, mat_tronc)],
+		"conifere": [_arbre([[_cyl(0.0, 0.5, 0.85, 5), _en(0.575)]], null, mat_feuillage, mat_tronc),
+			_arbre([[_cyl(0.0, 0.5, 0.42, 7), _en(0.36)], [_cyl(0.0, 0.38, 0.38, 7), _en(0.6)], [_cyl(0.0, 0.25, 0.34, 7), _en(0.83)]],
+				_cyl(0.02, 0.035, 0.3, 5), mat_feuillage, mat_tronc)],
+	}
+	var detail := float(reglages.distance_arbres_detail)
 	for j in tuiles:
 		for i in tuiles:
 			var centre := Vector3((i + 0.5) * tuile_m - taille / 2, 0, (j + 0.5) * tuile_m - taille / 2)
@@ -32,13 +44,27 @@ func construire(dossier: String, tuile_m: float, tuiles: int, taille: float, reg
 					mi.visibility_range_end = float(reglages.distance_batiments)
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					add_child(mi)
-			for t in modeles_arbres:
-				var mm := _multimesh("%s/arbres/a_%d_%d_%s.bin" % [dossier, i, j, t], modeles_arbres[t], true)
-				if mm:
-					mm.material_override = mat_arbre
-					mm.position = centre
-					mm.visibility_range_end = float(reglages.distance_arbres)
-					add_child(mm)
+	var ns := tuiles * sous
+	var cote := tuile_m / sous
+	for sj in ns:
+		for si in ns:
+			var centre := Vector3((si + 0.5) * cote - taille / 2, 0, (sj + 0.5) * cote - taille / 2)
+			for t in arbres:
+				var chemin := "%s/arbres/a_%d_%d_%s.bin" % [dossier, si, sj, t]
+				var loin := _multimesh(chemin, arbres[t][0], true)
+				if loin == null:
+					continue
+				loin.position = centre
+				loin.visibility_range_begin = detail
+				loin.visibility_range_end = float(reglages.distance_arbres)
+				add_child(loin)
+				var pres := MultiMeshInstance3D.new()  # même tampon, modèle détaillé
+				pres.multimesh = loin.multimesh.duplicate()
+				pres.multimesh.mesh = arbres[t][1]
+				pres.position = centre
+				pres.visibility_range_end = detail
+				pres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(pres)
 	for t in _couleurs:
 		var mm := _multimesh("%s/reperes/%s.bin" % [dossier, t], _modele_repere(t), false)
 		if mm:
@@ -103,17 +129,26 @@ func _en(y: float, rot_y := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(rot_y)), Vector3(0, y, 0))
 
 
-func _feuillu() -> Mesh:
+func _sphere(r: float, h: float, cotes: int, anneaux: int) -> SphereMesh:
 	var s := SphereMesh.new()
-	s.radius = 0.5
-	s.height = 0.8
-	s.radial_segments = 8
-	s.rings = 4
-	return _fusion([[s, _en(0.6)]])
+	s.radius = r
+	s.height = h
+	s.radial_segments = cotes
+	s.rings = anneaux
+	return s
 
 
-func _conifere() -> Mesh:
-	return _fusion([[_cyl(0.0, 0.5, 0.85, 6), _en(0.575)]])
+## Arbre de hauteur 1 : feuillage (surface 0, couleur d'instance) et tronc facultatif (surface 1).
+func _arbre(feuillage: Array, tronc: PrimitiveMesh, mat_f: Material, mat_t: Material) -> ArrayMesh:
+	var mesh := _fusion(feuillage)
+	mesh.surface_set_material(0, mat_f)
+	if tronc:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.append_from(tronc, 0, _en(tronc.height / 2))
+		st.commit(mesh)
+		mesh.surface_set_material(1, mat_t)
+	return mesh
 
 
 func _modele_repere(t: String) -> Mesh:

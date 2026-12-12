@@ -9,8 +9,9 @@ Archive :
 - index.json
 - tuiles/t_i_j.jpg (photo 2 m) et .bin (altitudes float32, alti_pts², ligne 0 au nord)
 - hd/h_si_sj.jpg : photo 50 cm par sous-tuile (sous_tuiles par côté de tuile, indices globaux)
-- batiments/b_i_j.glb : bâtiments de la tuile, sommets relatifs au centre de la tuile, COLOR_0 = couleur du toit
-- arbres/a_i_j_<feuillu|conifere>.bin : tampon MultiMesh (12 floats transformée + 4 couleur), relatif au centre de tuile
+- batiments/b_i_j.glb : bâtiments de la tuile, sommets relatifs au centre de la tuile ; COLOR_0 = couleur du toit,
+  alpha = teinte de mur (0-127) + 128 si industriel ; TEXCOORD_0 des murs = (m le long du mur, m au-dessus du sol), toits v = -1
+- arbres/a_si_sj_<feuillu|conifere>.bin : tampon MultiMesh (12 floats transformée + 4 couleur), par sous-tuile, relatif à son centre
 - reperes/<type>.bin : tampon MultiMesh (12 floats), coordonnées du jeu
 Affiche seulement un résumé chiffré.
 """
@@ -32,7 +33,7 @@ import mapbox_earcut as earcut
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
-from shapely.geometry import Point, shape
+from shapely.geometry import Point, Polygon, shape
 from shapely.prepared import prep
 
 WMS = "https://data.geopf.fr/wms-r/wms"
@@ -98,25 +99,26 @@ def decoder_bil(brut, n):
     return [x if -100.0 < x < 5000.0 else 0.0 for x in meilleur[1]]  # pas de donnée (mer) -> 0
 
 
-def glb(positions, couleurs, indices):
-    """GLB minimal : POSITION float32, COLOR_0 octets normalisés RGBA, indices uint32."""
+def glb(positions, couleurs, uvs, indices):
+    """GLB minimal : POSITION float32, COLOR_0 octets normalisés RGBA, TEXCOORD_0 float32, indices uint32."""
     pos = np.asarray(positions, np.float32).reshape(-1, 3)
     col = np.asarray(couleurs, np.uint8).reshape(-1, 4)
+    tex = np.asarray(uvs, np.float32).reshape(-1, 2)
     idx = np.asarray(indices, np.uint32)
-    blocs = [pos.tobytes(), col.tobytes(), idx.tobytes()]
     vues, binaire = [], b""
-    for b in blocs:
+    for b in (pos.tobytes(), col.tobytes(), tex.tobytes(), idx.tobytes()):
         vues.append({"buffer": 0, "byteOffset": len(binaire), "byteLength": len(b)})
         binaire += b + b"\0" * (-len(b) % 4)
     doc = {
         "asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
-        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1}, "indices": 2}]}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1, "TEXCOORD_0": 2}, "indices": 3}]}],
         "buffers": [{"byteLength": len(binaire)}], "bufferViews": vues,
         "accessors": [
             {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3",
              "min": pos.min(0).tolist(), "max": pos.max(0).tolist()},
             {"bufferView": 1, "componentType": 5121, "normalized": True, "count": len(col), "type": "VEC4"},
-            {"bufferView": 2, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+            {"bufferView": 2, "componentType": 5126, "count": len(tex), "type": "VEC2"},
+            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
         ],
     }
     j = json.dumps(doc).encode()
@@ -229,21 +231,77 @@ def anneaux(geom):
     return [[[(p[0], p[1]) for p in a[:-1]] for a in poly] for poly in polys]
 
 
+class Maillage:
+    """Sommets d'une tuile de bâtiments. UV des murs : (distance le long du mur, hauteur au-dessus du sol) en mètres."""
+
+    def __init__(self):
+        self.pos, self.col, self.uv, self.idx = [], [], [], []
+
+    def sommet(self, x, y, z, couleur, u=0.0, v=-1.0):
+        self.pos += [x, y, z]
+        self.col += couleur
+        self.uv += [u, v]
+        return len(self.pos) // 3 - 1
+
+    def mur(self, a, b, bas, haut, sol, couleur):
+        long = math.hypot(b[0] - a[0], b[1] - a[1])
+        k = [self.sommet(a[0], bas, a[1], couleur, 0.0, bas - sol), self.sommet(b[0], bas, b[1], couleur, long, bas - sol),
+             self.sommet(b[0], haut, b[1], couleur, long, haut - sol), self.sommet(a[0], haut, a[1], couleur, 0.0, haut - sol)]
+        self.idx += [k[0], k[1], k[2], k[0], k[2], k[3]]
+
+
+def maison(m, coins, base, gouttiere, sol, couleur):
+    """Rectangle (4 coins) : murs, deux pignons, deux pans de toit ; faîtage dans la longueur."""
+    a, b, c, d = coins
+    if math.dist(a, b) < math.dist(b, c):
+        a, b, c, d = b, c, d, a  # a-b = grand côté
+    largeur = math.dist(b, c)
+    faite = gouttiere + 0.42 * largeur  # pente d'environ 40°
+    r0 = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
+    r1 = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+    for p, q in ((a, b), (b, c), (c, d), (d, a)):
+        m.mur(p, q, base, gouttiere, sol, couleur)
+    for p, q, r in ((b, c, r1), (d, a, r0)):  # pignons
+        k = [m.sommet(p[0], gouttiere, p[1], couleur, 0.0, gouttiere - sol),
+             m.sommet(q[0], gouttiere, q[1], couleur, largeur, gouttiere - sol),
+             m.sommet(r[0], faite, r[1], couleur, largeur / 2, faite - sol)]
+        m.idx += k
+    for p, q, s, t in ((a, b, r1, r0), (d, c, r1, r0)):  # pans
+        k = [m.sommet(p[0], gouttiere, p[1], couleur), m.sommet(q[0], gouttiere, q[1], couleur),
+             m.sommet(s[0], faite, s[1], couleur), m.sommet(t[0], faite, t[1], couleur)]
+        m.idx += [k[0], k[1], k[2], k[0], k[2], k[3]]
+
+
+def toit_plat(m, anneaux_locaux, haut, couleur):
+    plat, fins, depart = [], [], len(m.pos) // 3
+    for a in anneaux_locaux:
+        for x, z in a:
+            m.sommet(x, haut, z, couleur)
+            plat += [x, z]
+        fins.append(len(plat) // 2)
+    toit = earcut.triangulate_float64(np.array(plat, np.float64).reshape(-1, 2), np.array(fins, np.uint32))
+    m.idx += [depart + int(t) for t in toit]
+
+
 def batiments(zone, z):
     entites = wfs("BDTOPO_V3:batiment", zone.bbox)
-    par_tuile = defaultdict(lambda: ([], [], []))
-    natures, sans_hauteur = Counter(), 0
+    par_tuile = defaultdict(Maillage)
+    natures, usages, sans_hauteur, maisons = Counter(), Counter(), 0, 0
+    rnd = random.Random(2)
     for f in entites:
         p = f.get("properties") or {}
-        natures[p.get("nature")] += 1
+        nature, usage = p.get("nature"), p.get("usage_1")
+        natures[nature] += 1
+        usages[usage] += 1
         h = p.get("hauteur") or 0
         if not h or h <= 0:
             sans_hauteur += 1
             etages = p.get("nombre_d_etages") or 0
             h = etages * 3.0 + 2.0 if etages else zone.cfg["hauteur_defaut"]
+        industriel = nature in ("Industriel, agricole ou commercial", "Serre", "Silo") or usage in ("Industriel", "Agricole", "Commercial et services")
+        residentiel = nature == "Indifférenciée" and usage in ("Résidentiel", None)
         for poly in anneaux(f["geometry"] or {"type": ""}):
-            ext = poly[0]
-            if len(ext) < 3:
+            if len(poly[0]) < 3:
                 continue
             uvs = [[zone.uv(x, y) for x, y in a] for a in poly]
             cu = sum(u for u, _ in uvs[0]) / len(uvs[0])
@@ -252,31 +310,29 @@ def batiments(zone, z):
                 continue
             i, j = zone.tuile(cu, cv)
             ou, ov = zone.centre_tuile(i, j)
-            base = min(zone.altitude(u, v) for u, v in uvs[0]) - 1.0
-            haut = base + 1.0 + h
+            sol = min(zone.altitude(u, v) for u, v in uvs[0])
+            base, haut = sol - 1.0, sol + h
             r, g, b = zone.couleur_photo(cu, cv)
-            pos, col, idx = par_tuile[(i, j)]
-            depart = len(pos) // 3
-            plat, fins = [], []
-            for a in uvs:
-                k0 = len(pos) // 3
-                m = len(a)
-                for u, v in a:
-                    pos += [u - ou, base, v - ov]
-                    pos += [u - ou, haut, v - ov]
-                    col += [r, g, b, 255, r, g, b, 255]
-                    plat += [u, v]
-                for k in range(m):
-                    a0, a1 = k0 + 2 * k, k0 + 2 * ((k + 1) % m)
-                    idx += [a0, a1, a1 + 1, a0, a1 + 1, a0 + 1]
-                fins.append(len(plat) // 2)
-            toit = earcut.triangulate_float64(np.array(plat, np.float64).reshape(-1, 2), np.array(fins, np.uint32))
-            idx += [depart + 2 * int(t) + 1 for t in toit]
+            couleur = [r, g, b, rnd.randrange(128) + (128 if industriel else 0)]
+            locaux = [[(u - ou, v - ov) for u, v in a] for a in uvs]
+            m = par_tuile[(i, j)]
+            if residentiel and len(locaux) == 1:
+                emprise = Polygon(locaux[0])
+                rect = emprise.minimum_rotated_rectangle
+                if 20 < emprise.area < 250 and rect.area > 0 and emprise.area / rect.area > 0.85:
+                    maison(m, list(rect.exterior.coords)[:4], base, haut, sol, couleur)
+                    maisons += 1
+                    continue
+            for a in locaux:
+                for k in range(len(a)):
+                    m.mur(a[k], a[(k + 1) % len(a)], base, haut, sol, couleur)
+            toit_plat(m, locaux, haut, couleur)
     total = 0
-    for (i, j), (pos, col, idx) in par_tuile.items():
-        z.writestr(f"batiments/b_{i}_{j}.glb", glb(pos, col, idx))
-        total += len(pos) // 3
-    print(f"bâtiments : {len(entites)} ({sans_hauteur} sans hauteur), {total} sommets ; natures {natures.most_common(8)}")
+    for (i, j), m in par_tuile.items():
+        z.writestr(f"batiments/b_{i}_{j}.glb", glb(m.pos, m.col, m.uv, m.idx))
+        total += len(m.pos) // 3
+    print(f"bâtiments : {len(entites)} ({sans_hauteur} sans hauteur, {maisons} toits à deux pans), {total} sommets ; "
+          f"natures {natures.most_common(5)} ; usages {usages.most_common(6)}")
     return len(entites)
 
 
@@ -286,6 +342,7 @@ def arbres(zone, z):
     print(f"végétation : {len(entites)} zones ; natures {natures.most_common(12)}")
     rnd = random.Random(1)
     densite = zone.cfg["arbres_m2"]
+    ns = zone.nt * zone.cfg["sous_tuiles"]
     par_tuile = defaultdict(lambda: {"feuillu": [], "conifere": []})
     for f in entites:
         nature = ((f.get("properties") or {}).get("nature") or "").lower()
@@ -311,8 +368,9 @@ def arbres(zone, z):
             u, v = zone.uv(x, y)
             if not (0 <= u < zone.T and 0 <= v < zone.T):
                 continue
-            i, j = zone.tuile(u, v)
-            ou, ov = zone.centre_tuile(i, j)
+            cote = zone.T / ns
+            si, sj = min(int(u / cote), ns - 1), min(int(v / cote), ns - 1)
+            ou, ov = (si + 0.5) * cote, (sj + 0.5) * cote
             conif = rnd.random() < part_conif
             h = rnd.uniform(15, 25) if conif else rnd.uniform(10, 20)
             l = h * (0.45 if conif else 0.7)
@@ -321,15 +379,15 @@ def arbres(zone, z):
                 c = (rnd.uniform(0.13, 0.18), rnd.uniform(0.22, 0.30), rnd.uniform(0.12, 0.17))
             else:
                 c = (rnd.uniform(0.18, 0.30), rnd.uniform(0.28, 0.40), rnd.uniform(0.12, 0.20))
-            par_tuile[(i, j)]["conifere" if conif else "feuillu"].append(
+            par_tuile[(si, sj)]["conifere" if conif else "feuillu"].append(
                 transformee(l, h, l, rnd.uniform(0, 6.283), u - ou, sol, v - ov) + [*c, 1.0])
-    total, plafond = 0, zone.cfg["arbres_max_tuile"]
-    for (i, j), types in par_tuile.items():
+    total, plafond = 0, zone.cfg["arbres_max_sous_tuile"]
+    for (si, sj), types in par_tuile.items():
         for t, liste in types.items():
             if len(liste) > plafond:
                 liste = rnd.sample(liste, plafond)
             if liste:
-                z.writestr(f"arbres/a_{i}_{j}_{t}.bin", np.asarray(liste, np.float32).tobytes())
+                z.writestr(f"arbres/a_{si}_{sj}_{t}.bin", np.asarray(liste, np.float32).tobytes())
                 total += len(liste)
     print(f"arbres : {total}")
     return total
