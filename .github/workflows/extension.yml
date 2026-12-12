@@ -15,7 +15,7 @@ defaults:
     shell: bash
 jobs:
   compiler:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # glibc ancienne : la .so Linux tourne sur plus de machines
     steps:
       - uses: actions/checkout@v4
       - name: Dépendances
