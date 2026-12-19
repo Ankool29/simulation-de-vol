@@ -7,6 +7,10 @@ var _reglages: Dictionary
 var _donnees: Donnees
 var _monde: SubViewport
 var _ambiance: Ambiance
+var _meteo: Meteo
+var _nuages: Nuages
+var _pluie: ColorRect
+var _env: Environment
 var _info: Label
 var _bulle: Label
 var _terrain: Terrain
@@ -33,6 +37,14 @@ func _ready() -> void:
 	_monde = SubViewport.new()
 	_monde.msaa_3d = Viewport.MSAA_DISABLED
 	cadre.add_child(_monde)
+	_pluie = ColorRect.new()  # pluie à l'écran, par-dessus le monde pixelisé
+	_pluie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat_pluie := ShaderMaterial.new()
+	mat_pluie.shader = preload("res://shaders/pluie.gdshader")
+	_pluie.material = mat_pluie
+	fond.add_child(_pluie)
+	_pluie.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pluie.visible = false
 	_decor()
 	_calque = CanvasLayer.new()
 	add_child(_calque)
@@ -68,7 +80,7 @@ func _process(delta: float) -> void:
 	if _camera and cam:
 		_terrain.mettre_a_jour(cam.global_position, delta)
 		var lieu := " · ALT %d m" % roundi(cam.global_position.y) if cam == _camera else " · " + str(_reglages.piste.nom)
-		_info.text = "%s · %s%s · %d img/s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second()]
+		_info.text = "%s · %s%s · %d img/s\n%s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second(), _meteo.resume()]
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -93,6 +105,7 @@ func _decor() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.3
 	env.glow_hdr_threshold = 1.5
+	_env = env
 	var monde := WorldEnvironment.new()
 	monde.environment = env
 	_monde.add_child(monde)
@@ -101,6 +114,14 @@ func _decor() -> void:
 	_ambiance = Ambiance.new()
 	add_child(_ambiance)
 	_ambiance.preparer(env, soleil, _reglages.avion.depart_lat, _reglages.avion.depart_lon)
+	_nuages = Nuages.new()
+	_nuages.env = env
+	_nuages.altitude_terrain_m = float(_reglages.meteo.altitude_aerodrome_m)
+	_monde.add_child(_nuages)
+	_meteo = Meteo.new()
+	add_child(_meteo)
+	_meteo.changee.connect(_meteo_changee)
+	_meteo.preparer(_reglages.meteo.oaci, _reglages.avion.depart_lat, _reglages.avion.depart_lon)
 
 
 func _construire(dossier: String) -> void:
@@ -152,6 +173,7 @@ func _preparer_avion() -> void:
 	_commandes = Commandes.new()
 	_commandes.avion = _avion
 	_commandes.heure = _ambiance.nom_mode()
+	_meteo_changee()
 	_calque.add_child(_commandes)
 	_commandes.action.connect(_action)
 	_mode_libre(false)
@@ -169,8 +191,25 @@ func _action(nom: String) -> void:
 		"heure":
 			_commandes.heure = _ambiance.mode_suivant()
 			_annoncer("Heure : %s (%s)" % [_commandes.heure, _ambiance.heure_texte()], 2.0)
+		"meteo":
+			_commandes.meteo = _meteo.mode_suivant()
+			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
 		"volets":
 			_annoncer("Volets %d°" % roundi(_avion.commandes.volets * 30), 1.5)
+
+
+func _meteo_changee() -> void:
+	var e := _meteo.etat
+	_nuages.construire(e)
+	var maxi := 0.0
+	for c in e.couches:
+		maxi = maxf(maxi, c.octas / 8.0)
+	_ambiance.couverture = maxi
+	_ambiance._appliquer()
+	_pluie.visible = e.pluie > 0.0
+	_pluie.material.set_shader_parameter("intensite", e.pluie)
+	if _avion:
+		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
 
 
 func _mode_libre(libre: bool) -> void:

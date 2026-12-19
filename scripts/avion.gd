@@ -10,6 +10,8 @@ signal message(texte: String)
 var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0}
 var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "au_sol": true}
 var gele := false  # vrai en caméra libre : la simulation est en pause
+var vent := {"dir": 0.0, "kt": 0.0, "rafales": 0.0}  # d'où vient le vent (degrés vrais), force, rafales
+var _temps := 0.0
 var roulis := 0.0  # radians, positif = aile droite basse
 var tangage := 0.0  # radians, positif = nez haut
 
@@ -131,6 +133,13 @@ func _physics_process(delta: float) -> void:
 	_fdm.ecrire("fcs/left-brake-cmd-norm", freins_g)
 	_fdm.ecrire("fcs/right-brake-cmd-norm", freins_d)
 	_fdm.ecrire("position/terrain-elevation-asl-ft", _terrain.hauteur_lisse(position) / PIEDS)
+	# vent : rafales irrégulières, un peu plus fort en altitude ; repère NED (vers où il souffle)
+	_temps += delta
+	var bouffee := maxf(0.0, sin(_temps * 0.7) * 0.6 + sin(_temps * 1.9 + 1.3) * 0.4)
+	var force: float = lerpf(vent.kt, maxf(vent.rafales, vent.kt), bouffee) * (1.0 + 0.3 * clampf(mesures.hauteur_sol_ft / 1500.0, 0.0, 1.0))
+	var d := deg_to_rad(float(vent.dir))
+	_fdm.ecrire("atmosphere/wind-north-fps", -cos(d) * force * 1.68781)
+	_fdm.ecrire("atmosphere/wind-east-fps", -sin(d) * force * 1.68781)
 	_fdm.avancer(delta)
 	_lire_etat()
 	_verifier_crash()

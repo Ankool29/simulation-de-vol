@@ -69,5 +69,9 @@
     "cap": 93.2,
     "longueur": 2150,
     "largeur": 45
+  },
+  "meteo": {
+    "oaci": "LFRQ",
+    "altitude_aerodrome_m": 91
   }
 }

@@ -17,6 +17,7 @@ const CLES := [
 ]
 
 var mode := 0
+var couverture := 0.0  # 0 ciel clair, 1 couvert (réglé par la météo)
 var elevation := 0.0
 var azimut := 0.0
 var nuit := 0.0
@@ -101,6 +102,9 @@ func _appliquer() -> void:
 		a = b
 	var haut: Color = a[1].lerp(b[1], k)
 	var horizon: Color = a[2].lerp(b[2], k)
+	var gris := couverture * 0.75  # temps couvert : ciel plus gris et plus sombre
+	haut = haut.lerp(Color(haut.get_luminance(), haut.get_luminance(), haut.get_luminance()), gris).darkened(couverture * 0.25)
+	horizon = horizon.lerp(Color(horizon.get_luminance(), horizon.get_luminance(), horizon.get_luminance()), gris).darkened(couverture * 0.2)
 	_ciel.sky_top_color = haut
 	_ciel.sky_horizon_color = horizon
 	_ciel.ground_horizon_color = horizon
@@ -108,7 +112,7 @@ func _appliquer() -> void:
 	_env.fog_light_color = horizon
 	_env.ambient_light_energy = lerpf(a[5], b[5], k)
 	_soleil.light_color = a[3].lerp(b[3], k)
-	_soleil.light_energy = lerpf(a[4], b[4], k)
+	_soleil.light_energy = lerpf(a[4], b[4], k) * (1.0 - 0.6 * couverture)
 	# vers le soleil : x est, y haut, z sud ; la nuit, lumière faible venant du haut (clair de lune)
 	var el := deg_to_rad(maxf(elevation, 25.0 if elevation < -4.0 else 2.0))
 	var az := deg_to_rad(azimut)

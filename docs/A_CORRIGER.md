@@ -18,3 +18,5 @@
 - Étape 5 : un seul aérodrome dessiné (Quimper) ; les pistes BD TOPO apparaissent seulement en aplat sur la carte.
 - Étape 4 : léger à-coup d'inclinaison (environ 5°) au moment où les roues quittent le sol.
 - Étape 4 : roue avant du c172x portée de 10° à 30° de braquage (modifié dans jsbsim/aircraft/c172x/c172x.xml).
+- Étape 6 : vérifié avec un bulletin d'exemple seulement (le réseau est fermé ici vers aviationweather.gov et Open-Meteo) : à confirmer sur le téléphone.
+- Étape 6 : dessus des couches couvertes assez uniforme (pas de relief de nuages).
