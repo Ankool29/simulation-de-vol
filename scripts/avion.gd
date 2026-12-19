@@ -24,6 +24,7 @@ var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier
 var _assiette_tenue := 0.0  # aide au pilotage : assiette (rad) tenue quand le manche est au neutre en tangage
 var _integrale := 0.0
 var _integrale_lacet := 0.0
+var _integrale_roulis := 0.0
 var _profondeur := 0.0  # dernière commande de profondeur envoyée
 
 
@@ -63,6 +64,8 @@ func recommencer() -> void:
 	commandes.volets = 0.0
 	commandes.trim = 0.0
 	_integrale = 0.0
+	_integrale_roulis = 0.0
+	_integrale_lacet = 0.0
 	_profondeur = 0.0
 	_attente_crash = 0.0
 	_lire_etat()
@@ -78,45 +81,55 @@ func _physics_process(delta: float) -> void:
 			recommencer()
 		return
 	var r := _reglages
-	var lat := _courbe(commandes.manche_x, r.zone_morte, r.autorite_ailerons)
-	var tang := _courbe(commandes.manche_y, r.zone_morte, r.autorite_profondeur)
+	var lat := _courbe(commandes.manche_x, r.zone_morte, 1.0)
+	var tang := _courbe(commandes.manche_y, r.zone_morte, 1.0)
 	var theta: float = _fdm.lire("attitude/theta-rad")
-	if r.aide_pilotage and tang == 0.0 and not mesures.au_sol:
-		# tenue d'assiette (PID) : profondeur positive = piquer
-		# assiette tenue limitée, et rabaissée sous la vitesse mini (protection décrochage)
-		var cible := clampf(_assiette_tenue, deg_to_rad(-float(r.assiette_max)), deg_to_rad(float(r.assiette_max)))
-		cible -= deg_to_rad(maxf(float(r.vitesse_mini_kt) - mesures.vitesse_kt, 0.0) * 0.8)
+	var ailerons := lat * float(r.autorite_ailerons)
+	if r.aide_pilotage and not mesures.au_sol:
+		# roulis : le manche commande une inclinaison (lâché = ailes à plat) ; PID sur l'inclinaison
+		var e_phi := lat * deg_to_rad(float(r.inclinaison_max)) - roulis
+		_integrale_roulis = clampf(_integrale_roulis + e_phi * delta * float(r.roulis_ki), -0.3, 0.3)
+		ailerons = clampf(e_phi * float(r.roulis_kp) + _integrale_roulis - _fdm.lire("velocities/p-rad_sec") * float(r.roulis_kd), -1.0, 1.0)
+		# tangage : le manche commande une vitesse de tangage (lâché = assiette tenue), tirer = cabrer
+		var amax := deg_to_rad(float(r.assiette_max))
+		_assiette_tenue = clampf(_assiette_tenue - tang * deg_to_rad(float(r.taux_tangage)) * delta, -amax, amax)
+		var cible := _assiette_tenue - deg_to_rad(maxf(float(r.vitesse_mini_kt) - mesures.vitesse_kt, 0.0) * 0.8)  # protection décrochage
 		var e := theta - cible
 		_integrale = clampf(_integrale + e * delta * float(r.tenue_ki), -0.6, 0.6)
 		_profondeur = clampf(e * float(r.tenue_kp) + _integrale + _fdm.lire("velocities/q-rad_sec") * float(r.tenue_kd), -1.0, 1.0)
 	else:
 		_assiette_tenue = theta
-		_integrale = tang
-		_profondeur = tang
-	_fdm.ecrire("fcs/aileron-cmd-norm", lat)
+		_profondeur = tang * float(r.autorite_profondeur)
+		_integrale = _profondeur
+		_integrale_roulis = 0.0
+	var lat_sortie := ailerons
+	_fdm.ecrire("fcs/aileron-cmd-norm", lat_sortie)
 	_fdm.ecrire("fcs/elevator-cmd-norm", _profondeur)
 	var palonnier: float = commandes.palonnier
 	if commandes.palonnier != 0.0 or not mesures.au_sol:
 		_cap_tenu = mesures.cap_deg
 	elif _reglages.aide_roulage:
 		palonnier = clampf(wrapf(_cap_tenu - mesures.cap_deg, -180.0, 180.0) * float(_reglages.aide_roulage_gain), -1.0, 1.0)
+	var freins_g: float = commandes.freins
+	var freins_d: float = commandes.freins
+	if mesures.au_sol and mesures.vitesse_kt < float(_reglages.freinage_diff_kt):  # freinage différentiel au palonnier
+		freins_g = maxf(freins_g, maxf(-commandes.palonnier, 0.0) * 0.5)
+		freins_d = maxf(freins_d, maxf(commandes.palonnier, 0.0) * 0.5)
 	if commandes.palonnier == 0.0 and not mesures.au_sol and _reglages.aide_conjugaison:
 		# conjugaison automatique : le gouvernail annule le dérapage (PI sur l'angle de dérapage, en degrés)
 		var beta := rad_to_deg(_fdm.lire("aero/beta-rad"))
 		_integrale_lacet = clampf(_integrale_lacet + beta * delta * float(_reglages.conjugaison_ki), -0.6, 0.6)
 		palonnier = clampf(beta * float(_reglages.conjugaison_kp) + _integrale_lacet, -1.0, 1.0)
 	else:
-		_integrale_lacet = 0.0
+		_integrale_lacet = palonnier  # reprise sans à-coup au décollage
 	_fdm.ecrire("fcs/rudder-cmd-norm", -palonnier)  # dans ce modèle JSBSim, positif = nez à gauche
 	_fdm.ecrire("fcs/steer-cmd-norm", -palonnier)
-	# aide au pilotage : manche latéral au neutre en vol -> stabilisateur de roulis du pilote automatique du modèle
-	var stabilise: bool = _reglages.aide_pilotage and lat == 0.0 and not mesures.au_sol
-	_fdm.ecrire("ap/attitude_hold", 1.0 if stabilise else 0.0)
+	_fdm.ecrire("ap/attitude_hold", 0.0)
 	_fdm.ecrire("fcs/throttle-cmd-norm", commandes.gaz)
 	_fdm.ecrire("fcs/flap-cmd-norm", commandes.volets)
 	_fdm.ecrire("fcs/pitch-trim-cmd-norm", commandes.trim)
-	_fdm.ecrire("fcs/left-brake-cmd-norm", commandes.freins)
-	_fdm.ecrire("fcs/right-brake-cmd-norm", commandes.freins)
+	_fdm.ecrire("fcs/left-brake-cmd-norm", freins_g)
+	_fdm.ecrire("fcs/right-brake-cmd-norm", freins_d)
 	_fdm.ecrire("position/terrain-elevation-asl-ft", _terrain.hauteur_lisse(position) / PIEDS)
 	_fdm.avancer(delta)
 	_lire_etat()
@@ -129,7 +142,8 @@ func _courbe(v: float, zone: float, autorite: float) -> float:
 	if a < zone:
 		return 0.0
 	var x := (a - zone) / (1.0 - zone)
-	return signf(v) * (0.3 * x + 0.7 * x * x * x) * autorite
+	var expo := float(_reglages.expo)
+	return signf(v) * ((1.0 - expo) * x + expo * x * x * x) * autorite
 
 
 func _process(delta: float) -> void:

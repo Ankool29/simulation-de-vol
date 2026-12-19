@@ -16,3 +16,5 @@
 - Étape 5 : pas de numéros peints sur la piste (09/27).
 - Étape 5 : heures prédéfinies fixes (9 h, 13 h, 17 h 15, 21 h) quelle que soit la saison.
 - Étape 5 : un seul aérodrome dessiné (Quimper) ; les pistes BD TOPO apparaissent seulement en aplat sur la carte.
+- Étape 4 : léger à-coup d'inclinaison (environ 5°) au moment où les roues quittent le sol.
+- Étape 4 : roue avant du c172x portée de 10° à 30° de braquage (modifié dans jsbsim/aircraft/c172x/c172x.xml).

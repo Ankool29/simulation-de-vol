@@ -36,11 +36,18 @@
     "tenue_kp": 2.5,
     "tenue_ki": 1.0,
     "tenue_kd": 0.6,
-    "assiette_max": 10,
+    "assiette_max": 15,
     "vitesse_mini_kt": 55,
     "aide_conjugaison": true,
-    "conjugaison_kp": 0.08,
-    "conjugaison_ki": 0.04
+    "conjugaison_kp": 0.04,
+    "conjugaison_ki": 0.015,
+    "inclinaison_max": 45,
+    "roulis_kp": 2.0,
+    "roulis_ki": 0.6,
+    "roulis_kd": 0.35,
+    "taux_tangage": 8,
+    "freinage_diff_kt": 25,
+    "expo": 0.4
   },
   "camera_avion": {
     "distance": 14.0,
