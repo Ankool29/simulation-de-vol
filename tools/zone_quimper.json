@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "nom": "quimper",
   "centre_lat": 47.986,
   "centre_lon": -4.135,
@@ -11,7 +11,7 @@
   "hauteur_defaut": 7,
   "arbres_m2": 120,
   "arbres_max_sous_tuile": 5000,
-  "sol_px": 1024,
+  "sol_px": 2048,
   "lampadaires_pas": 30,
   "couches_rpg": [
     "RPG.LATEST:parcelles_graphiques",

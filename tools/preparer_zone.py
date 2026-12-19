@@ -466,7 +466,8 @@ PALETTE = {
     "prairie": (88, 112, 64), "prairie2": (100, 124, 70), "cereales": (150, 140, 92), "mais": (122, 132, 72),
     "colza": (150, 150, 82), "cultures": (132, 116, 86), "verger": (92, 118, 66), "lande": (104, 102, 72),
     "feuillus": (52, 74, 44), "coniferes": (40, 60, 42), "haie": (50, 70, 42), "eau": (56, 78, 96),
-    "sport": (96, 126, 70), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
+    "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
+    "chemin": (122, 112, 88), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
     "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
 }
 RPG_COULEUR = {1: "cereales", 2: "mais", 3: "cereales", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
@@ -519,7 +520,10 @@ def sol(zone, z):
                     if len(t) >= 3:
                         d.polygon(t, fill=idx["prairie"])
 
+    echelle = px / 1024  # largeurs de traits prévues pour 1024 px par tuile
+
     def ligne(geom, classe, largeur):
+        largeur = max(1, round(largeur * echelle))
         for l in lignes(geom):
             for (i, j), (im, d) in images.items():
                 q = pts(l, i, j)
@@ -551,6 +555,13 @@ def sol(zone, z):
             poly(f.get("geometry"), c)
     for f in wfs("BDTOPO_V3:surface_hydrographique", zone.bbox):
         poly(f.get("geometry"), "eau")
+    for f in wfs("BDTOPO_V3:zone_d_estran", zone.bbox):
+        poly(f.get("geometry"), "estran")
+    for f in wfs("BDTOPO_V3:cimetiere", zone.bbox):
+        poly(f.get("geometry"), "cimetiere")
+    for f in wfs("BDTOPO_V3:equipement_de_transport", zone.bbox):
+        if "parking" in ((f.get("properties") or {}).get("nature") or "").lower():
+            poly(f.get("geometry"), "parking")
     for f in wfs("BDTOPO_V3:terrain_de_sport", zone.bbox):
         poly(f.get("geometry"), "sport")
     for f in wfs("BDTOPO_V3:batiment", zone.bbox):
@@ -562,6 +573,9 @@ def sol(zone, z):
     for f in wfs("BDTOPO_V3:troncon_de_voie_ferree", zone.bbox):
         ligne(f.get("geometry"), "rail", 2)
     routes = wfs("BDTOPO_V3:troncon_de_route", zone.bbox)
+    for f in routes:  # chemins et sentiers (importance 6 ou sans importance)
+        if str((f.get("properties") or {}).get("importance")) not in ("1", "2", "3", "4", "5"):
+            ligne(f.get("geometry"), "chemin", 0.5)
     for niveau, classe, largeur in (("5", "route3", 1), ("4", "route3", 1), ("3", "route2", 2), ("2", "route1", 3), ("1", "route1", 3)):
         for f in routes:
             if str((f.get("properties") or {}).get("importance")) == niveau:

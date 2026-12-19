@@ -1,16 +1,16 @@
 {
   "zone": "quimper",
-  "version_donnees": 5,
+  "version_donnees": 6,
   "url_donnees": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-quimper/quimper.zip",
   "brouillard": 6e-05,
   "lod": {
     "pas_loin": 4,
-    "distance_bascule": 3500
+    "distance_bascule": 5000
   },
   "decor": {
-    "distance_batiments": 4000,
-    "distance_arbres": 2500,
-    "distance_arbres_detail": 900
+    "distance_batiments": 6000,
+    "distance_arbres": 3500,
+    "distance_arbres_detail": 1400
   },
   "camera": {
     "altitude_depart": 900,
@@ -50,7 +50,7 @@
     ]
   },
   "rendu": {
-    "reduction": 3
+    "reduction": 2
   },
   "piste": {
     "nom": "Quimper-Pluguffan",
