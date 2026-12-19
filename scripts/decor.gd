@@ -15,22 +15,9 @@ var _couleurs := {
 func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille: float, reglages: Dictionary) -> void:
 	var mat_bat := ShaderMaterial.new()
 	mat_bat.shader = TOIT_ET_MURS
-	var mat_tronc := StandardMaterial3D.new()
-	mat_tronc.albedo_color = Color(0.3, 0.22, 0.15)
-	mat_tronc.roughness = 1.0
-	var mat_feuillage := StandardMaterial3D.new()
-	mat_feuillage.vertex_color_use_as_albedo = true
-	mat_feuillage.vertex_color_is_srgb = true
-	mat_feuillage.roughness = 1.0
-	# [modèle simple (loin), modèle détaillé (près)] ; feuillage en surface 0, tronc en surface 1
-	var arbres := {
-		"feuillu": [_arbre([[_sphere(0.5, 0.8, 6, 3), _en(0.6)]], null, mat_feuillage, mat_tronc),
-			_arbre([[_sphere(0.36, 0.55, 8, 4), _en(0.68)], [_sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.17, 0.52, 0.06))],
-				[_sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(-0.13, 0.56, -0.14))]], _cyl(0.025, 0.045, 0.5, 5), mat_feuillage, mat_tronc)],
-		"conifere": [_arbre([[_cyl(0.0, 0.5, 0.85, 5), _en(0.575)]], null, mat_feuillage, mat_tronc),
-			_arbre([[_cyl(0.0, 0.5, 0.42, 7), _en(0.36)], [_cyl(0.0, 0.38, 0.38, 7), _en(0.6)], [_cyl(0.0, 0.25, 0.34, 7), _en(0.83)]],
-				_cyl(0.02, 0.035, 0.3, 5), mat_feuillage, mat_tronc)],
-	}
+	if _modeles.is_empty():
+		prechauffer()
+	var arbres: Dictionary = _modeles.arbres
 	var detail := float(reglages.distance_arbres_detail)
 	for j in tuiles:
 		for i in tuiles:
@@ -75,7 +62,7 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 				add_child(pres)
 	_lampadaires(dossier, tuile_m, tuiles, taille)
 	for t in _couleurs:
-		var mm := _multimesh("%s/reperes/%s.bin" % [dossier, t], _modele_repere(t), false)
+		var mm := _multimesh("%s/reperes/%s.bin" % [dossier, t], _modeles.reperes[t], false)
 		if mm:
 			var mat := StandardMaterial3D.new()
 			mat.albedo_color = _couleurs[t]
@@ -142,6 +129,37 @@ func _lampadaires(dossier: String, tuile_m: float, tuiles: int, taille: float) -
 			mmi.position = Vector3((i + 0.5) * tuile_m - taille / 2, 0, (j + 0.5) * tuile_m - taille / 2)
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mmi)
+
+
+## Modèles d'arbres et de repères (maillages générés par Godot) : construits une fois, sur le fil principal,
+## puis partagés par tous les blocs construits en tâche de fond.
+static var _modeles := {}
+
+
+static func prechauffer() -> void:
+	if not _modeles.is_empty():
+		return
+	var d := Decor.new()
+	var mat_tronc := StandardMaterial3D.new()
+	mat_tronc.albedo_color = Color(0.3, 0.22, 0.15)
+	mat_tronc.roughness = 1.0
+	var mat_feuillage := StandardMaterial3D.new()
+	mat_feuillage.vertex_color_use_as_albedo = true
+	mat_feuillage.vertex_color_is_srgb = true
+	mat_feuillage.roughness = 1.0
+	# [modèle simple (loin), modèle détaillé (près)] ; feuillage en surface 0, tronc en surface 1
+	_modeles.arbres = {
+		"feuillu": [d._arbre([[d._sphere(0.5, 0.8, 6, 3), d._en(0.6)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._sphere(0.36, 0.55, 8, 4), d._en(0.68)], [d._sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.17, 0.52, 0.06))],
+				[d._sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(-0.13, 0.56, -0.14))]], d._cyl(0.025, 0.045, 0.5, 5), mat_feuillage, mat_tronc)],
+		"conifere": [d._arbre([[d._cyl(0.0, 0.5, 0.85, 5), d._en(0.575)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._cyl(0.0, 0.5, 0.42, 7), d._en(0.36)], [d._cyl(0.0, 0.38, 0.38, 7), d._en(0.6)], [d._cyl(0.0, 0.25, 0.34, 7), d._en(0.83)]],
+				d._cyl(0.02, 0.035, 0.3, 5), mat_feuillage, mat_tronc)],
+	}
+	_modeles.reperes = {}
+	for t in d._couleurs:
+		_modeles.reperes[t] = d._modele_repere(t)
+	d.free()
 
 
 func _charger_glb(chemin: String) -> MeshInstance3D:

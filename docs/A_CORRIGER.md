@@ -20,3 +20,6 @@
 - Étape 4 : roue avant du c172x portée de 10° à 30° de braquage (modifié dans jsbsim/aircraft/c172x/c172x.xml).
 - Étape 6 : vérifié avec un bulletin d'exemple seulement (le réseau est fermé ici vers aviationweather.gov et Open-Meteo) : à confirmer sur le téléphone.
 - Étape 6 : dessus des couches couvertes assez uniforme (pas de relief de nuages).
+- Étape 7 : fermer le jeu pendant la construction d'un bloc peut bloquer la fermeture (sans effet avec le bouton Stop de l'éditeur Android).
+- Étape 7 : aperçu lointain grossier (40 m/pixel) ; transition visible quand un bloc détaillé apparaît.
+- Étape 7 : pistes dessinées seulement quand le bloc de leur seuil est chargé.

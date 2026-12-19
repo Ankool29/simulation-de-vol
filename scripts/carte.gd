@@ -26,7 +26,8 @@ var _apercu_mi := {}  # Vector2i -> MeshInstance3D
 var _blocs := {}  # Vector2i -> Node3D (bloc détaillé dans la scène)
 var _terrains := {}  # Vector2i -> Terrain
 var _demandes := {}  # Vector2i -> true (téléchargement ou construction en cours)
-var _taches := {}  # Vector2i -> identifiant WorkerThreadPool
+var _taches := {}  # Vector2i -> identifiant WorkerThreadPool (une construction à la fois)
+var _a_construire := []  # [cle, dossier] en attente de construction
 var _construits := []  # [cle, Node3D, Terrain] prêts, à ajouter dans la scène
 var _verrou := Mutex.new()
 var _minuteur := 0.0
@@ -58,6 +59,7 @@ func preparer(index: Dictionary, dossier_apercu: String) -> void:
 			mi.position = _coin(cle)
 			add_child(mi)
 			_apercu_mi[cle] = mi
+	Decor.prechauffer()  # modèles partagés, construits ici sur le fil principal
 	donnees.pret.connect(_archive_prete)
 
 
@@ -127,7 +129,33 @@ func _archive_prete(nom: String, dossier: String) -> void:
 	var cle := Vector2i(int(morceaux[1]), int(morceaux[2]))
 	if not _demandes.has(cle) or _taches.has(cle):
 		return
-	_taches[cle] = WorkerThreadPool.add_task(_construire.bind(cle, dossier))
+	_a_construire.append([cle, dossier])
+	_lancer_construction()
+
+
+## Une seule construction à la fois, le bloc en attente le plus proche de la caméra d'abord.
+func _lancer_construction() -> void:
+	if not _taches.is_empty() or _a_construire.is_empty():
+		return
+	var meilleur := 0
+	for k in _a_construire.size():
+		if _distance(_a_construire[k][0]) < _distance(_a_construire[meilleur][0]):
+			meilleur = k
+	var c: Array = _a_construire.pop_at(meilleur)
+	_taches[c[0]] = WorkerThreadPool.add_task(_construire.bind(c[0], c[1]))
+
+
+func _distance(cle: Vector2i) -> float:
+	return Vector2(_position.x - (_coin(cle).x + _b / 2), _position.z - (_coin(cle).z + _b / 2)).length()
+
+
+## À la sortie du jeu, attendre la construction en cours (sinon plantage en quittant).
+func _exit_tree() -> void:
+	var debut := Time.get_ticks_msec()
+	for t in _taches.values():
+		while not WorkerThreadPool.is_task_completed(t) and Time.get_ticks_msec() - debut < 5000:
+			OS.delay_msec(10)
+	_taches.clear()
 
 
 ## En tâche de fond : bloc complet hors de la scène (relief, décor, pistes).
@@ -161,6 +189,7 @@ func _ajouter_construits() -> void:
 		_apercu_mi[cle].visible = false
 		_pistes(cle, c[1])
 		bloc_charge.emit(cle)
+		_lancer_construction()
 
 
 func _liberer(cle: Vector2i) -> void:
