@@ -1,0 +1,69 @@
+# Prépare le Finistère en blocs (tâches parallèles), puis l'aperçu global ; publie tout dans la release « donnees-finistere ».
+name: Données Finistère
+on:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: "tout, ou blocs « bx,by;bx,by »"
+        default: "tout"
+  push:
+    paths:
+      - "tools/finistere.json"
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+env:
+  GH_TOKEN: ${{ github.token }}
+  SELECTION: ${{ github.event.inputs.selection || 'tout' }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.plan.outputs.matrice }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          python tools/finistere.py plan "$SELECTION" | tee plan.txt
+          echo "matrice=$(cat data/matrice.json)" >> "$GITHUB_OUTPUT"
+          gh release view donnees-finistere >/dev/null 2>&1 || gh release create donnees-finistere --title "Données : Finistère" --notes "Blocs de 10,24 km : relief et carte IGN (licence ouverte Etalab), BD TOPO, RPG."
+          gh release upload donnees-finistere data/finistere.json plan.txt --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: data/lots.json
+  blocs:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrice) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: data
+      - run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          python tools/finistere.py blocs ${{ matrix.lot }} 2>&1 | grep -vE "^tuile|réessai" | tee lot.txt
+          for f in data/b_*.zip; do gh release upload donnees-finistere "$f" --clobber; done
+          mv lot.txt "journal_lot_${{ matrix.lot }}.txt"
+          gh release upload donnees-finistere "journal_lot_${{ matrix.lot }}.txt" --clobber
+  apercu:
+    needs: blocs
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          mkdir -p data
+          gh release download donnees-finistere -p "b_*.zip" -D data --clobber || true
+          python tools/finistere.py apercu | tee apercu.txt
+          gh release upload donnees-finistere data/apercu.zip apercu.txt --clobber

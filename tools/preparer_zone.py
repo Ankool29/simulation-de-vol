@@ -107,7 +107,7 @@ def decoder_bil(brut, n):
         bons = sum(1 for x in v if -100.0 < x < 5000.0)
         if meilleur is None or bons > meilleur[0]:
             meilleur = (bons, v)
-    return [x if -100.0 < x < 5000.0 else 0.0 for x in meilleur[1]]  # pas de donnée (mer) -> 0
+    return [x if -100.0 < x < 5000.0 else 0.0 for x in meilleur[1]], [not (-100.0 < x < 5000.0) for x in meilleur[1]]
 
 
 def glb(positions, couleurs, uvs, indices):
@@ -153,10 +153,14 @@ class Zone:
         self.tm = self.T / self.nt
         self.n = cfg["alti_pts"]
         self.ecart = self.tm / (self.n - 1)
-        cx, cy = Transformer.from_crs(4326, 2154, always_xy=True).transform(cfg["centre_lon"], cfg["centre_lat"])
-        self.x0, self.y0 = cx - self.T / 2, cy + self.T / 2
+        if "x0" in cfg:  # bloc d'une grille : coin nord-ouest donné en Lambert 93
+            self.x0, self.y0 = float(cfg["x0"]), float(cfg["y0"])
+        else:
+            cx, cy = Transformer.from_crs(4326, 2154, always_xy=True).transform(cfg["centre_lon"], cfg["centre_lat"])
+            self.x0, self.y0 = cx - self.T / 2, cy + self.T / 2
         self.bbox = (self.x0, self.y0 - self.T, self.x0 + self.T, self.y0)
         self.alti = {}
+        self.mer = {}  # (i, j) -> liste de booléens (pas de donnée d'altitude = mer)
         self.photos = {}
 
     def uv(self, x, y):
@@ -206,8 +210,9 @@ def relief_et_photos(zone, z):
                     break
                 except Exception as ex:
                     print(f"  couche {c} refusée : {ex}")
-            h = decoder_bil(brut, n * n)
+            h, mer = decoder_bil(brut, n * n)  # pas de donnée (mer) -> 0
             zone.alti[(i, j)] = h
+            zone.mer[(i, j)] = mer
             z.writestr(f"tuiles/t_{i}_{j}.bin", struct.pack(f"<{n * n}f", *h))
     toutes = [a for h in zone.alti.values() for a in h]
     print(f"relief : {min(toutes):.0f} à {max(toutes):.0f} m")
@@ -466,7 +471,7 @@ PALETTE = {
     "prairie": (88, 112, 64), "prairie2": (100, 124, 70), "cereales": (150, 140, 92), "mais": (122, 132, 72),
     "colza": (150, 150, 82), "cultures": (132, 116, 86), "verger": (92, 118, 66), "lande": (104, 102, 72),
     "feuillus": (52, 74, 44), "coniferes": (40, 60, 42), "haie": (50, 70, 42), "eau": (56, 78, 96),
-    "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
+    "mer": (44, 64, 86), "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
     "chemin": (122, 112, 88), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
     "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
 }
@@ -501,6 +506,10 @@ def sol(zone, z):
         for i in range(zone.nt):
             im = Image.new("P", (px, px), idx["prairie"])
             im.putpalette(plat)
+            mer = zone.mer.get((i, j))
+            if mer and any(mer):  # mer : masque du relief agrandi et lissé
+                masque = Image.frombytes("L", (zone.n, zone.n), bytes(255 if m else 0 for m in mer)).resize((px, px), Image.BILINEAR)
+                im.paste(idx["mer"], (0, 0), masque.point(lambda v: 255 if v > 127 else 0))
             images[(i, j)] = (im, ImageDraw.Draw(im))
     rnd = random.Random(3)
 
@@ -626,7 +635,11 @@ def lumieres(zone, z):
 
 
 def main():
-    cfg = json.load(open(sys.argv[1]))
+    preparer(json.load(open(sys.argv[1])))
+
+
+def preparer(cfg):
+    _cache_wfs.clear()  # une zone à la fois : le cache ne vaut que pour la zone en cours
     zone = Zone(cfg)
     os.makedirs("data", exist_ok=True)
     sortie = f"data/{cfg['nom']}.zip"

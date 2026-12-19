@@ -1,0 +1,13 @@
+{
+  "version": 7,
+  "x0": 92160,
+  "y0": 6881280,
+  "bloc_m": 10240,
+  "colonnes": 14,
+  "lignes": 13,
+  "code_insee": "29",
+  "couche_departements": "ADMINEXPRESS-COG-CARTO.LATEST:departement",
+  "taches": 20,
+  "apercu_pts": 65,
+  "apercu_px": 256
+}
