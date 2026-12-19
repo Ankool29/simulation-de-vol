@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - "tools/finistere.json"
+      - "tools/selection.txt"
 permissions:
   contents: write
 defaults:
@@ -51,10 +52,10 @@ jobs:
           path: data
       - run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
-          python tools/finistere.py blocs ${{ matrix.lot }} 2>&1 | grep -vE "^tuile|réessai" | tee lot.txt
-          for f in data/b_*.zip; do gh release upload donnees-finistere "$f" --clobber; done
-          mv lot.txt "journal_lot_${{ matrix.lot }}.txt"
+          python tools/finistere.py blocs ${{ matrix.lot }} > lot.txt 2>&1 || echo "ÉCHEC du lot" >> lot.txt
+          grep -vE "^tuile|réessai" lot.txt > "journal_lot_${{ matrix.lot }}.txt" || true
           gh release upload donnees-finistere "journal_lot_${{ matrix.lot }}.txt" --clobber
+          for f in data/b_*.zip; do gh release upload donnees-finistere "$f" --clobber; done
   apercu:
     needs: blocs
     if: always()

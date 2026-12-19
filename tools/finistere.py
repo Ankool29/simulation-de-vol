@@ -48,6 +48,9 @@ def plan(selection):
     blocs = [[bx, by] for by in range(CFG["lignes"]) for bx in range(CFG["colonnes"]) if terre.intersects(box(*bbox_bloc(bx, by)))]
     index = {"version": CFG["version"], "x0": X0, "y0": Y0, "bloc_m": B, "colonnes": CFG["colonnes"], "lignes": CFG["lignes"],
              "blocs": blocs}
+    fichier = os.path.join(os.path.dirname(__file__), "selection.txt")
+    if selection == "tout" and os.path.exists(fichier) and open(fichier).read().strip():
+        selection = open(fichier).read().strip()  # reprise de blocs précis sans déclenchement manuel
     if selection and selection != "tout":
         voulus = [[int(v) for v in c.split(",")] for c in selection.split(";") if c.strip()]
         blocs_lots = [b for b in blocs if b in voulus]
@@ -69,8 +72,12 @@ def blocs(lot):
         cfg = dict(zone)
         x0, _, _, y0 = bbox_bloc(bx, by)
         cfg.update({"nom": f"b_{bx}_{by}", "x0": x0, "y0": y0, "version": CFG["version"]})
-        print(f"--- bloc {bx},{by}")
-        pz.preparer(cfg)
+        print(f"--- bloc {bx},{by}", flush=True)
+        try:
+            pz.preparer(cfg)
+        except Exception:  # un bloc en erreur n'arrête pas le lot
+            import traceback
+            print(f"ÉCHEC bloc {bx},{by} :\n{traceback.format_exc()}", flush=True)
 
 
 def apercu():
