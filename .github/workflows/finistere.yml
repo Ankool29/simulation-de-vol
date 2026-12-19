@@ -65,7 +65,9 @@ jobs:
       - run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
           mkdir -p data
-          gh release download donnees-finistere -p "b_*.zip" -D data --clobber || true
-          gh release download donnees-finistere -p "finistere.json" -D data --clobber
-          python tools/finistere.py apercu | tee apercu.txt
-          gh release upload donnees-finistere data/apercu.zip apercu.txt --clobber
+          gh release download donnees-finistere -p "b_*.zip" -D data --clobber || echo "téléchargement des blocs incomplet"
+          gh release download donnees-finistere -p "finistere.json" -D data --clobber || echo "finistere.json absent"
+          ls data | wc -l > apercu.txt
+          python tools/finistere.py apercu >> apercu.txt 2>&1 || echo "ÉCHEC de l'aperçu" >> apercu.txt
+          gh release upload donnees-finistere apercu.txt --clobber
+          gh release upload donnees-finistere data/apercu.zip --clobber
