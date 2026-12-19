@@ -22,3 +22,6 @@ Voler à vue au-dessus de lieux réels et reconnaissables : suivre une route, re
 2. JSBSim dans Godot sur Android, vol du Cessna au-dessus de ce terrain.
 3. Routes et repères VFR, puis forêts et bâtiments.
 4. Aérodromes, tableau de bord, extension de la région.
+
+## Plus tard
+- **Étape 5 envisagée — style pixel** (référence : capture d'un simulateur en pixel art, 19/12) : rendu 3D en basse résolution agrandi sans lissage, palette limitée ; sol en aplats de couleur depuis les données vectorielles (BD TOPO / OSM : champs, forêts, eau, routes, bâti) au lieu des photos ; relief et bâtiments réels conservés ; pistes dessinées avec marquages et balisage ; lumières de nuit le long des routes et dans le bâti ; interface en police pixel. Données bien plus légères : zone élargie possible. À lancer une fois l'étape 4 validée.
