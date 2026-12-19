@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "nom": "quimper",
   "centre_lat": 47.986,
   "centre_lon": -4.135,
@@ -8,9 +8,14 @@
   "ortho_px": 1280,
   "alti_pts": 129,
   "sous_tuiles": 4,
-  "hd_px": 1280,
-  "hd_qualite": 80,
   "hauteur_defaut": 7,
-  "arbres_m2": 80,
-  "arbres_max_sous_tuile": 5000
+  "arbres_m2": 120,
+  "arbres_max_sous_tuile": 5000,
+  "sol_px": 1024,
+  "lampadaires_pas": 30,
+  "couches_rpg": [
+    "RPG.LATEST:parcelles_graphiques",
+    "RPG.2023:parcelles_graphiques",
+    "RPG.2022:parcelles_graphiques"
+  ]
 }

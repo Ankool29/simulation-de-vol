@@ -7,11 +7,13 @@ Coordonnées du jeu : X = u - T/2, Z = v - T/2, Y = altitude. Tuile (i, j) : i v
 
 Archive :
 - index.json
-- tuiles/t_i_j.jpg (photo 2 m) et .bin (altitudes float32, alti_pts², ligne 0 au nord)
-- hd/h_si_sj.jpg : photo 50 cm par sous-tuile (sous_tuiles par côté de tuile, indices globaux)
+- tuiles/t_i_j.bin : altitudes float32, alti_pts², ligne 0 au nord (la photo 2 m sert seulement à la couleur des toits)
+- sol/s_i_j.png : carte du sol en aplats (palette), sol_px², ligne 0 au nord
+- lumieres/l_i_j.bin : lampadaires, float32 (x, y, z) relatifs au centre de tuile
 - batiments/b_i_j.glb : bâtiments de la tuile, sommets relatifs au centre de la tuile ; COLOR_0 = couleur du toit,
   alpha = teinte de mur (0-127) + 128 si industriel ; TEXCOORD_0 des murs = (m le long du mur, m au-dessus du sol), toits v = -1
-- arbres/a_si_sj_<feuillu|conifere>.bin : tampon MultiMesh (12 floats transformée + 4 couleur), par sous-tuile, relatif à son centre
+- arbres/a_si_sj.bin : arbres compacts par sous-tuile, 10 octets : x, z, y en dm (int16, relatifs au centre
+  de la sous-tuile), hauteur en 0,2 m, lacet /256 tour, type (0 feuillu, 1 conifère), nuance (uint8)
 - reperes/<type>.bin : tampon MultiMesh (12 floats), coordonnées du jeu
 Affiche seulement un résumé chiffré.
 """
@@ -66,8 +68,17 @@ def wms(couche, fmt, bbox, w, h):
     return donnees
 
 
+_cache_wfs = {}
+
+
 def wfs(couche, bbox):
-    """Toutes les entités d'une couche dans la bbox (Lambert 93), par pages de 5000."""
+    """Toutes les entités d'une couche dans la bbox (Lambert 93), par pages de 5000 (mises en cache)."""
+    if couche not in _cache_wfs:
+        _cache_wfs[couche] = _wfs(couche, bbox)
+    return _cache_wfs[couche]
+
+
+def _wfs(couche, bbox):
     entites, depart = [], 0
     while True:
         params = {
@@ -185,7 +196,6 @@ def relief_et_photos(zone, z):
         for i in range(zone.nt):
             gx, hy = zone.x0 + i * zone.tm, zone.y0 - j * zone.tm
             jpg = wms(ORTHO, "image/jpeg", (gx, hy - zone.tm, gx + zone.tm, hy), px, px)
-            z.writestr(f"tuiles/t_{i}_{j}.jpg", jpg)
             zone.photos[(i, j)] = Image.open(io.BytesIO(jpg)).convert("RGB")
             e = zone.ecart  # bbox élargie d'un demi-pas : centres des pixels sur les bords de tuile
             bb = (gx - e / 2, hy - zone.tm - e / 2, gx + zone.tm + e / 2, hy + e / 2)
@@ -201,27 +211,6 @@ def relief_et_photos(zone, z):
             z.writestr(f"tuiles/t_{i}_{j}.bin", struct.pack(f"<{n * n}f", *h))
     toutes = [a for h in zone.alti.values() for a in h]
     print(f"relief : {min(toutes):.0f} à {max(toutes):.0f} m")
-
-
-def photos_hd(zone, z):
-    ns = zone.cfg["sous_tuiles"] * zone.nt
-    cote = zone.T / ns
-    px = zone.cfg["hd_px"]
-
-    def une(cle):
-        si, sj = cle
-        gx, hy = zone.x0 + si * cote, zone.y0 - sj * cote
-        jpg = wms(ORTHO, "image/jpeg", (gx, hy - cote, gx + cote, hy), px, px)
-        sortie = io.BytesIO()
-        Image.open(io.BytesIO(jpg)).convert("RGB").save(sortie, "JPEG", quality=zone.cfg["hd_qualite"])
-        return cle, sortie.getvalue()
-
-    taille = 0
-    with ThreadPoolExecutor(6) as pool:
-        for (si, sj), donnees in pool.map(une, [(si, sj) for sj in range(ns) for si in range(ns)]):
-            z.writestr(f"hd/h_{si}_{sj}.jpg", donnees)
-            taille += len(donnees)
-    print(f"photos fines : {ns * ns} sous-tuiles, {taille / 1e6:.1f} Mo")
 
 
 def anneaux(geom):
@@ -380,15 +369,16 @@ def arbres(zone, z):
             else:
                 c = (rnd.uniform(0.18, 0.30), rnd.uniform(0.28, 0.40), rnd.uniform(0.12, 0.20))
             par_tuile[(si, sj)]["conifere" if conif else "feuillu"].append(
-                transformee(l, h, l, rnd.uniform(0, 6.283), u - ou, sol, v - ov) + [*c, 1.0])
+                struct.pack("<hhhBBBB", round((u - ou) * 10), round((v - ov) * 10), round(sol * 10),
+                            min(round(h * 5), 255), rnd.randrange(256), 1 if conif else 0, rnd.randrange(256)))
     total, plafond = 0, zone.cfg["arbres_max_sous_tuile"]
     for (si, sj), types in par_tuile.items():
-        for t, liste in types.items():
-            if len(liste) > plafond:
-                liste = rnd.sample(liste, plafond)
-            if liste:
-                z.writestr(f"arbres/a_{si}_{sj}_{t}.bin", np.asarray(liste, np.float32).tobytes())
-                total += len(liste)
+        liste = types["feuillu"] + types["conifere"]
+        if len(liste) > plafond:
+            liste = rnd.sample(liste, plafond)
+        if liste:
+            z.writestr(f"arbres/a_{si}_{sj}.bin", b"".join(liste))
+            total += len(liste)
     print(f"arbres : {total}")
     return total
 
@@ -471,6 +461,156 @@ def reperes(zone, z):
     return comptes
 
 
+# Carte du sol : aplats (palette), une image par tuile. Ordre de dessin = ordre de priorité.
+PALETTE = {
+    "prairie": (88, 112, 64), "prairie2": (100, 124, 70), "cereales": (150, 140, 92), "mais": (122, 132, 72),
+    "colza": (150, 150, 82), "cultures": (132, 116, 86), "verger": (92, 118, 66), "lande": (104, 102, 72),
+    "feuillus": (52, 74, 44), "coniferes": (40, 60, 42), "haie": (50, 70, 42), "eau": (56, 78, 96),
+    "sport": (96, 126, 70), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
+    "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
+}
+RPG_COULEUR = {1: "cereales", 2: "mais", 3: "cereales", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
+               8: "cultures", 15: "cultures", 16: "prairie2", 17: "lande", 18: "prairie", 19: "prairie2",
+               20: "verger", 21: "verger", 22: "verger", 23: "verger", 24: "cultures", 25: "cultures", 28: "cultures"}
+
+
+def _palette():
+    """3 nuances par classe (patchwork des parcelles)."""
+    couleurs, index = [], {}
+    for nom, (r, g, b) in PALETTE.items():
+        index[nom] = len(couleurs)
+        for d in (0, 9, -9):
+            couleurs.append((max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d))))
+    return couleurs, index
+
+
+def lignes(geom):
+    t = (geom or {}).get("type")
+    return [geom["coordinates"]] if t == "LineString" else geom.get("coordinates", []) if t == "MultiLineString" else []
+
+
+def sol(zone, z):
+    px = zone.cfg["sol_px"]
+    k = px / zone.tm
+    couleurs, idx = _palette()
+    plat = [c for rgb in couleurs for c in rgb]
+    images = {}
+    from PIL import ImageDraw
+    for j in range(zone.nt):
+        for i in range(zone.nt):
+            im = Image.new("P", (px, px), idx["prairie"])
+            im.putpalette(plat)
+            images[(i, j)] = (im, ImageDraw.Draw(im))
+    rnd = random.Random(3)
+
+    def pts(coords, i, j):
+        return [((x - zone.x0 - i * zone.tm) * k, (zone.y0 - y - j * zone.tm) * k) for x, y, *_ in coords]
+
+    def poly(geom, classe, nuance=0):
+        for p in anneaux(geom or {"type": ""}):
+            for (i, j), (im, d) in images.items():
+                ext = pts([(x, y) for x, y in p[0]], i, j)
+                if max(x for x, _ in ext) < 0 or min(x for x, _ in ext) > px or max(y for _, y in ext) < 0 or min(y for _, y in ext) > px:
+                    continue
+                if len(ext) >= 3:
+                    d.polygon(ext, fill=idx[classe] + nuance)
+                for trou in p[1:]:
+                    t = pts([(x, y) for x, y in trou], i, j)
+                    if len(t) >= 3:
+                        d.polygon(t, fill=idx["prairie"])
+
+    def ligne(geom, classe, largeur):
+        for l in lignes(geom):
+            for (i, j), (im, d) in images.items():
+                q = pts(l, i, j)
+                if max(x for x, _ in q) < -5 or min(x for x, _ in q) > px + 5 or max(y for _, y in q) < -5 or min(y for _, y in q) > px + 5:
+                    continue
+                d.line(q, fill=idx[classe], width=largeur)
+
+    rpg = []
+    for nom in zone.cfg["couches_rpg"]:
+        rpg = wfs(nom, zone.bbox)
+        if rpg:
+            print(f"parcelles agricoles ({nom}) : {len(rpg)}")
+            break
+    groupes = Counter()
+    for f in rpg:
+        pr = f.get("properties") or {}
+        try:
+            g = int(pr.get("code_group") or pr.get("CODE_GROUP") or 0)
+        except ValueError:
+            g = 0
+        groupes[g] += 1
+        poly(f.get("geometry"), RPG_COULEUR.get(g, "prairie2"), rnd.randrange(3))
+    print(f"groupes de cultures : {groupes.most_common(8)}")
+    for f in wfs("BDTOPO_V3:zone_de_vegetation", zone.bbox):
+        n = ((f.get("properties") or {}).get("nature") or "").lower()
+        c = "coniferes" if "conif" in n else "haie" if "haie" in n else "lande" if "lande" in n else \
+            "verger" if ("verger" in n or "vigne" in n) else "feuillus" if ("forêt" in n or "bois" in n or "peupleraie" in n) else None
+        if c:
+            poly(f.get("geometry"), c)
+    for f in wfs("BDTOPO_V3:surface_hydrographique", zone.bbox):
+        poly(f.get("geometry"), "eau")
+    for f in wfs("BDTOPO_V3:terrain_de_sport", zone.bbox):
+        poly(f.get("geometry"), "sport")
+    for f in wfs("BDTOPO_V3:batiment", zone.bbox):
+        poly(f.get("geometry"), "bati")
+    for f in wfs("BDTOPO_V3:piste_d_aerodrome", zone.bbox):
+        poly(f.get("geometry"), "piste")
+    for f in wfs("BDTOPO_V3:troncon_hydrographique", zone.bbox):
+        ligne(f.get("geometry"), "eau", 1)
+    for f in wfs("BDTOPO_V3:troncon_de_voie_ferree", zone.bbox):
+        ligne(f.get("geometry"), "rail", 2)
+    routes = wfs("BDTOPO_V3:troncon_de_route", zone.bbox)
+    for niveau, classe, largeur in (("5", "route3", 1), ("4", "route3", 1), ("3", "route2", 2), ("2", "route1", 3), ("1", "route1", 3)):
+        for f in routes:
+            if str((f.get("properties") or {}).get("importance")) == niveau:
+                ligne(f.get("geometry"), classe, largeur)
+    taille = 0
+    for (i, j), (im, _) in images.items():
+        sortie = io.BytesIO()
+        im.save(sortie, "PNG")
+        z.writestr(f"sol/s_{i}_{j}.png", sortie.getvalue())
+        taille += sortie.tell()
+    print(f"carte du sol : {len(images)} images de {px} px, {taille / 1e6:.1f} Mo")
+
+
+def lumieres(zone, z):
+    """Lampadaires : un point tous les `pas` mètres le long des routes, seulement près des bâtiments."""
+    cellule = 40.0
+    occupees = set()
+    for f in wfs("BDTOPO_V3:batiment", zone.bbox):
+        for p in anneaux(f.get("geometry") or {"type": ""}):
+            x, y = p[0][0]
+            u, v = zone.uv(x, y)
+            occupees.add((int(u // cellule), int(v // cellule)))
+    pas = zone.cfg["lampadaires_pas"]
+    par_tuile = defaultdict(list)
+    for f in wfs("BDTOPO_V3:troncon_de_route", zone.bbox):
+        if str((f.get("properties") or {}).get("importance")) not in ("1", "2", "3", "4", "5"):
+            continue
+        for l in lignes(f.get("geometry")):
+            q = [zone.uv(c[0], c[1]) for c in l]
+            reste = 0.0
+            for (u0, v0), (u1, v1) in zip(q, q[1:]):
+                long = math.hypot(u1 - u0, v1 - v0)
+                d = reste
+                while d < long:
+                    u, v = u0 + (u1 - u0) * d / long, v0 + (v1 - v0) * d / long
+                    if 0 <= u < zone.T and 0 <= v < zone.T and (int(u // cellule), int(v // cellule)) in occupees:
+                        i, j = zone.tuile(u, v)
+                        ou, ov = zone.centre_tuile(i, j)
+                        par_tuile[(i, j)].append((u - ou, zone.altitude(u, v) + 6.0, v - ov))
+                    d += pas
+                reste = d - long
+    total = 0
+    for (i, j), liste in par_tuile.items():
+        z.writestr(f"lumieres/l_{i}_{j}.bin", np.asarray(liste, np.float32).tobytes())
+        total += len(liste)
+    print(f"lampadaires : {total}")
+    return total
+
+
 def main():
     cfg = json.load(open(sys.argv[1]))
     zone = Zone(cfg)
@@ -481,13 +621,14 @@ def main():
         nb_bat = batiments(zone, z)
         nb_arbres = arbres(zone, z)
         comptes = reperes(zone, z)
-        photos_hd(zone, z)
+        sol(zone, z)
+        nb_lum = lumieres(zone, z)
         toutes = [a for h in zone.alti.values() for a in h]
         index = {
             "version": cfg["version"], "nom": cfg["nom"], "taille_m": zone.T, "tuiles": zone.nt, "tuile_m": zone.tm,
-            "alti_pts": zone.n, "ortho_px": cfg["ortho_px"], "sous_tuiles": cfg["sous_tuiles"], "hd_px": cfg["hd_px"],
+            "alti_pts": zone.n, "ortho_px": cfg["ortho_px"], "sous_tuiles": cfg["sous_tuiles"], "sol_px": cfg["sol_px"], "hd": False,
             "origine_l93": [zone.x0, zone.y0], "alt_min": min(toutes), "alt_max": max(toutes),
-            "batiments": nb_bat, "arbres": nb_arbres, "reperes": comptes,
+            "batiments": nb_bat, "arbres": nb_arbres, "lumieres": nb_lum, "reperes": comptes,
         }
         z.writestr("index.json", json.dumps(index, indent=1))
     print(f"=== {sortie} : {os.path.getsize(sortie) / 1e6:.1f} Mo, {nb_bat} bâtiments, {nb_arbres} arbres, repères {comptes} ===")
