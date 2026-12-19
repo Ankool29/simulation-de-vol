@@ -100,17 +100,18 @@ def _wfs(couche, bbox):
 
 
 def decoder_bil(brut, n, mini=-80.0, maxi=1500.0):
-    """float32 -> (altitudes, masque mer). Ordre des octets : celui où apparaît la valeur « pas de donnée »
-    d'IGN (très négative), sinon celui qui donne le plus d'altitudes plausibles. Hors plage = mer, 0 m."""
-    choix = None
-    for ordre in "<>":
-        v = struct.unpack(f"{ordre}{n}f", brut[: 4 * n])
-        if any(x < -9000.0 and x > -1e7 for x in v):  # marqueur « pas de donnée » (-99999) lisible : bon ordre
-            choix = v
-            break
-    if choix is None:
-        candidats = [struct.unpack(f"{o}{n}f", brut[: 4 * n]) for o in "<>"]
-        choix = max(candidats, key=lambda v: sum(1 for x in v if mini < x < maxi))
+    """float32 -> (altitudes, masque mer). Ordre des octets : celui où apparaît exactement la valeur « pas de
+    donnée » d'IGN (-99999), sinon celui qui donne un relief régulier (voisins à moins de 30 m) ; des octets lus
+    à l'envers donnent des nombres aléatoires. Hors plage = mer, 0 m."""
+    candidats = [struct.unpack(f"{o}{n}f", brut[: 4 * n]) for o in "<>"]
+
+    def score(v):
+        if -99999.0 in v:
+            return n * 10
+        ok = [mini < x < maxi and (x == 0.0 or abs(x) > 0.01) for x in v]
+        return sum(1 for k in range(n - 1) if ok[k] and ok[k + 1] and abs(v[k] - v[k + 1]) < 30.0)
+
+    choix = max(candidats, key=score)
     valide = [mini < x < maxi for x in choix]
     return [x if ok else 0.0 for x, ok in zip(choix, valide)], [not ok for ok in valide]
 
