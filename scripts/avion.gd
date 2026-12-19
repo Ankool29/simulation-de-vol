@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	if r.aide_pilotage and not mesures.au_sol:
 		# roulis : le manche commande une inclinaison (lâché = ailes à plat) ; PID sur l'inclinaison
 		var e_phi := lat * deg_to_rad(float(r.inclinaison_max)) - roulis
-		_integrale_roulis = clampf(_integrale_roulis + e_phi * delta * float(r.roulis_ki), -0.3, 0.3)
+		_integrale_roulis = clampf(_integrale_roulis + e_phi * delta * float(r.roulis_ki), -0.6, 0.6)
 		ailerons = clampf(e_phi * float(r.roulis_kp) + _integrale_roulis - _fdm.lire("velocities/p-rad_sec") * float(r.roulis_kd), -1.0, 1.0)
 		# tangage : le manche commande une vitesse de tangage (lâché = assiette tenue), tirer = cabrer
 		var amax := deg_to_rad(float(r.assiette_max))
@@ -115,8 +115,8 @@ func _physics_process(delta: float) -> void:
 	var freins_g: float = commandes.freins
 	var freins_d: float = commandes.freins
 	if mesures.au_sol and mesures.vitesse_kt < float(_reglages.freinage_diff_kt):  # freinage différentiel au palonnier
-		freins_g = maxf(freins_g, maxf(-commandes.palonnier, 0.0) * 0.5)
-		freins_d = maxf(freins_d, maxf(commandes.palonnier, 0.0) * 0.5)
+		freins_g = maxf(freins_g, maxf(-palonnier, 0.0) * 0.5)  # aussi pour la tenue d'axe automatique
+		freins_d = maxf(freins_d, maxf(palonnier, 0.0) * 0.5)
 	if commandes.palonnier == 0.0 and not mesures.au_sol and _reglages.aide_conjugaison:
 		# conjugaison automatique : le gouvernail annule le dérapage (PI sur l'angle de dérapage, en degrés)
 		var beta := rad_to_deg(_fdm.lire("aero/beta-rad"))

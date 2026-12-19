@@ -43,7 +43,7 @@
     "conjugaison_ki": 0.015,
     "inclinaison_max": 45,
     "roulis_kp": 2.0,
-    "roulis_ki": 0.6,
+    "roulis_ki": 1.5,
     "roulis_kd": 0.35,
     "taux_tangage": 8,
     "freinage_diff_kt": 25,

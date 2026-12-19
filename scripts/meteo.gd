@@ -8,7 +8,7 @@ signal changee
 const MODES := ["réelle", "beau", "nuageux", "couvert", "pluie"]
 const OCTAS := {"FEW": 2, "SCT": 4, "BKN": 6, "OVC": 8, "VV": 8}
 const MANUELS := {
-	"beau": {"vent_dir": 270.0, "vent_kt": 5.0, "rafales_kt": 0.0, "visibilite_m": 40000.0, "couches": [], "pluie": 0.0, "temperature": 15.0},
+	"beau": {"vent_dir": 80.0, "vent_kt": 5.0, "rafales_kt": 0.0, "visibilite_m": 40000.0, "couches": [], "pluie": 0.0, "temperature": 15.0},
 	"nuageux": {"vent_dir": 250.0, "vent_kt": 10.0, "rafales_kt": 0.0, "visibilite_m": 25000.0,
 		"couches": [{"octas": 4, "base_ft": 2500.0}, {"octas": 2, "base_ft": 4500.0}], "pluie": 0.0, "temperature": 13.0},
 	"couvert": {"vent_dir": 220.0, "vent_kt": 15.0, "rafales_kt": 0.0, "visibilite_m": 10000.0,
