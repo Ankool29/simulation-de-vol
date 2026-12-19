@@ -49,22 +49,31 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 	for sj in ns:
 		for si in ns:
 			var centre := Vector3((si + 0.5) * cote - taille / 2, 0, (sj + 0.5) * cote - taille / 2)
+			var tampons := _arbres_compacts("%s/arbres/a_%d_%d.bin" % [dossier, si, sj])
 			for t in arbres:
-				var chemin := "%s/arbres/a_%d_%d_%s.bin" % [dossier, si, sj, t]
-				var loin := _multimesh(chemin, arbres[t][0], true)
-				if loin == null:
+				if tampons[t].is_empty():
 					continue
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.use_colors = true
+				mm.mesh = arbres[t][0]
+				mm.instance_count = tampons[t].size() / 16
+				mm.buffer = tampons[t]
+				var loin := MultiMeshInstance3D.new()
+				loin.multimesh = mm
 				loin.position = centre
 				loin.visibility_range_begin = detail
 				loin.visibility_range_end = float(reglages.distance_arbres)
+				loin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(loin)
 				var pres := MultiMeshInstance3D.new()  # même tampon, modèle détaillé
-				pres.multimesh = loin.multimesh.duplicate()
+				pres.multimesh = mm.duplicate()
 				pres.multimesh.mesh = arbres[t][1]
 				pres.position = centre
 				pres.visibility_range_end = detail
 				pres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(pres)
+	_lampadaires(dossier, tuile_m, tuiles, taille)
 	for t in _couleurs:
 		var mm := _multimesh("%s/reperes/%s.bin" % [dossier, t], _modele_repere(t), false)
 		if mm:
@@ -73,6 +82,66 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 			mat.roughness = 0.8
 			mm.material_override = mat
 			add_child(mm)
+
+
+## Arbres compacts (10 octets : x, z, y en dm, hauteur /5 m, lacet /256, type, nuance) -> tampons MultiMesh par type.
+func _arbres_compacts(chemin: String) -> Dictionary:
+	var sortie := {"feuillu": PackedFloat32Array(), "conifere": PackedFloat32Array()}
+	if not FileAccess.file_exists(chemin):
+		return sortie
+	var o := FileAccess.get_file_as_bytes(chemin)
+	for k in range(0, o.size() - 9, 10):
+		var conif := o.decode_u8(k + 8) == 1
+		var h := o.decode_u8(k + 6) / 5.0
+		var l := h * (0.45 if conif else 0.7)
+		var a := o.decode_u8(k + 7) / 256.0 * TAU
+		var n := o.decode_u8(k + 9) / 255.0
+		var c := cos(a)
+		var s := sin(a)
+		var vert := Color(0.13 + 0.05 * n, 0.22 + 0.06 * n, 0.13) if conif else Color(0.2 + 0.08 * n, 0.3 + 0.08 * n, 0.14 + 0.04 * n)
+		sortie["conifere" if conif else "feuillu"].append_array(PackedFloat32Array([
+			c * l, 0.0, s * l, o.decode_s16(k) / 10.0,
+			0.0, h, 0.0, o.decode_s16(k + 4) / 10.0,
+			-s * l, 0.0, c * l, o.decode_s16(k + 2) / 10.0,
+			vert.r, vert.g, vert.b, 1.0]))
+	return sortie
+
+
+## Lampadaires (float32 x, y, z relatifs au centre de tuile) : points lumineux visibles la nuit.
+func _lampadaires(dossier: String, tuile_m: float, tuiles: int, taille: float) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/lumiere.gdshader")
+	mat.set_shader_parameter("teinte", Color(0.75, 0.5, 0.25))
+	mat.set_shader_parameter("taille_px", 0.6)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	for j in tuiles:
+		for i in tuiles:
+			var chemin := "%s/lumieres/l_%d_%d.bin" % [dossier, i, j]
+			if not FileAccess.file_exists(chemin):
+				continue
+			var p := FileAccess.get_file_as_bytes(chemin).to_float32_array()
+			var tampon := PackedFloat32Array()
+			tampon.resize(p.size() / 3 * 12)
+			for k in p.size() / 3:
+				var b := k * 12
+				tampon[b] = 1.0
+				tampon[b + 3] = p[k * 3]
+				tampon[b + 5] = 1.0
+				tampon[b + 7] = p[k * 3 + 1]
+				tampon[b + 10] = 1.0
+				tampon[b + 11] = p[k * 3 + 2]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = quad
+			mm.instance_count = p.size() / 3
+			mm.buffer = tampon
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.material_override = mat
+			mmi.position = Vector3((i + 0.5) * tuile_m - taille / 2, 0, (j + 0.5) * tuile_m - taille / 2)
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mmi)
 
 
 func _charger_glb(chemin: String) -> MeshInstance3D:

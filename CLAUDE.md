@@ -19,17 +19,19 @@ Godot 4.5, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur pa
 
 ## Plan du code
 - `reglages.json` : zone, adresse des données, brouillard, niveaux de détail, caméras, avion (départ, aides).
-- `scripts/main.gd` : scène (ciel, soleil, brouillard, texte d'info), enchaîne données → relief → décor → caméra. Scène : `scenes/main.tscn`.
+- `scripts/main.gd` : monde 3D dans un SubViewport réduit (`rendu.reduction`, agrandi sans lissage = rendu pixelisé), interface pleine résolution par-dessus (ligne d'info, bulle de messages) ; enchaîne données → relief → décor → piste → caméra → avion. Scène : `scenes/main.tscn`.
+- `scripts/ambiance.gd` (`Ambiance`) : soleil réel (heure du téléphone ou heure choisie), couleurs ciel/brouillard/lumière, paramètre global de shader `nuit` (déclaré dans project.godot) et `Ambiance.nuit_globale`.
+- `scripts/piste.gd` (`Piste`) : piste dessinée (bande sur le relief, marquages `shaders/piste.gdshader`, balisage) ; `Piste.feux()` et `shaders/lumiere.gdshader` : points lumineux de taille fixe à l'écran.
 - `scripts/donnees.gd` (`Donnees`) : télécharge l'archive de la zone (release `donnees-<zone>`), l'extrait dans `user://zones/<zone>/`, la retélécharge si `version` d'index.json < `version_donnees` des réglages.
-- `scripts/terrain.gd` (`Terrain`) : relief ; de près sous-tuiles de 640 m (photo 2 m, remplacée par la photo 50 cm chargée en tâche de fond dans `rayon_hd`), de loin une maille allégée par tuile ; `hauteur(p)`. Repère : x est, z sud, zone centrée sur l'origine.
-- `scripts/decor.gd` (`Decor`) : bâtiments (glb par tuile ; toits à deux pans faits dans les données ; fenêtres, teintes et fondu lointain dans `shaders/batiment.gdshader`), arbres par sous-tuile en deux niveaux de détail (même tampon MultiMesh, modèle détaillé à moins de `distance_arbres_detail`), repères VFR ; tous les modèles générés en code.
+- `scripts/terrain.gd` (`Terrain`) : relief texturé par la carte du sol en aplats (`sol/s_i_j.png`, filtrage au plus proche) ; de près sous-tuiles de 640 m, de loin une maille allégée par tuile ; (photos 50 cm seulement avec les données ≤ v4) ; `hauteur(p)`. Repère : x est, z sud, zone centrée sur l'origine.
+- `scripts/decor.gd` (`Decor`) : bâtiments (glb par tuile ; toits à deux pans faits dans les données ; fenêtres, teintes et fondu lointain dans `shaders/batiment.gdshader`), arbres compacts par sous-tuile en deux niveaux de détail (tampon MultiMesh construit au chargement), lampadaires, repères VFR ; tous les modèles générés en code.
 - `scripts/camera_libre.gd` (`CameraLibre`) : survol au doigt (1 doigt vue, pincer avancer, 2 doigts altitude).
 - `scripts/avion.gd` (`Avion`) : pilote JSBSim (`JSBSimFDM`) ; `commandes` -> propriétés JSBSim, état -> position/attitude (origine = centre de gravité), sol transmis à JSBSim, crash, aides (roulage, stabilisateur de roulis). Modèle de Cessna généré en code. Dans ce modèle, gouvernail positif = nez à gauche (signe inversé à l'écriture).
 - `scripts/geo.gd` (`Geo`) : lat/lon -> Lambert 93 -> coordonnées du jeu (double précision), convergence des méridiens.
-- `scripts/commandes.gd` (`Commandes`), `scripts/instruments.gd` (`Instruments`), `scripts/camera_avion.gd` (`CameraAvion`, poursuite/cockpit).
+- `scripts/commandes.gd` (`Commandes`), `scripts/instruments.gd` (`Instruments`, bande d'instruments style Pocket Pilots, `police_fixe()`), `scripts/camera_avion.gd` (`CameraAvion`, poursuite/cockpit).
 - `extension/` (sources C++, ignoré par Godot via `.gdignore`) -> `bin/libvol.*.so` (compilés par la CI, enregistrés dans le dépôt), déclarés dans `vol.gdextension`. `jsbsim/` : fichiers XML de l'avion (copiés vers `user://jsbsim` au lancement ; sorties CSV/réseau retirées de `c172x.xml`).
 - Test de vol sans écran : `godot --headless --fixed-fps 60 -s <script>` qui instancie `scenes/main.tscn` et pilote `_avion.commandes`.
-- `tools/preparer_zone.py` + `tools/zone_<nom>.json` : WMS (photos, relief) et WFS BD TOPO (bâtiments, végétation, repères) de l'IGN → `data/<nom>.zip` (format décrit en tête du script) ; lancé par `.github/workflows/donnees.yml`, qui publie la release. Changer le format = augmenter `version` dans la zone et `version_donnees` dans les réglages.
+- `tools/preparer_zone.py` + `tools/zone_<nom>.json` : WMS (relief ; photo 2 m seulement pour la couleur des toits) et WFS BD TOPO + RPG (bâtiments, carte du sol, routes, végétation, repères, lampadaires) de l'IGN → `data/<nom>.zip` (format décrit en tête du script) ; lancé par `.github/workflows/donnees.yml`, qui publie la release. Changer le format = augmenter `version` dans la zone et `version_donnees` dans les réglages.
 - Rendu testable ici sans téléphone : Xvfb + lavapipe (`VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run godot --rendering-driver vulkan -s <script de capture>`), données extraites dans `~/.local/share/godot/app_userdata/Simulation de vol/zones/`.
 
 ## Ailleurs

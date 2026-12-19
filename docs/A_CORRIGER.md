@@ -13,3 +13,6 @@
 - Étape 4 : les fichiers .xml de jsbsim/ devront être ajoutés au filtre d'export pour un APK.
 - Étape 4 : en vol manche lâché, le cap dérive lentement vers la droite (environ 1° toutes les 5 s, effet moteur non compensé).
 - Étape 4 (corrigé) : profondeur inversée sur le manche tactile.
+- Étape 5 : pas de numéros peints sur la piste (09/27).
+- Étape 5 : heures prédéfinies fixes (9 h, 13 h, 17 h 15, 21 h) quelle que soit la saison.
+- Étape 5 : un seul aérodrome dessiné (Quimper) ; les pistes BD TOPO apparaissent seulement en aplat sur la carte.

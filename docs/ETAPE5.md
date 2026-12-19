@@ -1,4 +1,4 @@
-# Étape 5 — Style « Pocket Pilots » sur données réelles (proposition)
+# Étape 5 — Style « Pocket Pilots » sur données réelles (validée)
 
 Référence : vidéo de Pocket Pilots envoyée le 19/12 (crépuscule, aplats feutrés, lumières de villages, interface à police fixe).
 

@@ -27,3 +27,10 @@ renderer/rendering_method="mobile"
 [physics]
 
 common/physics_ticks_per_second=60
+
+[shader_globals]
+
+nuit={
+"type": "float",
+"value": 0.0
+}

@@ -10,12 +10,15 @@ signal message(texte: String)
 var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0}
 var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "au_sol": true}
 var gele := false  # vrai en caméra libre : la simulation est en pause
+var roulis := 0.0  # radians, positif = aile droite basse
+var tangage := 0.0  # radians, positif = nez haut
 
 var _fdm: RefCounted
 var _terrain: Terrain
 var _reglages: Dictionary
 var _convergence := 0.0
 var _helice: Node3D
+var _phare: SpotLight3D
 var _attente_crash := 0.0
 var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
 var _assiette_tenue := 0.0  # aide au pilotage : assiette (rad) tenue quand le manche est au neutre en tangage
@@ -137,7 +140,14 @@ func _lire_etat() -> void:
 	mesures.vario_ftmin = _fdm.lire("velocities/h-dot-fps") * 60.0
 	mesures.hauteur_sol_ft = _fdm.lire("position/h-agl-ft")
 	mesures.regime = _fdm.lire("propulsion/engine/engine-rpm")
+	roulis = _fdm.lire("attitude/phi-rad")
+	tangage = _fdm.lire("attitude/theta-rad")
+	var etait_au_sol: bool = mesures.au_sol
 	mesures.au_sol = _fdm.lire("gear/unit[0]/WOW") > 0.5 or _fdm.lire("gear/unit[1]/WOW") > 0.5 or _fdm.lire("gear/unit[2]/WOW") > 0.5
+	if etait_au_sol != mesures.au_sol and _attente_crash <= 0.0 and mesures.vitesse_kt > 30.0:
+		message.emit("Décollage" if not mesures.au_sol else "Toucher des roues, %d ft/min" % roundi(mesures.vario_ftmin))
+	if _phare:
+		_phare.visible = Ambiance.nuit_globale > 0.3
 
 
 func _verifier_crash() -> void:
@@ -201,6 +211,20 @@ func _construire_modele() -> void:
 		_piece(_roue(), Vector3(x * 1.15, -1.06, 0.45), sombre, Vector3(0, 0, 90))
 	_piece(_boite(0.08, 0.6, 0.1), Vector3(0, -0.85, -1.9), sombre)
 	_piece(_roue(), Vector3(0, -1.06, -1.95), sombre, Vector3(0, 0, 90))
+	_feu(Vector3(-5.55, 0.82, -0.4), Color(1, 0.15, 0.1), 0.0)  # feux de navigation
+	_feu(Vector3(5.55, 0.82, -0.4), Color(0.2, 1, 0.3), 0.0)
+	_feu(Vector3(0, 1.75, 4.95), Color(1, 1, 1), 0.0)
+	_feu(Vector3(-5.55, 0.86, -0.3), Color(1, 1, 1), 1.2)  # flashs
+	_feu(Vector3(5.55, 0.86, -0.3), Color(1, 1, 1), 1.2)
+	var phare := SpotLight3D.new()  # phare d'atterrissage
+	phare.position = Vector3(-1.6, 0.75, -1.2)
+	phare.rotation_degrees = Vector3(-6, 0, 0)
+	phare.spot_range = 250.0
+	phare.spot_angle = 18.0
+	phare.light_energy = 6.0
+	phare.light_color = Color(1, 0.95, 0.85)
+	add_child(phare)
+	_phare = phare
 	_helice = Node3D.new()
 	_helice.position = Vector3(0, -0.1, -2.8)
 	add_child(_helice)
@@ -208,6 +232,23 @@ func _construire_modele() -> void:
 	pale.mesh = _boite(1.9, 0.12, 0.04)
 	pale.material_override = sombre
 	_helice.add_child(pale)
+
+
+func _feu(pos: Vector3, couleur: Color, periode: float) -> void:
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	mi.mesh = q
+	mi.position = pos
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/lumiere.gdshader")
+	mat.set_shader_parameter("teinte", couleur)
+	mat.set_shader_parameter("jour", 0.6)
+	mat.set_shader_parameter("clignote", periode)
+	mat.set_shader_parameter("taille_px", 2.5)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _piece(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO) -> void:

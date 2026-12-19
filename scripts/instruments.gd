@@ -1,14 +1,31 @@
 class_name Instruments
 extends Control
-## Quatre instruments de base dessinés en 2D en bas de l'écran : anémomètre, altimètre, cap, variomètre.
+## Bande d'instruments en bas de l'écran, style « Pocket Pilots » : horizon, phase de vol, vitesse,
+## altitude, variomètre, cap, régime, volets, hauteur sol. Police à chasse fixe.
+
+const FOND := Color(0.07, 0.08, 0.11, 0.88)
+const BORD := Color(0.32, 0.35, 0.42)
+const TEXTE := Color(0.9, 0.9, 0.86)
+const PALE := Color(0.55, 0.57, 0.6)
+const VERT := Color(0.45, 0.85, 0.4)
+const ORANGE := Color(1.0, 0.72, 0.25)
+const CIEL := Color(0.28, 0.58, 0.9)
+const TERRE := Color(0.45, 0.3, 0.18)
 
 var avion: Avion
-const RAYON := 62.0
+var police: Font
+
+
+static func police_fixe() -> Font:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["monospace", "Droid Sans Mono", "DejaVu Sans Mono", "Courier New"])
+	return f
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	police = police_fixe()
 
 
 func _process(_delta: float) -> void:
@@ -16,29 +33,56 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if avion == null or not avion.visible:
+	if avion == null or avion.gele:
 		return
 	var m := avion.mesures
-	var y := size.y - 80
-	var x0 := size.x / 2 - 3 * (RAYON * 2 + 16) / 2
-	var pas := RAYON * 2 + 16
-	_cadran(Vector2(x0, y), "kt", m.vitesse_kt / 160.0 * TAU * 0.85 - TAU * 0.425, "%d" % roundi(m.vitesse_kt))
-	_cadran(Vector2(x0 + pas, y), "ft", fmod(m.altitude_ft, 1000.0) / 1000.0 * TAU, "%d" % roundi(m.altitude_ft))
-	_cadran(Vector2(x0 + 2 * pas, y), "cap", deg_to_rad(m.cap_deg), "%03d" % roundi(m.cap_deg))
-	_cadran(Vector2(x0 + 3 * pas, y), "ft/min", clampf(m.vario_ftmin / 2000.0, -1.0, 1.0) * PI * 0.8 - PI / 2, "%+d" % (roundi(m.vario_ftmin / 10.0) * 10))
+	var r := Rect2(390, size.y - 128, size.x - 390 - 175, 118)
+	draw_rect(r, FOND)
+	draw_rect(r, BORD, false, 2.0)
+	var c := r.position + Vector2(62, r.size.y / 2)
+	_horizon(c, 46.0, avion.roulis, avion.tangage)
+	var x := r.position.x + 128
+	var y := r.position.y
+	var phase := "AU SOL" if m.au_sol else ("MONTÉE" if m.vario_ftmin > 300 else ("DESCENTE" if m.vario_ftmin < -300 else "PALIER"))
+	draw_rect(Rect2(x - 4, y + 8, 14 * phase.length() + 10, 28), Color(0.12, 0.25, 0.12))
+	_texte(Vector2(x, y + 30), phase, 22, VERT)
+	_texte(Vector2(x + 14 * phase.length() + 24, y + 30), "GAZ %d %% · VOLETS %d°" % [roundi(avion.commandes.gaz * 100), roundi(avion.commandes.volets * 30)], 20, VERT)
+	var champs := [["%d" % roundi(m.vitesse_kt), "KT"], [_milliers(roundi(m.altitude_ft)), "FT"],
+		["%s%d" % ["▲" if m.vario_ftmin >= 0 else "▼", absi(roundi(m.vario_ftmin / 10.0) * 10)], "FT/MIN"], ["%03d°" % roundi(m.cap_deg), "CAP"]]
+	var pas := (r.end.x - x - 10) / champs.size()
+	for i in champs.size():
+		_texte(Vector2(x + i * pas, y + 74), champs[i][0], 36, TEXTE)
+		_texte(Vector2(x + i * pas, y + 94), champs[i][1], 16, PALE)
+	var regime := clampf(m.regime / 2700.0, 0.0, 1.0)
+	for k in 10:
+		draw_rect(Rect2(x + k * 11, y + 102, 8, 10), ORANGE if k < roundi(regime * 10) else Color(0.25, 0.25, 0.28))
+	_texte(Vector2(x + 122, y + 113), "%s TR/MIN · SOL %d FT" % [_milliers(roundi(m.regime)), maxi(roundi(m.hauteur_sol_ft - 4.6), 0)], 16, PALE)
 
 
-## angle : 0 = aiguille vers le haut, sens horaire.
-func _cadran(c: Vector2, unite: String, angle: float, valeur: String) -> void:
-	var police := ThemeDB.fallback_font
-	draw_circle(c, RAYON, Color(0.05, 0.05, 0.06, 0.85))
-	draw_arc(c, RAYON, 0, TAU, 48, Color(0.8, 0.8, 0.8), 2.0)
-	for k in 12:
-		var a := k * TAU / 12
-		var d := Vector2(sin(a), -cos(a))
-		draw_line(c + d * (RAYON - 9), c + d * (RAYON - 2), Color(0.85, 0.85, 0.85), 2.0)
-	var dir := Vector2(sin(angle), -cos(angle))
-	draw_line(c, c + dir * (RAYON - 12), Color(1, 0.95, 0.6), 3.0)
-	draw_circle(c, 4, Color(1, 0.95, 0.6))
-	draw_string(police, c + Vector2(-RAYON, 26), valeur, HORIZONTAL_ALIGNMENT_CENTER, RAYON * 2, 20)
-	draw_string(police, c + Vector2(-RAYON, -20), unite, HORIZONTAL_ALIGNMENT_CENTER, RAYON * 2, 14, Color(0.7, 0.7, 0.7))
+func _texte(p: Vector2, t: String, taille: int, couleur: Color) -> void:
+	draw_string(police, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
+
+
+func _milliers(v: int) -> String:
+	var s := str(absi(v))
+	if s.length() > 3:
+		s = s.substr(0, s.length() - 3) + " " + s.substr(s.length() - 3)
+	return ("-" if v < 0 else "") + s
+
+
+## Horizon artificiel : disque terre, partie ciel découpée par la ligne d'horizon (roulis, tangage en radians).
+func _horizon(c: Vector2, rayon: float, roulis: float, tangage: float) -> void:
+	var disque := PackedVector2Array()
+	for k in 36:
+		disque.append(c + Vector2.from_angle(k * TAU / 36) * rayon)
+	draw_colored_polygon(disque, TERRE)
+	var haut := Vector2(0, -1).rotated(-roulis)
+	var centre_ligne := c - haut * clampf(tangage / deg_to_rad(30.0), -1.0, 1.0) * rayon
+	var cote := haut.orthogonal() * rayon * 3
+	var demi_plan := PackedVector2Array([centre_ligne - cote, centre_ligne + cote, centre_ligne + cote + haut * rayon * 3, centre_ligne - cote + haut * rayon * 3])
+	for p in Geometry2D.intersect_polygons(disque, demi_plan):
+		draw_colored_polygon(p, CIEL)
+	draw_line(c + Vector2(-26, 0), c + Vector2(-8, 0), ORANGE, 4.0)
+	draw_line(c + Vector2(8, 0), c + Vector2(26, 0), ORANGE, 4.0)
+	draw_circle(c, 3.0, ORANGE)
+	draw_arc(c, rayon, 0, TAU, 36, BORD, 2.0)

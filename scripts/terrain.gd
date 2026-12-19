@@ -1,7 +1,7 @@
 class_name Terrain
 extends Node3D
 ## Relief en tuiles : maillage depuis les altitudes, texturé par l'orthophoto.
-## De près : sous-tuiles (photo 2 m, remplacée par la photo 50 cm chargée en arrière-plan près de la caméra).
+## De près : sous-tuiles texturées par la carte du sol en aplats (ou, données anciennes, photo + photo 50 cm près de la caméra).
 ## De loin : une maille allégée par tuile. Repère : x vers l'est, z vers le sud, zone centrée sur l'origine.
 
 var taille := 0.0
@@ -21,6 +21,7 @@ var _verrou := Mutex.new()
 var _rayon_hd := 0.0
 var _marge_hd := 0.0
 var _minuteur := 0.0
+var _avec_hd := false  # photos 50 cm (données v2-v4) ; v5 : carte en aplats, pas de photos
 
 
 func construire(dossier: String, lod: Dictionary) -> void:
@@ -33,8 +34,9 @@ func construire(dossier: String, lod: Dictionary) -> void:
 	sous = int(index.get("sous_tuiles", 1))
 	centre_x = float(index.origine_l93[0]) + taille / 2
 	centre_y = float(index.origine_l93[1]) - taille / 2
-	_rayon_hd = float(lod.rayon_hd)
-	_marge_hd = float(lod.marge_hd)
+	_avec_hd = bool(index.get("hd", true))
+	_rayon_hd = float(lod.get("rayon_hd", 0.0))
+	_marge_hd = float(lod.get("marge_hd", 0.0))
 	var bascule := float(lod.distance_bascule)
 	var pts := (n - 1) / sous
 	for j in tuiles:
@@ -42,7 +44,7 @@ func construire(dossier: String, lod: Dictionary) -> void:
 			var base := "%s/tuiles/t_%d_%d" % [dossier, i, j]
 			var h := FileAccess.get_file_as_bytes(base + ".bin").to_float32_array()
 			_hauteurs[Vector2i(i, j)] = h
-			var mat := _materiau(Image.load_from_file(base + ".jpg"))
+			var mat := _materiau(Image.load_from_file("%s/sol/s_%d_%d.png" % [dossier, i, j]))
 			var origine := Vector3(i * tuile_m - taille / 2, 0, j * tuile_m - taille / 2)
 			var pas := int(lod.pas_loin)
 			var loin := _instance(h, 0, 0, (n - 1) / pas + 1, pas, mat, origine)
@@ -62,7 +64,7 @@ func construire(dossier: String, lod: Dictionary) -> void:
 func mettre_a_jour(pos: Vector3, delta: float) -> void:
 	_appliquer_prets(2)
 	_minuteur -= delta
-	if _minuteur > 0.0 or sous <= 1:
+	if _minuteur > 0.0 or sous <= 1 or not _avec_hd:
 		return
 	_minuteur = 0.25
 	var cote := tuile_m / sous
@@ -143,7 +145,7 @@ func _materiau(img: Image) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = ImageTexture.create_from_image(img)
 	mat.roughness = 1.0
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	return mat
 
 

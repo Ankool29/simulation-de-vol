@@ -10,6 +10,7 @@ uniform vec3 vitre : source_color = vec3(0.14, 0.17, 0.21);
 uniform float pas_etage = 3.0;
 uniform float pas_fenetre = 3.2;
 uniform float distance_fenetres = 900.0;
+global uniform float nuit;
 
 varying float distance_camera;
 
@@ -27,7 +28,7 @@ void fragment() {
 		n = -n;
 	}
 	float vertical = abs((INV_VIEW_MATRIX * vec4(n, 0.0)).y);
-	vec3 toit = pow(COLOR.rgb, vec3(2.2));
+	vec3 toit = pow(mix(COLOR.rgb, vec3(0.42, 0.42, 0.46), 0.45), vec3(2.2));  // toits feutrés
 	float code = COLOR.a * 255.0;
 	bool industriel = code > 127.5;
 	if (vertical > 0.5) {
@@ -49,8 +50,12 @@ void fragment() {
 		}
 		vec3 avec = mix(mur, vitre, fenetre);
 		vec3 moyenne = mix(mur, vitre, industriel ? 0.0 : 0.16);
-		ALBEDO = mix(moyenne, avec, net) * 0.85;
+		ALBEDO = mix(moyenne, avec, net) * 0.75;
 		ROUGHNESS = mix(0.9, 0.3, fenetre * net);
+		// la nuit, environ un tiers des fenêtres allumées (tirage par fenêtre et par bâtiment)
+		float tirage = fract(sin(dot(floor(p) + vec2(code * 1.7, code * 0.3), vec2(12.9898, 78.233))) * 43758.5453);
+		float allumee = step(tirage, 0.33) * fenetre * nuit;
+		EMISSION = vec3(1.0, 0.72, 0.4) * allumee * mix(0.15, 0.7, net) + vec3(1.0, 0.72, 0.4) * nuit * (1.0 - net) * (industriel ? 0.0 : 0.02);
 	}
 	NORMAL = n;
 	if (vertical > 0.5) {

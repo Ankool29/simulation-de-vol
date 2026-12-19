@@ -3,13 +3,15 @@ extends Control
 ## Commandes tactiles multi-doigts dessinées à la main : manche (gauche), gaz (droite), palonnier, freins,
 ## trim, volets, boutons de vue. Écrit dans avion.commandes ; émet `action` pour les boutons à bascule.
 
-signal action(nom: String)  # "vue", "libre", "recommencer"
+signal action(nom: String)  # "vue", "libre", "recommencer", "heure", "volets"
 
 const CRANS_VOLETS := [0.0, 0.333, 0.666, 1.0]
 const TEXTES_VOLETS := ["Volets 0°", "Volets 10°", "Volets 20°", "Volets 30°"]
 
 var avion: Avion
 var mode_libre := false
+var heure := "réelle"
+var _police: Font
 
 var _zones := {}  # nom -> Rect2
 var _doigts := {}  # index -> nom de zone
@@ -22,6 +24,7 @@ var _cran_volets := 0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_police = Instruments.police_fixe()
 	resized.connect(_disposer)
 	_disposer()
 
@@ -35,14 +38,14 @@ func _disposer() -> void:
 		"gaz": Rect2(t.x - 150, t.y - 470, 110, 400),
 		"pal_g": Rect2(390, t.y - 210, 110, 70), "freins": Rect2(t.x / 2 - 70, t.y - 210, 140, 70),
 		"pal_d": Rect2(t.x - 500, t.y - 210, 110, 70),
-		"volets": Rect2(t.x - 690, 20, 170, 60), "vue": Rect2(t.x - 505, 20, 140, 60),
-		"libre": Rect2(t.x - 350, 20, 140, 60), "recommencer": Rect2(t.x - 195, 20, 175, 60),
+		"volets": Rect2(t.x - 860, 14, 170, 56), "heure": Rect2(t.x - 680, 14, 190, 56), "vue": Rect2(t.x - 480, 14, 90, 56),
+		"libre": Rect2(t.x - 380, 14, 110, 56), "recommencer": Rect2(t.x - 260, 14, 240, 56),
 	}
 	queue_redraw()
 
 
 func _visible(nom: String) -> bool:
-	return nom == "libre" or not mode_libre
+	return nom in ["libre", "heure"] or not mode_libre
 
 
 func _input(e: InputEvent) -> void:
@@ -83,7 +86,8 @@ func _appuyer(nom: String, p: Vector2) -> void:
 		"volets":
 			_cran_volets = (_cran_volets + 1) % CRANS_VOLETS.size()
 			avion.commandes.volets = CRANS_VOLETS[_cran_volets]
-		"vue", "libre", "recommencer":
+			action.emit("volets")
+		"vue", "libre", "recommencer", "heure":
 			if nom == "recommencer":
 				_cran_volets = 0
 			action.emit(nom)
@@ -115,31 +119,32 @@ func _glisser(nom: String, p: Vector2) -> void:
 func _draw() -> void:
 	if avion == null:
 		return
-	var police := ThemeDB.fallback_font
-	var fond := Color(0, 0, 0, 0.35)
-	var bord := Color(1, 1, 1, 0.8)
+	var police := _police
+	var fond := Color(0.07, 0.08, 0.11, 0.6)
+	var bord := Color(0.32, 0.35, 0.42)
+	var texte_c := Color(0.92, 0.9, 0.84)
 	for nom in _zones:
 		if not _visible(nom) or nom in ["manche", "gaz"]:
 			continue
 		var r: Rect2 = _zones[nom]
 		var actif: bool = nom in _doigts.values()
-		draw_rect(r, Color(1, 1, 1, 0.35) if actif else fond)
+		draw_rect(r, Color(0.35, 0.3, 0.15, 0.8) if actif else fond)
 		draw_rect(r, bord, false, 2.0)
 		var texte: String = {"trim_haut": "Trim ▲", "trim_bas": "Trim ▼", "pal_g": "◀", "pal_d": "▶", "freins": "Freins",
 			"volets": TEXTES_VOLETS[_cran_volets], "vue": "Vue", "libre": "Avion" if mode_libre else "Libre",
-			"recommencer": "Recommencer"}[nom]
-		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 9), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 23)
+			"recommencer": "Recommencer", "heure": "Heure " + heure}[nom]
+		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre:
 		return
 	draw_circle(_manche_centre, _manche_rayon + 20, fond)
 	draw_arc(_manche_centre, _manche_rayon + 20, 0, TAU, 48, bord, 2.0)
 	draw_line(_manche_centre - Vector2(_manche_rayon, 0), _manche_centre + Vector2(_manche_rayon, 0), Color(1, 1, 1, 0.3), 1.0)
 	draw_line(_manche_centre - Vector2(0, _manche_rayon), _manche_centre + Vector2(0, _manche_rayon), Color(1, 1, 1, 0.3), 1.0)
-	draw_circle(_manche_centre + _manche_pos, 42, Color(1, 1, 1, 0.75))
+	draw_circle(_manche_centre + _manche_pos, 42, Color(1.0, 0.72, 0.25, 0.8))
 	var g: Rect2 = _zones.gaz
 	draw_rect(g, fond)
 	draw_rect(g, bord, false, 2.0)
 	var y: float = g.position.y + 20 + (1.0 - avion.commandes.gaz) * (g.size.y - 40)
 	draw_rect(Rect2(g.position.x + 8, y - 16, g.size.x - 16, 32), Color(0.9, 0.2, 0.15, 0.9))
-	draw_string(police, g.position + Vector2(0, -10), "Gaz %d %%" % roundi(avion.commandes.gaz * 100), HORIZONTAL_ALIGNMENT_CENTER, g.size.x, 24)
-	draw_string(police, Vector2(40, size.y - 440), "Trim %+d" % roundi(-avion.commandes.trim * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	draw_string(police, g.position + Vector2(0, -10), "GAZ %d%%" % roundi(avion.commandes.gaz * 100), HORIZONTAL_ALIGNMENT_CENTER, g.size.x, 22, texte_c)
+	draw_string(police, Vector2(40, size.y - 440), "TRIM %+d" % roundi(-avion.commandes.trim * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, texte_c)
