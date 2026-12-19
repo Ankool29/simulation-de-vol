@@ -37,7 +37,10 @@
     "tenue_ki": 1.0,
     "tenue_kd": 0.6,
     "assiette_max": 10,
-    "vitesse_mini_kt": 55
+    "vitesse_mini_kt": 55,
+    "aide_conjugaison": true,
+    "conjugaison_kp": 0.08,
+    "conjugaison_ki": 0.04
   },
   "camera_avion": {
     "distance": 14.0,

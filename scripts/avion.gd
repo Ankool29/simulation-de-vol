@@ -23,6 +23,7 @@ var _attente_crash := 0.0
 var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
 var _assiette_tenue := 0.0  # aide au pilotage : assiette (rad) tenue quand le manche est au neutre en tangage
 var _integrale := 0.0
+var _integrale_lacet := 0.0
 var _profondeur := 0.0  # dernière commande de profondeur envoyée
 
 
@@ -99,6 +100,13 @@ func _physics_process(delta: float) -> void:
 		_cap_tenu = mesures.cap_deg
 	elif _reglages.aide_roulage:
 		palonnier = clampf(wrapf(_cap_tenu - mesures.cap_deg, -180.0, 180.0) * float(_reglages.aide_roulage_gain), -1.0, 1.0)
+	if commandes.palonnier == 0.0 and not mesures.au_sol and _reglages.aide_conjugaison:
+		# conjugaison automatique : le gouvernail annule le dérapage (PI sur l'angle de dérapage, en degrés)
+		var beta := rad_to_deg(_fdm.lire("aero/beta-rad"))
+		_integrale_lacet = clampf(_integrale_lacet + beta * delta * float(_reglages.conjugaison_ki), -0.6, 0.6)
+		palonnier = clampf(beta * float(_reglages.conjugaison_kp) + _integrale_lacet, -1.0, 1.0)
+	else:
+		_integrale_lacet = 0.0
 	_fdm.ecrire("fcs/rudder-cmd-norm", -palonnier)  # dans ce modèle JSBSim, positif = nez à gauche
 	_fdm.ecrire("fcs/steer-cmd-norm", -palonnier)
 	# aide au pilotage : manche latéral au neutre en vol -> stabilisateur de roulis du pilote automatique du modèle
