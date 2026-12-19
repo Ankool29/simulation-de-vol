@@ -9,7 +9,7 @@ var _monde: SubViewport
 var _ambiance: Ambiance
 var _meteo: Meteo
 var _nuages: Nuages
-var _pluie: ColorRect
+var _pluie: Pluie
 var _env: Environment
 var _info: Label
 var _bulle: Label
@@ -37,14 +37,6 @@ func _ready() -> void:
 	_monde = SubViewport.new()
 	_monde.msaa_3d = Viewport.MSAA_DISABLED
 	cadre.add_child(_monde)
-	_pluie = ColorRect.new()  # pluie à l'écran, par-dessus le monde pixelisé
-	_pluie.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat_pluie := ShaderMaterial.new()
-	mat_pluie.shader = preload("res://shaders/pluie.gdshader")
-	_pluie.material = mat_pluie
-	fond.add_child(_pluie)
-	_pluie.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_pluie.visible = false
 	_decor()
 	_calque = CanvasLayer.new()
 	add_child(_calque)
@@ -118,6 +110,8 @@ func _decor() -> void:
 	_nuages.env = env
 	_nuages.altitude_terrain_m = float(_reglages.meteo.altitude_aerodrome_m)
 	_monde.add_child(_nuages)
+	_pluie = Pluie.new()
+	_monde.add_child(_pluie)
 	_meteo = Meteo.new()
 	add_child(_meteo)
 	_meteo.changee.connect(_meteo_changee)
@@ -206,8 +200,9 @@ func _meteo_changee() -> void:
 		maxi = maxf(maxi, c.octas / 8.0)
 	_ambiance.couverture = maxi
 	_ambiance._appliquer()
-	_pluie.visible = e.pluie > 0.0
-	_pluie.material.set_shader_parameter("intensite", e.pluie)
+	_pluie.intensite = e.pluie
+	var d := deg_to_rad(float(e.vent_dir))
+	_pluie.vent = Vector3(-sin(d), 0.0, cos(d)) * float(e.vent_kt) * 0.514
 	if _avion:
 		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
 
