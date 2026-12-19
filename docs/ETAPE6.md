@@ -1,4 +1,4 @@
-# Étape 6 — Nuages et météo réelle (validée)
+# Étape 6 — Nuages et météo réelle (validée, terminée le 19/12 : METAR LFRQ reçu sur le téléphone, ciel conforme)
 
 ## Contenu
 - Source : METAR de LFRQ (aviationweather.gov, JSON, sans clé), relu toutes les 30 min ; secours Open-Meteo à la même position.
