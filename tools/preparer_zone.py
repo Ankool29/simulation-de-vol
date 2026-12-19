@@ -99,15 +99,20 @@ def _wfs(couche, bbox):
         depart += 5000
 
 
-def decoder_bil(brut, n):
-    """float32 ; choisit l'ordre des octets qui donne des altitudes plausibles."""
-    meilleur = None
+def decoder_bil(brut, n, mini=-80.0, maxi=1500.0):
+    """float32 -> (altitudes, masque mer). Ordre des octets : celui où apparaît la valeur « pas de donnée »
+    d'IGN (très négative), sinon celui qui donne le plus d'altitudes plausibles. Hors plage = mer, 0 m."""
+    choix = None
     for ordre in "<>":
-        v = list(struct.unpack(f"{ordre}{n}f", brut[: 4 * n]))
-        bons = sum(1 for x in v if -100.0 < x < 5000.0)
-        if meilleur is None or bons > meilleur[0]:
-            meilleur = (bons, v)
-    return [x if -100.0 < x < 5000.0 else 0.0 for x in meilleur[1]], [not (-100.0 < x < 5000.0) for x in meilleur[1]]
+        v = struct.unpack(f"{ordre}{n}f", brut[: 4 * n])
+        if any(x < -9000.0 and x > -1e7 for x in v):  # marqueur « pas de donnée » (-99999) lisible : bon ordre
+            choix = v
+            break
+    if choix is None:
+        candidats = [struct.unpack(f"{o}{n}f", brut[: 4 * n]) for o in "<>"]
+        choix = max(candidats, key=lambda v: sum(1 for x in v if mini < x < maxi))
+    valide = [mini < x < maxi for x in choix]
+    return [x if ok else 0.0 for x, ok in zip(choix, valide)], [not ok for ok in valide]
 
 
 def glb(positions, couleurs, uvs, indices):
@@ -374,7 +379,7 @@ def arbres(zone, z):
             else:
                 c = (rnd.uniform(0.18, 0.30), rnd.uniform(0.28, 0.40), rnd.uniform(0.12, 0.20))
             par_tuile[(si, sj)]["conifere" if conif else "feuillu"].append(
-                struct.pack("<hhhBBBB", round((u - ou) * 10), round((v - ov) * 10), round(sol * 10),
+                struct.pack("<hhhBBBB", round((u - ou) * 10), round((v - ov) * 10), max(-32768, min(32767, round(sol * 10))),
                             min(round(h * 5), 255), rnd.randrange(256), 1 if conif else 0, rnd.randrange(256)))
     total, plafond = 0, zone.cfg["arbres_max_sous_tuile"]
     for (si, sj), types in par_tuile.items():

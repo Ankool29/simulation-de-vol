@@ -9,5 +9,6 @@
   "couche_departements": "ADMINEXPRESS-COG-CARTO.LATEST:departement",
   "taches": 20,
   "apercu_pts": 65,
-  "apercu_px": 256
+  "apercu_px": 256,
+  "revision": 2
 }
