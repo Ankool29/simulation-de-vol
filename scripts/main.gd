@@ -13,7 +13,15 @@ var _pluie: Pluie
 var _env: Environment
 var _info: Label
 var _bulle: Label
-var _terrain: Terrain
+var _terrain: Carte
+var _aerodromes := []
+var _depart := {}
+var _depart_lat := 0.0
+var _depart_lon := 0.0
+var _depart_cap := 0.0
+var _depart_pos := Vector3.ZERO
+var _attente_depart := false
+var _minuteur_station := 0.0
 var _camera: CameraLibre
 var _avion: Avion
 var _camera_avion: CameraAvion
@@ -47,9 +55,11 @@ func _ready() -> void:
 	_bulle.visible = false
 	_donnees = Donnees.new()
 	add_child(_donnees)
-	_donnees.pret.connect(_construire)
-	_donnees.erreur.connect(func(m: String) -> void: _message = m)
-	_donnees.charger(_reglages.url_donnees, _reglages.zone, int(_reglages.version_donnees))
+	_donnees.base_url = _reglages.donnees.base_url
+	_donnees.version = int(_reglages.donnees.version)
+	_donnees.pret.connect(_archive)
+	_donnees.erreur.connect(func(m: String) -> void: _annoncer(m, 4.0))
+	_donnees.demander("apercu")
 
 
 func _etiquette(police: Font, taille: int) -> Label:
@@ -70,9 +80,15 @@ func _etiquette(police: Font, taille: int) -> Label:
 func _process(delta: float) -> void:
 	var cam := _monde.get_camera_3d()
 	if _camera and cam:
-		_terrain.mettre_a_jour(cam.global_position, delta)
-		var lieu := " · ALT %d m" % roundi(cam.global_position.y) if cam == _camera else " · " + str(_reglages.piste.nom)
-		_info.text = "%s · %s%s · %d img/s\n%s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second(), _meteo.resume()]
+		var foyer := _depart_pos if _attente_depart else cam.global_position
+		_terrain.mettre_a_jour(foyer, delta)
+		if _attente_depart and _terrain.bloc_detaille(_depart_pos):
+			_depart_pret()
+		_station_proche(foyer, delta)
+		var lieu := " · ALT %d m" % roundi(cam.global_position.y) if cam == _camera else " · " + str(_depart.get("nom", ""))
+		var charge := "  ↓ " + _donnees.progression() if _donnees.en_attente() > 0 else ""
+		var etat := _message if _attente_depart else "%s · %s%s · %d img/s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second()]
+		_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -118,29 +134,46 @@ func _decor() -> void:
 	_meteo.preparer(_reglages.meteo.oaci, _reglages.avion.depart_lat, _reglages.avion.depart_lon)
 
 
-func _construire(dossier: String) -> void:
-	_message = "Construction du relief…"
+func _archive(nom: String, dossier: String) -> void:
+	if nom != "apercu" or _terrain != null:
+		return
+	_message = "Construction de l'aperçu du Finistère…"
 	await get_tree().process_frame
-	_terrain = Terrain.new()
+	_aerodromes = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/aerodromes_finistere.json"))
+	_terrain = Carte.new()
+	_terrain.donnees = _donnees
+	_terrain.reglages = _reglages.carte
+	_terrain.aerodromes = _aerodromes
 	_monde.add_child(_terrain)
-	_terrain.construire(dossier, _reglages.lod)
-	_message = "Construction du décor…"
-	await get_tree().process_frame
-	var decor := Decor.new()
-	_monde.add_child(decor)
-	decor.construire(dossier, _terrain.tuile_m, _terrain.tuiles, _terrain.sous, _terrain.taille, _reglages.decor)
-	var piste := Piste.new()
-	_monde.add_child(piste)
-	piste.construire(_terrain, _reglages.piste)
+	_terrain.preparer(JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json")), dossier)
 	var cam := CameraLibre.new()
 	cam.reglages = _reglages.camera
 	cam.terrain = _terrain
 	cam.far = 30000.0
-	cam.position = Vector3(0, float(_reglages.camera.altitude_depart), _terrain.taille * 0.45)
 	_monde.add_child(cam)
 	cam.current = true
 	_camera = cam
-	_preparer_avion()
+	_choisir_depart(_reglages.depart)
+	_message = "Chargement de %s…" % _depart.nom
+
+
+## Départ : seuil « a » de la plus longue piste revêtue de l'aérodrome, 30 m dans l'axe.
+func _choisir_depart(oaci: String) -> void:
+	for ad in _aerodromes:
+		if ad.oaci == oaci:
+			_depart = ad
+	var p: Dictionary = _depart.pistes[0]
+	var t := 30.0 / float(p.longueur_m)
+	_depart_lat = lerpf(p.a[0], p.b[0], t)
+	_depart_lon = lerpf(p.a[1], p.b[1], t)
+	_depart_cap = float(p.cap)
+	var pos := Geo.vers_jeu(_depart_lat, _depart_lon, _terrain.centre_x, _terrain.centre_y)
+	_depart_pos = Vector3(pos.x, 0, pos.y)
+	_camera.global_position = _depart_pos + Vector3(0, 400, 900)
+	_camera._appliquer()
+	_attente_depart = true
+	if _avion:
+		_avion.gele = true
 
 
 func _preparer_avion() -> void:
@@ -149,6 +182,7 @@ func _preparer_avion() -> void:
 		return
 	_avion = Avion.new()
 	_monde.add_child(_avion)
+	_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
 	if not _avion.preparer(_terrain, _reglages.avion):
 		_annoncer("JSBSim n'a pas pu charger l'avion : caméra libre seulement.", 8.0)
 		_avion.queue_free()
@@ -167,6 +201,7 @@ func _preparer_avion() -> void:
 	_commandes = Commandes.new()
 	_commandes.avion = _avion
 	_commandes.heure = _ambiance.nom_mode()
+	_commandes.depart = _depart.nom
 	_meteo_changee()
 	_calque.add_child(_commandes)
 	_commandes.action.connect(_action)
@@ -182,6 +217,16 @@ func _action(nom: String) -> void:
 		"recommencer":
 			_avion.recommencer()
 			_camera_avion.placer()
+		"depart":
+			var liste := _aerodromes.filter(func(a): return a.pistes.size() > 0 and a.pistes[0].longueur_m >= 600)
+			var i := 0
+			for k in liste.size():
+				if liste[k].oaci == _depart.oaci:
+					i = (k + 1) % liste.size()
+			_choisir_depart(liste[i].oaci)
+			_commandes.depart = _depart.nom
+			_message = "Chargement de %s…" % _depart.nom
+			_annoncer("Départ : %s" % _depart.nom, 2.5)
 		"heure":
 			_commandes.heure = _ambiance.mode_suivant()
 			_annoncer("Heure : %s (%s)" % [_commandes.heure, _ambiance.heure_texte()], 2.0)
@@ -190,6 +235,38 @@ func _action(nom: String) -> void:
 			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
 		"volets":
 			_annoncer("Volets %d°" % roundi(_avion.commandes.volets * 30), 1.5)
+
+
+## Le bloc de départ est chargé : l'avion est (re)placé sur la piste.
+func _depart_pret() -> void:
+	_attente_depart = false
+	if _avion == null:
+		_preparer_avion()
+		return
+	_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
+	_avion.recommencer()
+	_camera_avion.placer()
+	_mode_libre(_commandes.mode_libre)
+
+
+## Météo de l'aérodrome à METAR le plus proche (vérifié toutes les 30 s).
+func _station_proche(p: Vector3, delta: float) -> void:
+	_minuteur_station -= delta
+	if _minuteur_station > 0.0:
+		return
+	_minuteur_station = 30.0
+	var meilleur := ""
+	var dmin := INF
+	for ad in _aerodromes:
+		if not ad.metar:
+			continue
+		var q := Geo.vers_jeu(ad.lat, ad.lon, _terrain.centre_x, _terrain.centre_y)
+		var d := Vector2(p.x, p.z).distance_to(q)
+		if d < dmin:
+			dmin = d
+			meilleur = ad.oaci
+	if meilleur != "" and meilleur != _meteo.oaci:
+		_meteo.changer_station(meilleur)
 
 
 func _meteo_changee() -> void:

@@ -65,5 +65,6 @@ jobs:
           pip install -q pyproj mapbox-earcut shapely numpy pillow
           mkdir -p data
           gh release download donnees-finistere -p "b_*.zip" -D data --clobber || true
+          gh release download donnees-finistere -p "finistere.json" -D data --clobber
           python tools/finistere.py apercu | tee apercu.txt
           gh release upload donnees-finistere data/apercu.zip apercu.txt --clobber

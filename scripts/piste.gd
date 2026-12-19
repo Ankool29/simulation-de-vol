@@ -8,13 +8,14 @@ const MARQUAGES := preload("res://shaders/piste.gdshader")
 var _balisage: MultiMeshInstance3D
 
 
-func construire(terrain: Terrain, p: Dictionary) -> void:
-	var seuil := Geo.vers_jeu(p.seuil_lat, p.seuil_lon, terrain.centre_x, terrain.centre_y)
-	var cap := deg_to_rad(float(p.cap)) + Geo.convergence(p.seuil_lat, p.seuil_lon)
-	var axe := Vector2(sin(cap), -cos(cap))  # x est, y = z du jeu (sud)
+## p : piste OurAirports (donnees/aerodromes_finistere.json) : extrémités a et b [lat, lon], largeur_m.
+func construire(terrain: Carte, p: Dictionary) -> void:
+	var seuil := Geo.vers_jeu(p.a[0], p.a[1], terrain.centre_x, terrain.centre_y)
+	var bout := Geo.vers_jeu(p.b[0], p.b[1], terrain.centre_x, terrain.centre_y)
+	var longueur := seuil.distance_to(bout)
+	var axe := (bout - seuil) / longueur  # x est, y = z du jeu (sud)
 	var travers := Vector2(-axe.y, axe.x)  # vers la droite
-	var longueur := float(p.longueur)
-	var largeur := float(p.largeur)
+	var largeur := float(p.largeur_m)
 	var segments := ceili(longueur / 40.0)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -58,7 +59,7 @@ func construire(terrain: Terrain, p: Dictionary) -> void:
 
 
 ## MultiMesh de points lumineux (taille fixe à l'écran) ; feux = [[Vector2 position, Color], ...].
-static func feux(terrain: Terrain, liste: Array, hauteur: float) -> MultiMeshInstance3D:
+static func feux(terrain: Carte, liste: Array, hauteur: float) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

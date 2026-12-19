@@ -41,6 +41,13 @@ func preparer(code_oaci: String, latitude: float, longitude: float) -> void:
 	_demander()
 
 
+func changer_station(code_oaci: String) -> void:
+	oaci = code_oaci
+	if mode == 0:
+		_http.cancel_request()
+		_demander()
+
+
 func mode_suivant() -> String:
 	mode = (mode + 1) % MODES.size()
 	if mode == 0:

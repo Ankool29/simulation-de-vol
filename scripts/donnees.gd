@@ -1,53 +1,81 @@
 class_name Donnees
 extends Node
-## Télécharge l'archive de la zone (release GitHub) une fois, la garde dans user://, la retélécharge si sa version est périmée.
+## Téléchargements (release GitHub « donnees-finistere ») : index, aperçu global, puis blocs à la demande.
+## Un seul téléchargement à la fois (file d'attente) ; chaque archive est extraite dans user://finistere/<nom>/
+## et gardée ; elle est retéléchargée seulement si sa version est inférieure à celle demandée.
 
-signal pret(dossier: String)
+signal pret(nom: String, dossier: String)
 signal erreur(message: String)
 
+var base_url := ""
+var version := 0
+var _file: Array[String] = []  # noms d'archives à télécharger (sans .zip)
+var _en_cours := ""
 var _http: HTTPRequest
-var _zip := ""
-var _dossier := ""
 
 
-func charger(url: String, nom: String, version: int) -> void:
-	_dossier = "user://zones/" + nom
-	var index := _dossier + "/index.json"
-	if FileAccess.file_exists(index):
-		var infos = JSON.parse_string(FileAccess.get_file_as_string(index))
-		if infos is Dictionary and int(infos.get("version", 1)) >= version:
-			pret.emit.call_deferred(_dossier)
-			return
-		DirAccess.remove_absolute(index)  # données périmées : on retélécharge
-	_zip = "user://" + nom + ".zip"
+func _ready() -> void:
 	_http = HTTPRequest.new()
-	_http.download_file = _zip
+	_http.timeout = 120.0
 	add_child(_http)
 	_http.request_completed.connect(_fini)
-	var e := _http.request(url)
-	if e != OK:
-		erreur.emit.call_deferred("Requête impossible (erreur %d)" % e)
+
+
+## Demande une archive (« apercu », « b_7_9 »…) ; émet `pret` quand elle est extraite.
+func demander(nom: String) -> void:
+	var dossier := "user://finistere/" + nom
+	if _a_jour(dossier):
+		pret.emit.call_deferred(nom, dossier)
+		return
+	if nom != _en_cours and not nom in _file:
+		_file.append(nom)
+		_suivant()
+
+
+func en_attente() -> int:
+	return _file.size() + (1 if _en_cours != "" else 0)
 
 
 func progression() -> String:
-	if _http == null:
+	if _en_cours == "":
 		return ""
 	var total := _http.get_body_size()
 	var recu := _http.get_downloaded_bytes()
-	if total > 0:
-		return "%d %%" % int(100.0 * recu / total)
-	return "%.1f Mo" % (recu / 1048576.0)
+	var t := "%.1f Mo" % (recu / 1048576.0) if total <= 0 else "%d %%" % int(100.0 * recu / total)
+	return "%s %s" % [_en_cours, t]
+
+
+func _a_jour(dossier: String) -> bool:
+	var index := dossier + "/index.json"
+	if not FileAccess.file_exists(index):
+		return false
+	var infos = JSON.parse_string(FileAccess.get_file_as_string(index))
+	return infos is Dictionary and int(infos.get("version", 0)) >= version
+
+
+func _suivant() -> void:
+	if _en_cours != "" or _file.is_empty():
+		return
+	_en_cours = _file.pop_front()
+	_http.download_file = "user://%s.zip" % _en_cours
+	if _http.request(base_url + _en_cours + ".zip") != OK:
+		erreur.emit("Requête impossible (%s)" % _en_cours)
+		_en_cours = ""
 
 
 func _fini(resultat: int, code: int, _entetes: PackedStringArray, _corps: PackedByteArray) -> void:
-	_http.queue_free()
-	_http = null
+	var nom := _en_cours
+	_en_cours = ""
+	var zip := "user://%s.zip" % nom
 	if resultat != HTTPRequest.RESULT_SUCCESS or code != 200:
-		erreur.emit("Téléchargement échoué (résultat %d, HTTP %d)" % [resultat, code])
+		erreur.emit("Téléchargement de %s échoué (HTTP %d)" % [nom, code])
+		_suivant()
 		return
+	var dossier := "user://finistere/" + nom
 	var z := ZIPReader.new()
-	if z.open(_zip) != OK:
-		erreur.emit("Archive illisible")
+	if z.open(zip) != OK:
+		erreur.emit("Archive %s illisible" % nom)
+		_suivant()
 		return
 	var fichiers := z.get_files()
 	fichiers.erase("index.json")
@@ -55,11 +83,12 @@ func _fini(resultat: int, code: int, _entetes: PackedStringArray, _corps: Packed
 	for f in fichiers:
 		if f.ends_with("/"):
 			continue
-		var chemin := _dossier + "/" + f
+		var chemin := dossier + "/" + f
 		DirAccess.make_dir_recursive_absolute(chemin.get_base_dir())
 		var sortie := FileAccess.open(chemin, FileAccess.WRITE)
 		sortie.store_buffer(z.read_file(f))
 		sortie.close()
 	z.close()
-	DirAccess.remove_absolute(_zip)
-	pret.emit(_dossier)
+	DirAccess.remove_absolute(zip)
+	pret.emit(nom, dossier)
+	_suivant()

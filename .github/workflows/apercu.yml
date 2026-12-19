@@ -1,0 +1,26 @@
+# Reconstruit l'aperçu global à partir des blocs déjà publiés (relancé en modifiant tools/apercu.txt).
+name: Aperçu Finistère
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/apercu.txt"
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  apercu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q pyproj shapely numpy pillow mapbox-earcut
+          mkdir -p data
+          gh release download donnees-finistere -p "b_*.zip" -D data --clobber || true
+          gh release download donnees-finistere -p "finistere.json" -D data --clobber
+          python tools/finistere.py apercu | tee apercu.txt
+          gh release upload donnees-finistere data/apercu.zip apercu.txt --clobber

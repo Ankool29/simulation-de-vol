@@ -1,7 +1,4 @@
 {
-  "zone": "quimper",
-  "version_donnees": 6,
-  "url_donnees": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-quimper/quimper.zip",
   "brouillard": 6e-05,
   "lod": {
     "pas_loin": 4,
@@ -18,7 +15,7 @@
     "vitesse_pincement": 0.02,
     "vitesse_altitude": 0.01,
     "altitude_min_sol": 20,
-    "altitude_max": 6000
+    "altitude_max": 8000
   },
   "avion": {
     "modele": "c172x",
@@ -62,16 +59,26 @@
   "rendu": {
     "reduction": 2
   },
-  "piste": {
-    "nom": "Quimper-Pluguffan",
-    "seuil_lat": 47.975664,
-    "seuil_lon": -4.185333,
-    "cap": 93.2,
-    "longueur": 2150,
-    "largeur": 45
-  },
   "meteo": {
     "oaci": "LFRQ",
     "altitude_aerodrome_m": 91
-  }
+  },
+  "donnees": {
+    "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
+    "version": 7
+  },
+  "carte": {
+    "rayon_charge": 13000,
+    "rayon_libere": 20000,
+    "lod": {
+      "pas_loin": 4,
+      "distance_bascule": 5000
+    },
+    "decor": {
+      "distance_batiments": 6000,
+      "distance_arbres": 3500,
+      "distance_arbres_detail": 1400
+    }
+  },
+  "depart": "LFRQ"
 }

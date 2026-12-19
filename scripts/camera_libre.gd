@@ -4,7 +4,7 @@ extends Camera3D
 ## deux doigts glissés vers le haut/bas montent/descendent. Vitesse proportionnelle à la hauteur.
 
 var reglages := {}
-var terrain: Terrain
+var terrain: Carte
 var _doigts := {}  # index -> position à l'écran
 var _lacet := 0.0
 var _tangage := deg_to_rad(-25.0)

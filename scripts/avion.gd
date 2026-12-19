@@ -16,7 +16,7 @@ var roulis := 0.0  # radians, positif = aile droite basse
 var tangage := 0.0  # radians, positif = nez haut
 
 var _fdm: RefCounted
-var _terrain: Terrain
+var _terrain: Carte
 var _reglages: Dictionary
 var _convergence := 0.0
 var _helice: Node3D
@@ -34,7 +34,7 @@ static func disponible() -> bool:
 	return ClassDB.class_exists("JSBSimFDM")
 
 
-func preparer(terrain: Terrain, reglages: Dictionary) -> bool:
+func preparer(terrain: Carte, reglages: Dictionary) -> bool:
 	_terrain = terrain
 	_reglages = reglages
 	_construire_modele()
@@ -42,9 +42,15 @@ func preparer(terrain: Terrain, reglages: Dictionary) -> bool:
 	_fdm = ClassDB.instantiate("JSBSimFDM")
 	if not _fdm.charger(racine, reglages.modele, 1.0 / float(reglages.frequence)):
 		return false
-	_convergence = Geo.convergence(reglages.depart_lat, reglages.depart_lon)
 	recommencer()
 	return true
+
+
+## Nouveau point de départ (seuil de piste, cap vrai) ; prend effet au prochain `recommencer()`.
+func definir_depart(lat: float, lon: float, cap: float) -> void:
+	_reglages.depart_lat = lat
+	_reglages.depart_lon = lon
+	_reglages.depart_cap = cap
 
 
 func recommencer() -> void:
@@ -161,7 +167,10 @@ func _process(delta: float) -> void:
 
 
 func _lire_etat() -> void:
-	var p := Geo.vers_jeu(_fdm.lire("position/lat-geod-deg"), _fdm.lire("position/long-gc-deg"), _terrain.centre_x, _terrain.centre_y)
+	var lat: float = _fdm.lire("position/lat-geod-deg")
+	var lon: float = _fdm.lire("position/long-gc-deg")
+	var p := Geo.vers_jeu(lat, lon, _terrain.centre_x, _terrain.centre_y)
+	_convergence = Geo.convergence(lat, lon)
 	position = Vector3(p.x, _fdm.lire("position/h-sl-ft") * PIEDS, p.y)
 	var cap: float = _fdm.lire("attitude/psi-rad") + _convergence
 	basis = Basis(Vector3.UP, -cap) * Basis(Vector3.RIGHT, _fdm.lire("attitude/theta-rad")) * Basis(Vector3.FORWARD, _fdm.lire("attitude/phi-rad"))
