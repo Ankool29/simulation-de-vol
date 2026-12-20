@@ -3,7 +3,7 @@ extends Control
 ## Commandes tactiles multi-doigts dessinées à la main : manche (gauche), gaz (droite), palonnier, freins,
 ## trim, volets, boutons de vue. Écrit dans avion.commandes ; émet `action` pour les boutons à bascule.
 
-signal action(nom: String)  # "vue", "libre", "recommencer", "heure", "meteo", "depart", "volets"
+signal action(nom: String)  # "vue", "libre", "recommencer", "heure", "meteo", "depart", "volets", "carte", "mini"
 
 const CRANS_VOLETS := [0.0, 0.333, 0.666, 1.0]
 const TEXTES_VOLETS := ["Volets 0°", "Volets 10°", "Volets 20°", "Volets 30°"]
@@ -13,6 +13,8 @@ var mode_libre := false
 var heure := "réelle"
 var meteo := "réelle"
 var depart := ""
+var mini := false
+var bloque := false  # carte plein écran ouverte : les commandes ne réagissent plus
 var _police: Font
 
 var _zones := {}  # nom -> Rect2
@@ -44,16 +46,17 @@ func _disposer() -> void:
 		"libre": Rect2(t.x - 380, 14, 110, 56), "recommencer": Rect2(t.x - 260, 14, 240, 56),
 		"heure": Rect2(t.x - 500, 80, 230, 50), "meteo": Rect2(t.x - 260, 80, 240, 50),
 		"depart": Rect2(t.x - 780, 80, 270, 50),
+		"carte": Rect2(t.x - 800, 14, 130, 56), "mini": Rect2(t.x - 1010, 80, 220, 50),
 	}
 	queue_redraw()
 
 
 func _visible(nom: String) -> bool:
-	return nom in ["libre", "heure", "meteo"] or not mode_libre
+	return nom in ["libre", "heure", "meteo", "carte"] or not mode_libre
 
 
 func _input(e: InputEvent) -> void:
-	if avion == null:
+	if avion == null or bloque:
 		return
 	if e is InputEventScreenTouch:
 		if e.pressed:
@@ -91,7 +94,7 @@ func _appuyer(nom: String, p: Vector2) -> void:
 			_cran_volets = (_cran_volets + 1) % CRANS_VOLETS.size()
 			avion.commandes.volets = CRANS_VOLETS[_cran_volets]
 			action.emit("volets")
-		"vue", "libre", "recommencer", "heure", "meteo", "depart":
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini":
 			if nom == "recommencer":
 				_cran_volets = 0
 			action.emit(nom)
@@ -136,7 +139,8 @@ func _draw() -> void:
 		draw_rect(r, bord, false, 2.0)
 		var texte: String = {"trim_haut": "Trim ▲", "trim_bas": "Trim ▼", "pal_g": "◀", "pal_d": "▶", "freins": "Freins",
 			"volets": TEXTES_VOLETS[_cran_volets], "vue": "Vue", "libre": "Avion" if mode_libre else "Libre",
-			"recommencer": "Recommencer", "heure": "Heure " + heure, "meteo": "Météo " + meteo, "depart": "Départ " + depart}[nom]
+			"recommencer": "Recommencer", "heure": "Heure " + heure, "meteo": "Météo " + meteo, "depart": "Départ " + depart,
+			"carte": "Carte", "mini": "Mini-carte " + ("oui" if mini else "non")}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre:
 		return

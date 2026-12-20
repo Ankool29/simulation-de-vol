@@ -1,4 +1,4 @@
-# Étape 9 — Carte de navigation (à valider)
+# Étape 9 — Carte de navigation (validée)
 
 ## Contenu
 - **Bouton « Carte »** (libellé en clair) : carte du Finistère en plein écran par-dessus le jeu, la simulation continue. Bouton « Fermer » pour revenir au vol.

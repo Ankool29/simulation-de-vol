@@ -26,6 +26,7 @@ var _camera: CameraLibre
 var _avion: Avion
 var _camera_avion: CameraAvion
 var _commandes: Commandes
+var _carte_nav: CarteNav
 var _calque: CanvasLayer
 var _message := "Téléchargement des données…"
 var _annonce_temps := 0.0
@@ -57,6 +58,7 @@ func _ready() -> void:
 	add_child(_donnees)
 	_donnees.base_url = _reglages.donnees.base_url
 	_donnees.version = int(_reglages.donnees.version)
+	_donnees.version_apercu = int(_reglages.donnees.get("version_apercu", 0))
 	_donnees.pret.connect(_archive)
 	_donnees.erreur.connect(func(m: String) -> void: _annoncer(m, 4.0))
 	_donnees.demander("apercu")
@@ -89,6 +91,11 @@ func _process(delta: float) -> void:
 		var charge := "  ↓ " + _donnees.progression() if _donnees.en_attente() > 0 else ""
 		var etat := _message if _attente_depart else "%s · %s%s · %d img/s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second()]
 		_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
+		if _avion and _carte_nav:
+			var dest := _carte_nav.texte_destination(_avion.mesures.vitesse_kt)
+			if dest != "":
+				_info.text += "\n" + dest
+			_commandes.bloque = _carte_nav.plein
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -145,7 +152,12 @@ func _archive(nom: String, dossier: String) -> void:
 	_terrain.reglages = _reglages.carte
 	_terrain.aerodromes = _aerodromes
 	_monde.add_child(_terrain)
-	_terrain.preparer(JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json")), dossier)
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json"))
+	_terrain.preparer(index, dossier)
+	_carte_nav = CarteNav.new()
+	_carte_nav.aerodromes = _aerodromes
+	_calque.add_child(_carte_nav)
+	_carte_nav.preparer(dossier, index, _terrain.centre_x, _terrain.centre_y)
 	var cam := CameraLibre.new()
 	cam.reglages = _reglages.camera
 	cam.terrain = _terrain
@@ -205,6 +217,8 @@ func _preparer_avion() -> void:
 	_meteo_changee()
 	_calque.add_child(_commandes)
 	_commandes.action.connect(_action)
+	_carte_nav.avion = _avion
+	_calque.move_child(_carte_nav, -1)  # au-dessus des commandes
 	_mode_libre(false)
 
 
@@ -233,6 +247,13 @@ func _action(nom: String) -> void:
 		"meteo":
 			_commandes.meteo = _meteo.mode_suivant()
 			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
+		"carte":
+			_carte_nav.ouvrir(true)
+		"mini":
+			_carte_nav.mini = not _carte_nav.mini
+			_commandes.mini = _carte_nav.mini
+			_commandes.queue_redraw()
+			_carte_nav.queue_redraw()
 		"volets":
 			_annoncer("Volets %d°" % roundi(_avion.commandes.volets * 30), 1.5)
 

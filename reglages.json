@@ -65,7 +65,8 @@
   },
   "donnees": {
     "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
-    "version": 8
+    "version": 8,
+    "version_apercu": 9
   },
   "carte": {
     "rayon_charge": 13000,

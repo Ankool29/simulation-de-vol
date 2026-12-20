@@ -9,6 +9,7 @@ signal erreur(message: String)
 
 var base_url := ""
 var version := 0
+var version_apercu := 0  # l'aperçu peut évoluer seul (carte de navigation) sans retélécharger les blocs
 var _file: Array[String] = []  # noms d'archives à télécharger (sans .zip)
 var _en_cours := ""
 var _http: HTTPRequest
@@ -50,7 +51,8 @@ func _a_jour(dossier: String) -> bool:
 	if not FileAccess.file_exists(index):
 		return false
 	var infos = JSON.parse_string(FileAccess.get_file_as_string(index))
-	return infos is Dictionary and int(infos.get("version", 0)) >= version
+	var requise := version_apercu if dossier.ends_with("/apercu") and version_apercu > 0 else version
+	return infos is Dictionary and int(infos.get("version", 0)) >= requise
 
 
 func _suivant() -> void:

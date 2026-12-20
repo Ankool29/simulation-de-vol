@@ -83,8 +83,49 @@ def blocs(lot):
             print(f"ÉCHEC bloc {bx},{by} :\n{traceback.format_exc()}", flush=True)
 
 
+APERCU_VERSION = 9  # 9 : carte.json (villes, repères) pour la carte de navigation
+
+
+def carte_nav(blocs_zip):
+    """Villes (ADMIN EXPRESS) et repères VFR de tout le département, en coordonnées du jeu (x est, z sud)."""
+    import preparer_zone as pz
+    gx, gy = X0 + CFG["colonnes"] * B / 2, Y0 - CFG["lignes"] * B / 2
+    bbox = (X0, Y0 - CFG["lignes"] * B, X0 + CFG["colonnes"] * B, Y0)
+    pop = {}
+    for f in pz.wfs("ADMINEXPRESS-COG-CARTO.LATEST:commune", bbox):
+        p = f.get("properties") or {}
+        if str(p.get("insee_dep")) == CFG["code_insee"]:
+            pop[p.get("insee_com")] = (p.get("nom"), int(p.get("population") or 0), f.get("geometry"))
+    villes, vus = [], set()
+    for f in pz.wfs("ADMINEXPRESS-COG-CARTO.LATEST:chflieu_commune", bbox):
+        p = f.get("properties") or {}
+        c = p.get("insee_com")
+        if c in pop and f.get("geometry"):
+            x, y = f["geometry"]["coordinates"][:2]
+            villes.append({"n": pop[c][0], "p": pop[c][1], "x": round(x - gx), "z": round(gy - y)})
+            vus.add(c)
+    for c, (nom, p, g) in pop.items():  # sans chef-lieu : point intérieur de la commune
+        if c not in vus and g:
+            q = pz.shape(g).representative_point()
+            villes.append({"n": nom, "p": p, "x": round(q.x - gx), "z": round(gy - q.y)})
+    reperes = []
+    for (bx, by), z in blocs_zip.items():
+        ox, oz = bx * B + B / 2 - CFG["colonnes"] * B / 2, by * B + B / 2 - CFG["lignes"] * B / 2
+        for nom in z.namelist():
+            if nom.startswith("reperes/") and nom.endswith(".bin"):
+                t = nom[8:-4]
+                if t in ("ligne", "pylone"):  # lignes électriques : trop nombreuses pour la carte
+                    continue
+                v = struct.unpack(f"<{len(z.read(nom)) // 4}f", z.read(nom))
+                for k in range(0, len(v), 12):
+                    reperes.append({"t": t, "x": round(v[k + 3] + ox), "z": round(v[k + 11] + oz)})
+    print(f"carte : {len(villes)} communes, {len(reperes)} repères")
+    return {"villes": sorted(villes, key=lambda v: -v["p"]), "reperes": reperes}
+
+
 def apercu():
     n = CFG["apercu_pts"]
+    zips = {}
     px = CFG["apercu_px"]
     with zipfile.ZipFile("data/apercu.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
         presents = 0
@@ -96,6 +137,7 @@ def apercu():
                 if os.path.exists(chemin):
                     presents += 1
                     z = zipfile.ZipFile(chemin)
+                    zips[(bx, by)] = z
                     ix = json.loads(z.read("index.json"))
                     nt, ap = ix["tuiles"], ix["alti_pts"]
                     pas = (ap - 1) * nt // (n - 1)  # points du relief détaillé par point d'aperçu
@@ -114,8 +156,9 @@ def apercu():
                 o = io.BytesIO()
                 sol.save(o, "PNG")
                 sortie.writestr(f"s_{bx}_{by}.png", o.getvalue())
+        sortie.writestr("carte.json", json.dumps(carte_nav(zips), ensure_ascii=False, separators=(",", ":")))
         grille = json.load(open("data/finistere.json"))  # blocs terrestres (sortie de « plan »)
-        sortie.writestr("index.json", json.dumps({"version": CFG["version"], "pts": n, "px": px, "x0": X0, "y0": Y0, "bloc_m": B,
+        sortie.writestr("index.json", json.dumps({"version": max(CFG["version"], APERCU_VERSION), "pts": n, "px": px, "x0": X0, "y0": Y0, "bloc_m": B,
                                                   "colonnes": CFG["colonnes"], "lignes": CFG["lignes"], "blocs": grille["blocs"]}))
     print(f"aperçu : {presents} blocs détaillés, {os.path.getsize('data/apercu.zip') / 1e6:.1f} Mo")
 
