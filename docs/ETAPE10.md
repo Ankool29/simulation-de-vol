@@ -1,4 +1,4 @@
-# Étape 10 — Mode portrait (validée)
+# Étape 10 — Mode portrait (terminée)
 
 ## Contenu
 - **Rotation automatique** : le jeu suit l'orientation du téléphone (portrait ou paysage), sans redémarrer.
