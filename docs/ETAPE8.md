@@ -1,4 +1,4 @@
-# Étape 8 — Vie au sol : voitures, trains, champs (à valider)
+# Étape 8 — Vie au sol : voitures, trains, champs (validée)
 
 ## Contenu
 - **Champs texturés** : sillons ou rangs dans les cultures (céréales, maïs…), orientés selon la parcelle (axe long de la parcelle RPG, calculé dans les données) ; légères taches de teinte dans les prairies. Les sillons s'estompent avec la distance, pour éviter le scintillement des pixels.

@@ -15,6 +15,10 @@ Archive :
 - arbres/a_si_sj.bin : arbres compacts par sous-tuile, 10 octets : x, z, y en dm (int16, relatifs au centre
   de la sous-tuile), hauteur en 0,2 m, lacet /256 tour, type (0 feuillu, 1 conifère), nuance (uint8)
 - reperes/<type>.bin : tampon MultiMesh (12 floats), coordonnées du jeu
+- reseau.json : circulation, coordonnées du jeu en m (x, y, z à la suite, un point tous les ~15 m) :
+  {"routes": [{"i": importance 1-3, "s": 0 double sens / 1 sens unique, "p": [...]}], "rails": [[...]]}
+- la carte du sol porte l'orientation des sillons des cultures dans l'alpha de la palette :
+  255 = sans sillons, 128 + 16 k = sillons à k × 22,5° de l'est (sens trigonométrique, Lambert 93)
 Affiche seulement un résumé chiffré.
 """
 import io
@@ -479,21 +483,39 @@ PALETTE = {
     "feuillus": (52, 74, 44), "coniferes": (40, 60, 42), "haie": (50, 70, 42), "eau": (56, 78, 96),
     "mer": (44, 64, 86), "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
     "chemin": (122, 112, 88), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
-    "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
+    "ballast": (112, 104, 96), "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
 }
 RPG_COULEUR = {1: "cereales", 2: "mais", 3: "cereales", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
                8: "cultures", 15: "cultures", 16: "prairie2", 17: "lande", 18: "prairie", 19: "prairie2",
                20: "verger", 21: "verger", 22: "verger", 23: "verger", 24: "cultures", 25: "cultures", 28: "cultures"}
 
 
+SILLONS = ("cereales", "mais", "colza", "cultures")
+
+
 def _palette():
-    """3 nuances par classe (patchwork des parcelles)."""
+    """3 nuances par classe (patchwork des parcelles) ; pour les cultures, 8 orientations de sillons en plus (alpha)."""
     couleurs, index = [], {}
     for nom, (r, g, b) in PALETTE.items():
         index[nom] = len(couleurs)
         for d in (0, 9, -9):
-            couleurs.append((max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d))))
+            couleurs.append((max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)), 255))
+    for nom in SILLONS:
+        for k in range(8):
+            index[(nom, k)] = len(couleurs)
+            couleurs += [c[:3] + (128 + 16 * k,) for c in couleurs[index[nom]:index[nom] + 3]]
     return couleurs, index
+
+
+def orientation(geom):
+    """Axe long de la parcelle, en 8 pas de 22,5° (0 = est)."""
+    try:
+        r = shape(geom).minimum_rotated_rectangle.exterior.coords
+    except Exception:
+        return 0
+    (x0, y0), (x1, y1), (x2, y2) = r[0], r[1], r[2]
+    dx, dy = (x1 - x0, y1 - y0) if math.hypot(x1 - x0, y1 - y0) >= math.hypot(x2 - x1, y2 - y1) else (x2 - x1, y2 - y1)
+    return round(math.atan2(dy, dx) % math.pi / (math.pi / 8)) % 8
 
 
 def lignes(geom):
@@ -505,7 +527,8 @@ def sol(zone, z):
     px = zone.cfg["sol_px"]
     k = px / zone.tm
     couleurs, idx = _palette()
-    plat = [c for rgb in couleurs for c in rgb]
+    plat = [c for rgba in couleurs for c in rgba[:3]]
+    alpha = bytes(c[3] for c in couleurs)
     images = {}
     from PIL import ImageDraw
     for j in range(zone.nt):
@@ -522,14 +545,15 @@ def sol(zone, z):
     def pts(coords, i, j):
         return [((x - zone.x0 - i * zone.tm) * k, (zone.y0 - y - j * zone.tm) * k) for x, y, *_ in coords]
 
-    def poly(geom, classe, nuance=0):
+    def poly(geom, classe, nuance=0, sillons=None):
+        base = idx[classe] if sillons is None else idx[(classe, sillons)]
         for p in anneaux(geom or {"type": ""}):
             for (i, j), (im, d) in images.items():
                 ext = pts([(x, y) for x, y in p[0]], i, j)
                 if max(x for x, _ in ext) < 0 or min(x for x, _ in ext) > px or max(y for _, y in ext) < 0 or min(y for _, y in ext) > px:
                     continue
                 if len(ext) >= 3:
-                    d.polygon(ext, fill=idx[classe] + nuance)
+                    d.polygon(ext, fill=base + nuance)
                 for trou in p[1:]:
                     t = pts([(x, y) for x, y in trou], i, j)
                     if len(t) >= 3:
@@ -560,7 +584,8 @@ def sol(zone, z):
         except ValueError:
             g = 0
         groupes[g] += 1
-        poly(f.get("geometry"), RPG_COULEUR.get(g, "prairie2"), rnd.randrange(3))
+        c = RPG_COULEUR.get(g, "prairie2")
+        poly(f.get("geometry"), c, rnd.randrange(3), orientation(f.get("geometry")) if c in SILLONS else None)
     print(f"groupes de cultures : {groupes.most_common(8)}")
     for f in wfs("BDTOPO_V3:zone_de_vegetation", zone.bbox):
         n = ((f.get("properties") or {}).get("nature") or "").lower()
@@ -585,8 +610,10 @@ def sol(zone, z):
         poly(f.get("geometry"), "piste")
     for f in wfs("BDTOPO_V3:troncon_hydrographique", zone.bbox):
         ligne(f.get("geometry"), "eau", 1)
-    for f in wfs("BDTOPO_V3:troncon_de_voie_ferree", zone.bbox):
-        ligne(f.get("geometry"), "rail", 2)
+    for f in wfs("BDTOPO_V3:troncon_de_voie_ferree", zone.bbox):  # voies principales : ballast clair, rails sombres
+        if "principale" in ((f.get("properties") or {}).get("nature") or "").lower():
+            ligne(f.get("geometry"), "ballast", 3)
+        ligne(f.get("geometry"), "rail", 1)
     routes = wfs("BDTOPO_V3:troncon_de_route", zone.bbox)
     for f in routes:  # chemins et sentiers (importance 6 ou sans importance)
         if str((f.get("properties") or {}).get("importance")) not in ("1", "2", "3", "4", "5"):
@@ -598,7 +625,7 @@ def sol(zone, z):
     taille = 0
     for (i, j), (im, _) in images.items():
         sortie = io.BytesIO()
-        im.save(sortie, "PNG")
+        im.save(sortie, "PNG", transparency=alpha)
         z.writestr(f"sol/s_{i}_{j}.png", sortie.getvalue())
         taille += sortie.tell()
     print(f"carte du sol : {len(images)} images de {px} px, {taille / 1e6:.1f} Mo")
@@ -640,6 +667,58 @@ def lumieres(zone, z):
     return total
 
 
+def reseau(zone, z):
+    """Tracés pour la circulation : routes d'importance 1 à 3 et voies ferrées principales, fusionnés et coupés au bloc."""
+    from shapely.geometry import LineString, MultiLineString, box
+    from shapely.ops import linemerge
+    cadre = box(*zone.bbox)
+    T2 = zone.T / 2
+
+    def morceaux(geoms, dirige):
+        if not geoms:
+            return []
+        g = linemerge(MultiLineString(geoms), directed=dirige).intersection(cadre)
+        return [l for l in getattr(g, "geoms", [g]) if l.geom_type == "LineString" and l.length > 30]
+
+    def coder(l, a, b, pas=15.0):
+        n = max(2, math.ceil((b - a) / pas) + 1)
+        sortie = []
+        for t in range(n):
+            p = l.interpolate(a + (b - a) * t / (n - 1))
+            u, v = zone.uv(p.x, p.y)
+            u, v = min(max(u, 0.0), zone.T - 0.01), min(max(v, 0.0), zone.T - 0.01)
+            sortie += [round(u - T2, 1), round(zone.altitude(u, v), 1), round(v - T2, 1)]
+        return sortie
+
+    groupes = defaultdict(list)
+    for f in wfs("BDTOPO_V3:troncon_de_route", zone.bbox):
+        pr = f.get("properties") or {}
+        imp = str(pr.get("importance"))
+        if imp not in ("1", "2", "3"):
+            continue
+        sens = (pr.get("sens_de_circulation") or "").lower()
+        for c in lignes(f.get("geometry")):
+            q = [(x, y) for x, y, *_ in c]
+            if "inverse" in sens:
+                q.reverse()
+            if len(q) >= 2:
+                groupes[(int(imp), 0 if "double" in sens or not sens else 1)].append(LineString(q))
+    routes = []
+    for (imp, sens), geoms in groupes.items():
+        for l in morceaux(geoms, sens == 1):
+            n = math.ceil(l.length / 2000.0)  # morceaux de 2 km au plus : seuls les proches sont animés
+            for k in range(n):
+                routes.append({"i": imp, "s": sens, "p": coder(l, l.length * k / n, l.length * (k + 1) / n)})
+    rails = []
+    for f in wfs("BDTOPO_V3:troncon_de_voie_ferree", zone.bbox):
+        if "principale" in ((f.get("properties") or {}).get("nature") or "").lower():
+            rails += [LineString([(x, y) for x, y, *_ in c]) for c in lignes(f.get("geometry")) if len(c) >= 2]
+    rails = [coder(l, 0.0, l.length) for l in morceaux(rails, False)]
+    z.writestr("reseau.json", json.dumps({"routes": routes, "rails": rails}, separators=(",", ":")))
+    print(f"réseau : {len(routes)} morceaux de route, {len(rails)} voies ferrées")
+    return {"routes": len(routes), "rails": len(rails)}
+
+
 def main():
     preparer(json.load(open(sys.argv[1])))
 
@@ -656,12 +735,13 @@ def preparer(cfg):
         comptes = reperes(zone, z)
         sol(zone, z)
         nb_lum = lumieres(zone, z)
+        nb_reseau = reseau(zone, z)
         toutes = [a for h in zone.alti.values() for a in h]
         index = {
             "version": cfg["version"], "nom": cfg["nom"], "taille_m": zone.T, "tuiles": zone.nt, "tuile_m": zone.tm,
             "alti_pts": zone.n, "ortho_px": cfg["ortho_px"], "sous_tuiles": cfg["sous_tuiles"], "sol_px": cfg["sol_px"], "hd": False,
             "origine_l93": [zone.x0, zone.y0], "alt_min": min(toutes), "alt_max": max(toutes),
-            "batiments": nb_bat, "arbres": nb_arbres, "lumieres": nb_lum, "reperes": comptes,
+            "batiments": nb_bat, "arbres": nb_arbres, "lumieres": nb_lum, "reseau": nb_reseau, "reperes": comptes,
         }
         z.writestr("index.json", json.dumps(index, indent=1))
     print(f"=== {sortie} : {os.path.getsize(sortie) / 1e6:.1f} Mo, {nb_bat} bâtiments, {nb_arbres} arbres, repères {comptes} ===")

@@ -4,6 +4,8 @@ extends Node3D
 ## De près : sous-tuiles texturées par la carte du sol en aplats (ou, données anciennes, photo + photo 50 cm près de la caméra).
 ## De loin : une maille allégée par tuile. Repère : x vers l'est, z vers le sud, zone centrée sur l'origine.
 
+const SOL := preload("res://shaders/sol.gdshader")
+
 var taille := 0.0
 var tuile_m := 0.0
 var n := 0
@@ -21,10 +23,12 @@ var _verrou := Mutex.new()
 var _rayon_hd := 0.0
 var _marge_hd := 0.0
 var _minuteur := 0.0
+var _sillons := {}
 var _avec_hd := false  # photos 50 cm (données v2-v4) ; v5 : carte en aplats, pas de photos
 
 
-func construire(dossier: String, lod: Dictionary) -> void:
+func construire(dossier: String, lod: Dictionary, sillons := {}) -> void:
+	_sillons = sillons
 	_dossier = dossier
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json"))
 	taille = index.taille_m
@@ -51,9 +55,9 @@ func construire(dossier: String, lod: Dictionary) -> void:
 			loin.visibility_range_begin = bascule
 			for sj in sous:
 				for si in sous:
-					var m: StandardMaterial3D = mat.duplicate()
-					m.uv1_scale = Vector3(1.0 / sous, 1.0 / sous, 1.0)
-					m.uv1_offset = Vector3(float(si) / sous, float(sj) / sous, 0.0)
+					var m: ShaderMaterial = mat.duplicate()
+					m.set_shader_parameter("echelle", Vector2(1.0 / sous, 1.0 / sous))
+					m.set_shader_parameter("decalage", Vector2(float(si) / sous, float(sj) / sous))
 					var o := origine + Vector3(si, 0, sj) * (tuile_m / sous)
 					var mi := _instance(h, si * pts, sj * pts, pts + 1, 1, m, o)
 					mi.visibility_parent = mi.get_path_to(loin)  # visible exactement quand la maille lointaine est cachée
@@ -134,18 +138,21 @@ func _appliquer_prets(maxi_par_image: int) -> void:
 		var cle: Vector2i = p[0]
 		WorkerThreadPool.wait_for_task_completion(_taches[cle])
 		_taches.erase(cle)
-		var mat: StandardMaterial3D = _materiau(p[1]) if p[1] else null
+		var mat: ShaderMaterial = _materiau(p[1]) if p[1] else null
 		_hd[cle] = mat
 		_sous_tuiles[cle].material_override = mat
 
 
-func _materiau(img: Image) -> StandardMaterial3D:
+func _materiau(img: Image) -> ShaderMaterial:
 	if not img.has_mipmaps():
 		img.generate_mipmaps()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.roughness = 1.0
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	var mat := ShaderMaterial.new()
+	mat.shader = SOL
+	var tex := ImageTexture.create_from_image(img)
+	mat.set_shader_parameter("sol", tex)
+	mat.set_shader_parameter("sol_brut", tex)
+	mat.set_shader_parameter("espacement", float(_sillons.get("espacement_m", 3.0)))
+	mat.set_shader_parameter("portee", float(_sillons.get("portee_m", 500.0)))
 	return mat
 
 

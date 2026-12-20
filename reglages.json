@@ -65,7 +65,7 @@
   },
   "donnees": {
     "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
-    "version": 7
+    "version": 8
   },
   "carte": {
     "rayon_charge": 13000,
@@ -78,6 +78,20 @@
       "distance_batiments": 6000,
       "distance_arbres": 3500,
       "distance_arbres_detail": 1400
+    },
+    "trafic": {
+      "portee_voitures": 3000,
+      "espacement_m": [90, 160, 300],
+      "vitesse_ms": [30, 22, 17],
+      "facteur_ville": 0.5,
+      "portee_trains": 6000,
+      "train_tous_m": 6000,
+      "vitesse_train_ms": 33,
+      "wagons": 4
+    },
+    "sillons": {
+      "espacement_m": 3.0,
+      "portee_m": 450
     }
   },
   "depart": "LFRQ"
