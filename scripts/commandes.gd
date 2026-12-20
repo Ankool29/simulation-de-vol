@@ -53,6 +53,7 @@ func _disposer() -> void:
 		"heure": Rect2(t.x - 500, 80, 230, 50), "meteo": Rect2(t.x - 260, 80, 240, 50),
 		"depart": Rect2(t.x - 780, 80, 270, 50),
 		"carte": Rect2(t.x - 800, 14, 130, 56), "mini": Rect2(t.x - 1010, 80, 220, 50),
+		"missions": Rect2(t.x - 990, 14, 180, 56),
 	}
 	queue_redraw()
 
@@ -73,6 +74,7 @@ func _disposer_portrait(t: Vector2) -> void:
 		"volets": Rect2(col.call(0), 126, l - 8, 54), "vue": Rect2(col.call(1), 126, l - 8, 54), "libre": Rect2(col.call(2), 126, l - 8, 54),
 		"recommencer": Rect2(col.call(0), 186, l - 8, 54), "carte": Rect2(col.call(1), 186, l - 8, 54), "mini": Rect2(col.call(2), 186, l - 8, 54),
 		"depart": Rect2(col.call(0), 246, l - 8, 54), "heure": Rect2(col.call(1), 246, l - 8, 54), "meteo": Rect2(col.call(2), 246, l - 8, 54),
+		"missions": Rect2(col.call(0), 306, l - 8, 54),
 	}
 	queue_redraw()
 
@@ -120,7 +122,7 @@ func _appuyer(nom: String, p: Vector2) -> void:
 			_cran_volets = (_cran_volets + 1) % CRANS_VOLETS.size()
 			avion.commandes.volets = CRANS_VOLETS[_cran_volets]
 			action.emit("volets")
-		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini":
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions":
 			if nom == "recommencer":
 				_cran_volets = 0
 			action.emit(nom)
@@ -166,7 +168,7 @@ func _draw() -> void:
 		var texte: String = {"trim_haut": "Trim ▲", "trim_bas": "Trim ▼", "pal_g": "◀", "pal_d": "▶", "freins": "Freins",
 			"volets": TEXTES_VOLETS[_cran_volets], "vue": "Vue", "libre": "Avion" if mode_libre else "Libre",
 			"recommencer": "Recommencer", "heure": "Heure " + heure, "meteo": "Météo " + meteo, "depart": "Départ " + depart,
-			"carte": "Carte", "mini": "Mini-carte " + ("oui" if mini else "non")}[nom]
+			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non")}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre:
 		return

@@ -27,6 +27,7 @@ var _avion: Avion
 var _camera_avion: CameraAvion
 var _commandes: Commandes
 var _carte_nav: CarteNav
+var _missions: Missions
 var _calque: CanvasLayer
 var _message := "Téléchargement des données…"
 var _annonce_temps := 0.0
@@ -94,9 +95,13 @@ func _process(delta: float) -> void:
 		_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
 		if _avion and _carte_nav:
 			var dest := _carte_nav.texte_destination(_avion.mesures.vitesse_kt)
+			var mission := _missions.texte() if _missions else ""
+			if mission != "":  # le délai de la mission remplace le temps estimé
+				dest = dest.substr(0, dest.rfind(" · ")) if dest.ends_with(" min") else dest
+				dest += " · " + mission
 			if dest != "":
 				_info.text += "\n" + dest
-			_commandes.bloque = _carte_nav.plein
+			_commandes.bloque = _carte_nav.plein or (_missions != null and _missions.ouvert)
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -166,12 +171,22 @@ func _archive(nom: String, dossier: String) -> void:
 	_monde.add_child(cam)
 	cam.current = true
 	_camera = cam
-	_choisir_depart(_reglages.depart)
+	_choisir_depart(Missions.partie().get("aerodrome", _reglages.depart))
 	_message = "Chargement de %s…" % _depart.nom
 
 
 ## Départ : seuil « a » de la plus longue piste revêtue de l'aérodrome, 30 m dans l'axe.
 func _choisir_depart(oaci: String) -> void:
+	_fixer_depart(oaci)
+	_camera.global_position = _depart_pos + Vector3(0, 400, 900)
+	_camera._appliquer()
+	_attente_depart = true
+	if _avion:
+		_avion.gele = true
+
+
+## Aérodrome de départ (seuil de la piste principale) sans déplacer l'avion : pris en compte au prochain « Recommencer ».
+func _fixer_depart(oaci: String) -> void:
 	for ad in _aerodromes:
 		if ad.oaci == oaci:
 			_depart = ad
@@ -182,11 +197,11 @@ func _choisir_depart(oaci: String) -> void:
 	_depart_cap = float(p.cap)
 	var pos := Geo.vers_jeu(_depart_lat, _depart_lon, _terrain.centre_x, _terrain.centre_y)
 	_depart_pos = Vector3(pos.x, 0, pos.y)
-	_camera.global_position = _depart_pos + Vector3(0, 400, 900)
-	_camera._appliquer()
-	_attente_depart = true
 	if _avion:
-		_avion.gele = true
+		_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
+	if _commandes:
+		_commandes.depart = _depart.nom
+		_commandes.queue_redraw()
 
 
 func _preparer_avion() -> void:
@@ -220,6 +235,15 @@ func _preparer_avion() -> void:
 	_commandes.action.connect(_action)
 	_carte_nav.avion = _avion
 	_calque.move_child(_carte_nav, -1)  # au-dessus des commandes
+	_missions = Missions.new()
+	_missions.avion = _avion
+	_missions.carte = _carte_nav
+	_missions.aerodromes = _aerodromes
+	_missions.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
+	_missions.reperes = _carte_nav._reperes
+	_calque.add_child(_missions)
+	_missions.annonce.connect(_annoncer)
+	_missions.arrivee.connect(_fixer_depart)
 	_mode_libre(false)
 	_orientation()
 
@@ -251,6 +275,8 @@ func _action(nom: String) -> void:
 			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
 		"carte":
 			_carte_nav.ouvrir(true)
+		"missions":
+			_missions.ouvrir(true)
 		"mini":
 			_carte_nav.mini = not _carte_nav.mini
 			_commandes.mini = _carte_nav.mini

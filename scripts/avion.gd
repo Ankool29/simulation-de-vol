@@ -6,6 +6,7 @@ extends Node3D
 const PIEDS := 0.3048
 
 signal message(texte: String)
+signal touche(vario_ftmin: float)  # toucher des roues en vol (pas au roulage)
 
 var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0}
 var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "au_sol": true}
@@ -51,6 +52,15 @@ func definir_depart(lat: float, lon: float, cap: float) -> void:
 	_reglages.depart_lat = lat
 	_reglages.depart_lon = lon
 	_reglages.depart_cap = cap
+
+
+## Charge à bord en livres : copilote, passager 1, passager 2, bagages (masses ponctuelles 1 à 4 de c172x).
+## Sans argument : charge d'origine du modèle.
+func charger(lbs := [140.0, 130.0, 106.0, 120.0]) -> void:
+	if _fdm == null:
+		return
+	for i in 4:
+		_fdm.ecrire("inertia/pointmass-weight-lbs[%d]" % (i + 1), float(lbs[i]))
 
 
 func recommencer() -> void:
@@ -186,6 +196,8 @@ func _lire_etat() -> void:
 	mesures.au_sol = _fdm.lire("gear/unit[0]/WOW") > 0.5 or _fdm.lire("gear/unit[1]/WOW") > 0.5 or _fdm.lire("gear/unit[2]/WOW") > 0.5
 	if etait_au_sol != mesures.au_sol and _attente_crash <= 0.0 and mesures.vitesse_kt > 30.0:
 		message.emit("Décollage" if not mesures.au_sol else "Toucher des roues, %d ft/min" % roundi(mesures.vario_ftmin))
+		if mesures.au_sol:
+			touche.emit(mesures.vario_ftmin)
 	if _phare:
 		_phare.visible = Ambiance.nuit_globale > 0.3
 
