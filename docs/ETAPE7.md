@@ -1,4 +1,4 @@
-# Étape 7 — Tout le Finistère (validée)
+# Étape 7 — Tout le Finistère (terminée)
 
 ## Constat
 La zone actuelle (10 × 10 km autour de Quimper) pèse 13,6 Mo. Le Finistère fait environ 110 × 90 km : ~100 zones de cette taille, plusieurs centaines de Mo au total (Brest est dense). Impossible en un seul téléchargement : il faut des **blocs chargés autour de l'avion**.
