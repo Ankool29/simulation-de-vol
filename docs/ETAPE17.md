@@ -1,4 +1,4 @@
-# Étape 17 — Avion plus beau (à valider)
+# Étape 17 — Avion plus beau (validée)
 
 ## Contenu
 - **Nouveau modèle de Cessna 172** fait en code, plus fidèle : fuselage profilé (sections arrondies qui s'affinent vers la queue), capot moteur, verrière avec vitres sombres, aile haute avec saumons, haubans, dérive en flèche, plan horizontal, train fixe avec carénages de roues.

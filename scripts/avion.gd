@@ -20,7 +20,7 @@ var _fdm: RefCounted
 var _terrain: Carte
 var _reglages: Dictionary
 var _convergence := 0.0
-var _helice: Node3D
+var _modele: ModeleAvion
 var _phare: SpotLight3D
 var _attente_crash := 0.0
 var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
@@ -188,8 +188,26 @@ func _courbe(v: float, zone: float, autorite: float) -> float:
 
 
 func _process(delta: float) -> void:
-	if _helice:
-		_helice.rotate_z(mesures.regime / 60.0 * TAU * delta * 0.13)  # ralenti visuel (effet stroboscopique)
+	if _modele and _fdm:
+		_modele.animer(_fdm.lire("fcs/left-aileron-pos-norm"), _fdm.lire("fcs/elevator-pos-norm"), -_fdm.lire("fcs/rudder-pos-norm"),
+				_fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta)
+
+
+const LIVREE := "user://livree.txt"
+
+
+static func livree_sauvee() -> int:
+	return int(FileAccess.get_file_as_string(LIVREE)) if FileAccess.file_exists(LIVREE) else 0
+
+
+## Livrée suivante (bouton du menu), gardée d'une partie à l'autre ; renvoie son nom.
+func livree_suivante() -> String:
+	var n := (_modele.livree + 1) % ModeleAvion.LIVREES.size()
+	_modele.construire(n)
+	var f := FileAccess.open(LIVREE, FileAccess.WRITE)
+	if f:
+		f.store_string(str(n))
+	return ModeleAvion.LIVREES[n].nom
 
 
 func _lire_etat() -> void:
@@ -250,40 +268,14 @@ func _copier_dossier(source: String, cible: String) -> void:
 
 ## Cessna simplifié généré en code (dimensions approchées du C172, en mètres, origine au centre de gravité).
 func _construire_modele() -> void:
-	var blanc := StandardMaterial3D.new()
-	blanc.albedo_color = Color(0.93, 0.93, 0.9)
-	blanc.roughness = 0.5
-	var rouge := StandardMaterial3D.new()
-	rouge.albedo_color = Color(0.7, 0.12, 0.1)
-	var sombre := StandardMaterial3D.new()
-	sombre.albedo_color = Color(0.12, 0.12, 0.13)
-	var vitre := StandardMaterial3D.new()
-	vitre.albedo_color = Color(0.25, 0.35, 0.45)
-	vitre.roughness = 0.1
-	_piece(_boite(1.1, 1.3, 2.6), Vector3(0, 0.05, -0.4), blanc)  # cabine
-	_piece(_boite(1.12, 0.55, 1.4), Vector3(0, 0.5, -0.6), vitre)  # vitres
-	_piece(_boite(0.9, 0.9, 1.1), Vector3(0, -0.1, -2.2), blanc)  # capot moteur
-	var queue := CylinderMesh.new()
-	queue.top_radius = 0.12
-	queue.bottom_radius = 0.55
-	queue.height = 4.0
-	_piece(queue, Vector3(0, 0.15, 2.8), blanc, Vector3(-90, 0, 0))
-	_piece(_boite(11.0, 0.16, 1.5), Vector3(0, 0.82, -0.4), blanc)  # aile haute
-	_piece(_boite(0.6, 0.17, 1.52), Vector3(5.2, 0.82, -0.4), rouge)  # saumons
-	_piece(_boite(0.6, 0.17, 1.52), Vector3(-5.2, 0.82, -0.4), rouge)
-	_piece(_boite(3.4, 0.08, 0.9), Vector3(0, 0.25, 4.4), blanc)  # stabilisateur
-	_piece(_boite(0.08, 1.5, 1.1), Vector3(0, 0.95, 4.45), rouge)  # dérive
-	for x in [-1.0, 1.0]:
-		_piece(_boite(0.06, 1.3, 0.08), Vector3(x * 1.4, 0.15, -0.3), blanc, Vector3(0, 0, x * -48))  # haubans
-		_piece(_boite(0.08, 0.7, 0.12), Vector3(x * 0.9, -0.85, 0.4), sombre, Vector3(0, 0, x * 35))  # jambes de train
-		_piece(_roue(), Vector3(x * 1.15, -1.06, 0.45), sombre, Vector3(0, 0, 90))
-	_piece(_boite(0.08, 0.6, 0.1), Vector3(0, -0.85, -1.9), sombre)
-	_piece(_roue(), Vector3(0, -1.06, -1.95), sombre, Vector3(0, 0, 90))
-	_feu(Vector3(-5.55, 0.82, -0.4), Color(1, 0.15, 0.1), 0.0)  # feux de navigation
-	_feu(Vector3(5.55, 0.82, -0.4), Color(0.2, 1, 0.3), 0.0)
-	_feu(Vector3(0, 1.75, 4.95), Color(1, 1, 1), 0.0)
-	_feu(Vector3(-5.55, 0.86, -0.3), Color(1, 1, 1), 1.2)  # flashs
-	_feu(Vector3(5.55, 0.86, -0.3), Color(1, 1, 1), 1.2)
+	_modele = ModeleAvion.new()
+	add_child(_modele)
+	_modele.construire(livree_sauvee())
+	_feu(Vector3(-5.55, 0.88, -0.4), Color(1, 0.15, 0.1), 0.0)  # feux de navigation (saumons, dérive)
+	_feu(Vector3(5.55, 0.88, -0.4), Color(0.2, 1, 0.3), 0.0)
+	_feu(Vector3(0, 1.98, 4.95), Color(1, 1, 1), 0.0)
+	_feu(Vector3(-5.55, 0.92, -0.3), Color(1, 1, 1), 1.2)  # flashs
+	_feu(Vector3(5.55, 0.92, -0.3), Color(1, 1, 1), 1.2)
 	var phare := SpotLight3D.new()  # phare d'atterrissage
 	phare.position = Vector3(-1.6, 0.75, -1.2)
 	phare.rotation_degrees = Vector3(-6, 0, 0)
@@ -293,13 +285,6 @@ func _construire_modele() -> void:
 	phare.light_color = Color(1, 0.95, 0.85)
 	add_child(phare)
 	_phare = phare
-	_helice = Node3D.new()
-	_helice.position = Vector3(0, -0.1, -2.8)
-	add_child(_helice)
-	var pale := MeshInstance3D.new()
-	pale.mesh = _boite(1.9, 0.12, 0.04)
-	pale.material_override = sombre
-	_helice.add_child(pale)
 
 
 func _feu(pos: Vector3, couleur: Color, periode: float) -> void:

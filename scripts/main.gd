@@ -318,6 +318,8 @@ func _action(nom: String) -> void:
 			_carte_nav.visible = not _commandes.masque
 		"missions":
 			_missions.ouvrir(true)
+		"livree":
+			_annoncer("Livrée : " + _avion.livree_suivante(), 1.5)
 		"mini":
 			_carte_nav.mini = not _carte_nav.mini
 			_commandes.mini = _carte_nav.mini

@@ -28,7 +28,7 @@ var menu_ouvert := false
 var masque := false  # « Masquer » : seulement instruments et commandes de vol
 var fps := false
 var qualite_auto := true
-const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "mini", "fps", "qualite", "fermer_menu"]
+const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "mini", "livree", "fps", "qualite", "fermer_menu"]
 const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "pal_g", "freins", "pal_d"]
 var _trim_texte := Vector2.ZERO
 
@@ -158,7 +158,7 @@ func _appuyer(nom: String, p: Vector2) -> void:
 		"qualite":
 			qualite_auto = not qualite_auto
 			action.emit(nom)
-		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions":
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree":
 			if nom == "recommencer":
 				_cran_volets = 0
 			menu_ouvert = false
@@ -211,7 +211,7 @@ func _draw() -> void:
 			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non"),
 			"menu": "Menu", "masquer": "Afficher" if masque else "Masquer", "fps": "Images/s " + ("oui" if fps else "non"),
 			"qualite": "Qualité auto " + ("oui" if qualite_auto else "non"),
-			"fermer_menu": "Fermer"}[nom]
+			"fermer_menu": "Fermer", "livree": "Livrée"}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre or menu_ouvert:
 		return
