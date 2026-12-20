@@ -18,9 +18,14 @@ var _decalage := Vector2.ZERO
 var _vent := Vector2.ZERO  # m/s vers où souffle le vent (x est, y = z sud)
 var _modeles: Array[Mesh] = []
 var _bruit: ImageTexture  # bruit de la couche, calculé une fois (périodique : 7 200 m)
+var _signature := ""  # couches et vent déjà construits (le METAR rafraîchi ne reconstruit pas tout)
 
 
 func construire(etat: Dictionary) -> void:
+	var signature := "%s|%s|%s|%s" % [etat.couches, etat.visibilite_m, etat.vent_dir, etat.vent_kt]
+	if signature == _signature:
+		return
+	_signature = signature
 	for n in get_children():
 		n.queue_free()
 	_materiaux.clear()

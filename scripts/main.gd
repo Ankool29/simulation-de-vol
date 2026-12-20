@@ -266,7 +266,8 @@ func _preparer_avion() -> void:
 	_bandeau.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
 	RenderingServer.viewport_set_measure_render_time(_monde.get_viewport_rid(), true)
 	_bandeau.mesures = func() -> String:
-		return "%.1f ms GPU · pixels ×%d · %d blocs" % [RenderingServer.viewport_get_measured_render_time_gpu(_monde.get_viewport_rid()),
+		return "%.1f ms GPU · %.1f ms CPU · pixels ×%d · %d blocs" % [RenderingServer.viewport_get_measured_render_time_gpu(_monde.get_viewport_rid()),
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 				_cadre.stretch_shrink, _terrain._blocs.size()]
 	_calque.add_child(_bandeau)
 	_calque.move_child(_bandeau, _commandes.get_index())  # sous les commandes, la carte et les missions
