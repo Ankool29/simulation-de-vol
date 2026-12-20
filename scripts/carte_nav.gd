@@ -18,6 +18,7 @@ var plein := false
 var mini := false
 
 var _fond: ImageTexture
+var _image: Image  # même image, gardée pour Mer (zones d'eau)
 var _coin := Vector2.ZERO  # coin nord-ouest de la grille, coordonnées du jeu (x, z)
 var _taille := Vector2.ZERO  # taille de la grille en m
 var _villes := []
@@ -51,6 +52,7 @@ func preparer(dossier_apercu: String, index: Dictionary, centre_x: float, centre
 				s.convert(Image.FORMAT_RGB8)
 				img.blit_rect(s, Rect2i(0, 0, px, px), Vector2i(bx * px, by * px))
 	_fond = ImageTexture.create_from_image(img)
+	_image = img
 	var texte := FileAccess.get_file_as_string(dossier_apercu + "/carte.json")
 	if texte != "":
 		var c: Dictionary = JSON.parse_string(texte)

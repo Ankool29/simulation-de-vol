@@ -30,6 +30,15 @@ common/physics_ticks_per_second=60
 
 [shader_globals]
 
+vent_kt={
+"type": "float",
+"value": 0.0
+}
+couverture={
+"type": "float",
+"value": 0.0
+}
+
 nuit={
 "type": "float",
 "value": 0.0

@@ -171,6 +171,9 @@ func _archive(nom: String, dossier: String) -> void:
 	_carte_nav.aerodromes = _aerodromes
 	_calque.add_child(_carte_nav)
 	_carte_nav.preparer(dossier, index, _terrain.centre_x, _terrain.centre_y)
+	var mer := Mer.new()
+	_terrain.get_parent().add_child(mer)
+	mer.construire(_terrain, _carte_nav)
 	var cam := CameraLibre.new()
 	cam.reglages = _reglages.camera
 	cam.terrain = _terrain
@@ -357,6 +360,8 @@ func _meteo_changee() -> void:
 	for c in e.couches:
 		maxi = maxf(maxi, c.octas / 8.0)
 	_ambiance.couverture = maxi
+	RenderingServer.global_shader_parameter_set("couverture", maxi)
+	RenderingServer.global_shader_parameter_set("vent_kt", float(e.vent_kt))
 	_ambiance._appliquer()
 	_pluie.intensite = e.pluie
 	var d := deg_to_rad(float(e.vent_dir))
