@@ -30,3 +30,8 @@
 
 ## Étape 9
 - Légende des symboles ajoutée à la carte plein écran (demande du joueur).
+
+## Étapes 11-12
+- Corrigé : au sol, un vent arrière plus fort que la vitesse de l avion soulevait la queue et retournait l avion (tables aéro JSBSim sans écoulement inversé) ; le vent arrière est écrêté au sol.
+- Corrigé : jambe de train avant trop souple (piqué de 10° au freinage) : ressort 1800 -> 5400 lbs/ft.
+- Crash si vario < -1100 ft/min au toucher (au lieu de -900).

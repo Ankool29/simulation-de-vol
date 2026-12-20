@@ -74,7 +74,10 @@ func recommencer() -> void:
 	_fdm.ecrire("ic/psi-true-deg", r.depart_cap)
 	_fdm.ecrire("ic/theta-deg", 0.0)
 	_fdm.ecrire("ic/phi-deg", 0.0)
-	_fdm.ecrire("ic/vc-kts", 0.0)
+	var d := deg_to_rad(float(vent.dir))  # vent connu avant l'initialisation : l'avion part immobile par rapport au sol
+	_fdm.ecrire("atmosphere/wind-north-fps", -cos(d) * float(vent.kt) * 1.68781)
+	_fdm.ecrire("atmosphere/wind-east-fps", -sin(d) * float(vent.kt) * 1.68781)
+	_fdm.ecrire("ic/vg-kts", 0.0)  # vitesse sol nulle (vc nulle = reculer à la vitesse du vent)
 	_fdm.initialiser()
 	_fdm.ecrire("propulsion/set-running", -1)
 	_fdm.ecrire("fcs/mixture-cmd-norm", 1.0)
@@ -154,8 +157,21 @@ func _physics_process(delta: float) -> void:
 	var bouffee := maxf(0.0, sin(_temps * 0.7) * 0.6 + sin(_temps * 1.9 + 1.3) * 0.4)
 	var force: float = lerpf(vent.kt, maxf(vent.rafales, vent.kt), bouffee) * (1.0 + 0.3 * clampf(mesures.hauteur_sol_ft / 1500.0, 0.0, 1.0))
 	var d := deg_to_rad(float(vent.dir))
-	_fdm.ecrire("atmosphere/wind-north-fps", -cos(d) * force * 1.68781)
-	_fdm.ecrire("atmosphere/wind-east-fps", -sin(d) * force * 1.68781)
+	var vn := -cos(d) * force * 1.68781
+	var ve := -sin(d) * force * 1.68781
+	if mesures.au_sol:
+		# au sol, un vent arrière plus rapide que l'avion ferait circuler l'air à l'envers : les tables
+		# aérodynamiques du modèle n'en tiennent pas compte (queue soulevée, avion retourné). On l'écrête.
+		var psi: float = _fdm.lire("attitude/psi-rad")
+		var fn := cos(psi)
+		var fe := sin(psi)
+		var arriere := vn * fn + ve * fe
+		var sol: float = maxf(_fdm.lire("velocities/v-north-fps") * fn + _fdm.lire("velocities/v-east-fps") * fe, 0.0)
+		if arriere > sol:
+			vn -= (arriere - sol) * fn
+			ve -= (arriere - sol) * fe
+	_fdm.ecrire("atmosphere/wind-north-fps", vn)
+	_fdm.ecrire("atmosphere/wind-east-fps", ve)
 	_fdm.avancer(delta)
 	_lire_etat()
 	_verifier_crash()
@@ -207,7 +223,7 @@ func _verifier_crash() -> void:
 	var phi := absf(rad_to_deg(_fdm.lire("attitude/phi-rad")))
 	var theta := absf(rad_to_deg(_fdm.lire("attitude/theta-rad")))
 	var trop_bas: bool = agl < float(_reglages.hauteur_roues_ft) + 1.0
-	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < -900.0)):
+	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < -1100.0)):
 		_attente_crash = 2.0
 		message.emit("Crash ! Retour au départ…")
 

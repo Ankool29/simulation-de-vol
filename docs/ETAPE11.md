@@ -1,4 +1,4 @@
-# Étape 11 — Missions (validée)
+# Étape 11 — Missions (terminée)
 
 ## Contenu
 - **Bouton « Missions »** au sol : liste de 3 à 5 missions proposées depuis l'aérodrome où l'on se trouve, vers les autres aérodromes du Finistère (Brest, Morlaix, Ouessant, Lanvéoc, Guiscriff…).

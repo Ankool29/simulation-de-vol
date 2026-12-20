@@ -1,4 +1,4 @@
-# Étape 12 — Interface allégée (validée)
+# Étape 12 — Interface allégée (terminée)
 
 Inspiration : Pocket Pilots. Moins de boutons à l'écran, des panneaux d'information compacts. Chaque bouton garde un libellé en clair (pas d'icône seule).
 
