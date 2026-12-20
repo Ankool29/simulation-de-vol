@@ -27,3 +27,6 @@
 ## Étape 8
 - Par mauvais temps avec du vent : chute à ~30 images/s sur le S25 Ultra (jouable). Piste : coût des nuages/pluie/brouillard, à mesurer.
 - Trains pas encore vus en jeu par le joueur (présents dans les données : 74 voies principales).
+
+## Étape 9
+- Légende des symboles ajoutée à la carte plein écran (demande du joueur).

@@ -252,6 +252,7 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array(pointe + [pointe[0]]), Color.BLACK, 1.5)
 	if plein:
 		_barre()
+		_legende()
 	else:
 		draw_rect(r.grow(3), BORD, false, 2.0)
 		draw_string(_police, r.position + Vector2(6, 20), "N ↑ 10 km", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, TEXTE)
@@ -295,3 +296,27 @@ func _barre() -> void:
 	var y := 84.0 if size.x < 1000 else 14.0  # écran étroit : sous les boutons
 	draw_rect(Rect2(14, y, minf(760, size.x - 28), 56), FOND)
 	draw_string(_police, Vector2(28, y + 36), info, HORIZONTAL_ALIGNMENT_LEFT, minf(740, size.x - 56), 21, TEXTE)
+
+
+## Légende des symboles (plein écran, en bas à gauche).
+func _legende() -> void:
+	var lignes := [["aerodrome", "Aérodrome (piste)"], ["ville", "Ville, bourg"], ["phare", "Phare"], ["eolienne", "Éolienne"],
+		["antenne", "Antenne, cheminée"], ["chateau_eau", "Château d'eau"], ["clocher", "Clocher (zoom fort)"], ["avion", "Avion"], ["trajet", "Trajet vers la destination"]]
+	var cadre := Rect2(14, size.y - 22 - lignes.size() * 28, 330, lignes.size() * 28 + 12)
+	draw_rect(cadre, FOND)
+	draw_rect(cadre, BORD, false, 2.0)
+	for i in lignes.size():
+		var p := cadre.position + Vector2(22, 22 + i * 28)
+		match lignes[i][0]:
+			"aerodrome":
+				draw_arc(p, 9.0, 0, TAU, 20, Color(0.4, 0.75, 1.0), 2.5)
+				draw_line(p - Vector2(6, 2), p + Vector2(6, 2), Color.WHITE, 2.0)
+			"ville":
+				draw_circle(p, 3.0, TEXTE)
+			"avion":
+				draw_colored_polygon(PackedVector2Array([p + Vector2(10, 0), p + Vector2(-6, 6), p + Vector2(-3, 0), p + Vector2(-6, -6)]), ORANGE)
+			"trajet":
+				draw_line(p - Vector2(10, 0), p + Vector2(10, 0), ORANGE, 2.0)
+			_:
+				_symbole(p, lignes[i][0])
+		draw_string(_police, p + Vector2(22, 7), lignes[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXTE)
