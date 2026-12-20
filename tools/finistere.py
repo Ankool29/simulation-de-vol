@@ -75,6 +75,9 @@ def blocs(lot):
         print(f"--- bloc {bx},{by}", flush=True)
         try:
             pz.preparer(cfg)
+            ix = json.loads(zipfile.ZipFile(f"data/b_{bx}_{by}.zip").read("index.json"))
+            if ix["alt_max"] > 450:  # le Finistère culmine à 385 m
+                print(f"ALERTE relief bloc {bx},{by} : max {ix['alt_max']:.0f} m", flush=True)
         except Exception:  # un bloc en erreur n'arrête pas le lot
             import traceback
             print(f"ÉCHEC bloc {bx},{by} :\n{traceback.format_exc()}", flush=True)
