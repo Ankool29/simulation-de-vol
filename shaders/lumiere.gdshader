@@ -8,6 +8,7 @@ uniform vec4 teinte : source_color = vec4(1.0);
 uniform float taille_px = 3.0;
 uniform float jour = 0.0;
 uniform float clignote = 0.0;  // période en s (0 = fixe)
+uniform float decalage = 0.0;  // phase du clignotement (rampe d'approche séquentielle)
 
 void vertex() {
 	// carré tourné vers la caméra, taille constante en pixels
@@ -19,7 +20,7 @@ void vertex() {
 void fragment() {
 	float allume = max(nuit, jour);
 	if (clignote > 0.0) {
-		allume *= step(0.85, fract(TIME / clignote));
+		allume *= step(0.85, fract(TIME / clignote + decalage));
 	}
 	ALBEDO = COLOR.rgb * teinte.rgb * allume;
 }

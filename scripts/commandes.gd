@@ -9,6 +9,7 @@ const CRANS_VOLETS := [0.0, 0.333, 0.666, 1.0]
 const TEXTES_VOLETS := ["Volets 0°", "Volets 10°", "Volets 20°", "Volets 30°"]
 
 var avion: Avion
+var camera: CameraAvion  # reçoit les touchers hors des commandes (orbite, double toucher)
 var mode_libre := false
 var heure := "réelle"
 var meteo := "réelle"
@@ -103,19 +104,28 @@ func _input(e: InputEvent) -> void:
 			menu_ouvert = false  # toucher hors du menu : fermeture
 			get_viewport().set_input_as_handled()
 		elif e.pressed:
+			var pris := false
 			for nom in _zones:
 				if _visible(nom) and _zones[nom].has_point(e.position):
 					_doigts[e.index] = nom
 					_appuyer(nom, e.position)
 					get_viewport().set_input_as_handled()
+					pris = true
 					break
+			if not pris and camera and not menu_ouvert:
+				camera.toucher(e)
 		elif _doigts.has(e.index):
 			_relacher(_doigts[e.index])
 			_doigts.erase(e.index)
 			get_viewport().set_input_as_handled()
-	elif e is InputEventScreenDrag and _doigts.has(e.index):
-		_glisser(_doigts[e.index], e.position)
-		get_viewport().set_input_as_handled()
+		elif camera:
+			camera.toucher(e)
+	elif e is InputEventScreenDrag:
+		if _doigts.has(e.index):
+			_glisser(_doigts[e.index], e.position)
+			get_viewport().set_input_as_handled()
+		elif camera:
+			camera.toucher(e)
 	queue_redraw()
 
 

@@ -6,6 +6,7 @@ const LUMIERE := preload("res://shaders/lumiere.gdshader")
 const MARQUAGES := preload("res://shaders/piste.gdshader")
 
 var _balisage: MultiMeshInstance3D
+var _papis := []  # [MultiMeshInstance3D, centre Vector3]
 
 
 ## p : piste OurAirports (donnees/aerodromes_finistere.json) : extrémités a et b [lat, lon], largeur_m.
@@ -56,6 +57,55 @@ func construire(terrain: Carte, p: Dictionary) -> void:
 		x += 3.0
 	_balisage = Piste.feux(terrain, feux, 0.5)
 	add_child(_balisage)
+	if longueur >= 1500.0:  # pistes principales : rampe d'approche et PAPI aux deux bouts
+		_approche(terrain, seuil, -axe, travers, largeur)
+		_approche(terrain, bout, axe, -travers, largeur)
+
+
+## Rampe d'approche (barres blanches tous les 30 m sur 450 m, flash séquentiel vers le seuil) et PAPI à gauche.
+## `dehors` : direction qui s'éloigne de la piste depuis ce seuil ; `droite` : droite du pilote à l'atterrissage.
+func _approche(terrain: Carte, seuil: Vector2, dehors: Vector2, droite: Vector2, largeur: float) -> void:
+	var barres := []
+	for k in 15:
+		var c := seuil + dehors * (30.0 + k * 30.0)
+		for x in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			barres.append([c + droite * x, Color(1, 0.96, 0.85)])
+		var flash := Piste.feux(terrain, [[c, Color(1, 1, 1)]], 2.2)
+		var m: ShaderMaterial = flash.material_override
+		m.set_shader_parameter("clignote", 1.0)
+		m.set_shader_parameter("decalage", 1.0 - (14 - k) * 0.045)  # du plus loin vers le seuil
+		m.set_shader_parameter("taille_px", 1.4)
+		add_child(flash)
+	add_child(Piste.feux(terrain, barres, 1.5))
+	var papi := []
+	for i in 4:
+		papi.append([seuil - dehors * 300.0 - droite * (largeur / 2 + 15.0 + i * 9.0), Color.RED])
+	var mmi := Piste.feux(terrain, papi, 1.0)
+	var mat: ShaderMaterial = mmi.material_override
+	mat.set_shader_parameter("jour", 0.8)  # visible aussi le jour
+	mat.set_shader_parameter("taille_px", 1.3)
+	add_child(mmi)
+	var c2: Vector2 = seuil - dehors * 300.0 - droite * (largeur / 2 + 28.5)
+	_papis.append([mmi, Vector3(c2.x, terrain.hauteur_lisse(Vector3(c2.x, 0, c2.y)) + 1.0, c2.y), dehors])
+
+
+## PAPI : chaque feu est blanc au-dessus de son angle (intérieur 3,5° ... extérieur 2,5°), rouge en dessous.
+func _process(_delta: float) -> void:
+	if _papis.is_empty():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for p in _papis:
+		var v: Vector3 = cam.global_position - (p[1] + global_position)
+		var dehors: Vector2 = p[2]
+		var loin := Vector2(v.x, v.z).dot(dehors)
+		if loin < 50.0 or loin > 15000.0:
+			continue
+		var angle := rad_to_deg(atan2(v.y, loin))
+		var mm: MultiMesh = p[0].multimesh
+		for i in 4:
+			mm.set_instance_color(i, Color(1, 1, 0.95) if angle > [3.5, 3.17, 2.83, 2.5][i] else Color(1, 0.15, 0.1))
 
 
 ## MultiMesh de points lumineux (taille fixe à l'écran) ; feux = [[Vector2 position, Color], ...].

@@ -222,6 +222,7 @@ func _preparer_avion() -> void:
 	_camera_avion = CameraAvion.new()
 	_camera_avion.avion = _avion
 	_camera_avion.reglages = _reglages.camera_avion
+	_camera_avion.terrain = _terrain
 	_camera_avion.far = 30000.0
 	_monde.add_child(_camera_avion)
 	_camera_avion.placer()
@@ -230,6 +231,7 @@ func _preparer_avion() -> void:
 	_calque.add_child(instruments)
 	_commandes = Commandes.new()
 	_commandes.avion = _avion
+	_commandes.camera = _camera_avion
 	_commandes.heure = _ambiance.nom_mode()
 	_commandes.depart = _depart.nom
 	_meteo_changee()
@@ -266,7 +268,7 @@ func _preparer_avion() -> void:
 func _action(nom: String) -> void:
 	match nom:
 		"vue":
-			_camera_avion.cockpit = not _camera_avion.cockpit
+			_camera_avion.vue_suivante()
 		"libre":
 			_mode_libre(not _commandes.mode_libre)
 		"recommencer":
@@ -348,6 +350,7 @@ func _meteo_changee() -> void:
 	_pluie.vent = Vector3(-sin(d), 0.0, cos(d)) * float(e.vent_kt) * 0.514
 	if _avion:
 		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
+	Aerodrome.vent = {"dir": e.vent_dir, "kt": e.vent_kt}
 
 
 ## Portrait : interface pensée pour 720 px de large ; la vue garde sa largeur (champ horizontal fixe).

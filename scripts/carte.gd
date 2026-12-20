@@ -206,6 +206,12 @@ func _liberer(cle: Vector2i) -> void:
 ## Pistes dont le seuil « a » est dans ce bloc ; enfants du bloc (libérées avec lui).
 func _pistes(cle: Vector2i, bloc: Node3D) -> void:
 	for ad in aerodromes:
+		var o := Geo.vers_jeu(ad.lat, ad.lon, centre_x, centre_y)
+		if cle_de(Vector3(o.x, 0, o.y)) == cle:
+			var abords := Aerodrome.new()
+			abords.position = -bloc.position
+			bloc.add_child(abords)
+			abords.construire(self, ad)
 		for p in ad.pistes:
 			var a := Geo.vers_jeu(p.a[0], p.a[1], centre_x, centre_y)
 			if cle_de(Vector3(a.x, 0, a.y)) != cle:

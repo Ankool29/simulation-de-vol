@@ -14,15 +14,26 @@ REQUETE = """[out:json][timeout:120];
 (way["aeroway"="taxiway"](47.6,-5.3,48.9,-3.2);way["aeroway"="apron"](47.6,-5.3,48.9,-3.2););
 out geom;"""
 
-for url in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
-    try:
-        req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": REQUETE}).encode(),
-                                     headers={"User-Agent": "simulation-de-vol/1.0 (github.com/Ankool29/simulation-de-vol)", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=180) as r:
-            elements = json.load(r)["elements"]
+import sys
+import time
+
+MIROIRS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter",
+           "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+for essai in range(3):
+    for url in MIROIRS:
+        try:
+            req = urllib.request.Request(url + "?" + urllib.parse.urlencode({"data": REQUETE}),
+                                         headers={"User-Agent": "simulation-de-vol/1.0 (github.com/Ankool29/simulation-de-vol)", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                elements = json.load(r)["elements"]
+            break
+        except Exception as e:
+            print(f"{url} : {str(e)[:150]}")
+    if elements:
         break
-    except Exception as e:
-        print(f"{url} : {e}")
+    time.sleep(20)
+if not elements:
+    sys.exit("aucune réponse d'Overpass")
 voies, aires = [], []
 for el in elements:
     pts = [[round(g["lat"], 6), round(g["lon"], 6)] for g in el.get("geometry", [])]
