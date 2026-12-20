@@ -23,3 +23,7 @@
 - Étape 7 : fermer le jeu pendant la construction d'un bloc peut bloquer la fermeture (sans effet avec le bouton Stop de l'éditeur Android).
 - Étape 7 : aperçu lointain grossier (40 m/pixel) ; transition visible quand un bloc détaillé apparaît.
 - Étape 7 : pistes dessinées seulement quand le bloc de leur seuil est chargé.
+
+## Étape 8
+- Par mauvais temps avec du vent : chute à ~30 images/s sur le S25 Ultra (jouable). Piste : coût des nuages/pluie/brouillard, à mesurer.
+- Trains pas encore vus en jeu par le joueur (présents dans les données : 74 voies principales).
