@@ -156,10 +156,20 @@ func _ajouter(n: Node3D) -> void:
 	_parties.append(n)
 
 
+## Les faces sont construites dans le sens trigonométrique ; Godot affiche le sens horaire : on inverse chaque triangle.
 func _maille(st: SurfaceTool) -> MeshInstance3D:
-	st.generate_normals()
+	var a := st.commit_to_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, v.size(), 3):
+		for k in [0, 2, 1]:
+			t.set_color(c[i + k])
+			t.add_vertex(v[i + k])
+	t.generate_normals()
 	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
+	mi.mesh = t.commit()
 	mi.material_override = _mat
 	return mi
 
