@@ -23,6 +23,11 @@ var _manche_centre := Vector2.ZERO
 var _manche_rayon := 120.0
 var _manche_pos := Vector2.ZERO  # décalage du doigt, en pixels
 var _cran_volets := 0
+var menu_ouvert := false
+var masque := false  # « Masquer » : seulement instruments et commandes de vol
+var fps := false
+const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "mini", "fps", "fermer_menu"]
+const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "pal_g", "freins", "pal_d"]
 var _trim_texte := Vector2.ZERO
 
 
@@ -36,58 +41,68 @@ func _ready() -> void:
 
 func _disposer() -> void:
 	var t := size
-	if t.y > t.x:
-		_disposer_portrait(t)
-		return
-	_trim_texte = Vector2(40, t.y - 440)
-	_manche_rayon = 120.0
-	_manche_centre = Vector2(190, t.y - 190)
-	_zones = {
-		"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
-		"trim_haut": Rect2(40, t.y - 430, 120, 60), "trim_bas": Rect2(220, t.y - 430, 120, 60),
-		"gaz": Rect2(t.x - 150, t.y - 470, 110, 400),
-		"pal_g": Rect2(390, t.y - 210, 110, 70), "freins": Rect2(t.x / 2 - 70, t.y - 210, 140, 70),
-		"pal_d": Rect2(t.x - 500, t.y - 210, 110, 70),
-		"volets": Rect2(t.x - 660, 14, 170, 56), "vue": Rect2(t.x - 480, 14, 90, 56),
-		"libre": Rect2(t.x - 380, 14, 110, 56), "recommencer": Rect2(t.x - 260, 14, 240, 56),
-		"heure": Rect2(t.x - 500, 80, 230, 50), "meteo": Rect2(t.x - 260, 80, 240, 50),
-		"depart": Rect2(t.x - 780, 80, 270, 50),
-		"carte": Rect2(t.x - 800, 14, 130, 56), "mini": Rect2(t.x - 1010, 80, 220, 50),
-		"missions": Rect2(t.x - 990, 14, 180, 56),
-	}
+	var portrait := t.y > t.x
+	var barre_y := t.y - 196  # rangée de boutons juste au-dessus de la bande d'instruments
+	if portrait:
+		_manche_centre = Vector2(145, t.y - 420)
+		_manche_rayon = 110.0
+		_trim_texte = Vector2(20, t.y - 650)
+		_zones = {
+			"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
+			"trim_haut": Rect2(20, t.y - 640, 110, 56), "trim_bas": Rect2(150, t.y - 640, 110, 56),
+			"gaz": Rect2(t.x - 115, t.y - 620, 100, 360), "volets": Rect2(t.x - 175, t.y - 712, 160, 56),
+			"pal_g": Rect2(t.x - 445, t.y - 300, 90, 64), "freins": Rect2(t.x - 345, t.y - 300, 120, 64),
+			"pal_d": Rect2(t.x - 215, t.y - 300, 90, 64),
+		}
+		_barre(Rect2(10, barre_y, t.x - 20, 58))
+	else:
+		_manche_centre = Vector2(190, t.y - 230)
+		_manche_rayon = 120.0
+		_trim_texte = Vector2(390, t.y - 358)
+		_zones = {
+			"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
+			"trim_haut": Rect2(390, t.y - 350, 120, 60), "trim_bas": Rect2(520, t.y - 350, 120, 60),
+			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 170, t.y - 560, 150, 56),
+			"pal_g": Rect2(390, t.y - 276, 110, 64), "freins": Rect2(t.x / 2 - 70, t.y - 276, 140, 64),
+			"pal_d": Rect2(t.x - 500, t.y - 276, 110, 64),
+		}
+		_barre(Rect2(390, barre_y, t.x - 390 - 175, 58))
+	# menu : panneau centré
+	var l := minf(560.0, t.x - 40)
+	var y := maxf(80.0, (t.y - MENU.size() * 66) / 2)
+	for k in MENU.size():
+		_zones[MENU[k]] = Rect2((t.x - l) / 2, y + k * 66, l, 58)
 	queue_redraw()
 
 
-## Portrait (720 px de large) : boutons en trois rangées sous la ligne d'info, commandes au-dessus des instruments.
-func _disposer_portrait(t: Vector2) -> void:
-	_manche_centre = Vector2(145, t.y - 320)
-	_manche_rayon = 110.0
-	_trim_texte = Vector2(20, t.y - 570)
-	var l := (t.x - 40) / 3.0
-	var col := func(c: int) -> float: return 20 + c * l
-	_zones = {
-		"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
-		"trim_haut": Rect2(20, t.y - 560, 110, 56), "trim_bas": Rect2(150, t.y - 560, 110, 56),
-		"gaz": Rect2(t.x - 115, t.y - 560, 100, 380),
-		"pal_g": Rect2(t.x - 445, t.y - 235, 90, 64), "freins": Rect2(t.x - 345, t.y - 235, 120, 64),
-		"pal_d": Rect2(t.x - 215, t.y - 235, 90, 64),
-		"volets": Rect2(col.call(0), 126, l - 8, 54), "vue": Rect2(col.call(1), 126, l - 8, 54), "libre": Rect2(col.call(2), 126, l - 8, 54),
-		"recommencer": Rect2(col.call(0), 186, l - 8, 54), "carte": Rect2(col.call(1), 186, l - 8, 54), "mini": Rect2(col.call(2), 186, l - 8, 54),
-		"depart": Rect2(col.call(0), 246, l - 8, 54), "heure": Rect2(col.call(1), 246, l - 8, 54), "meteo": Rect2(col.call(2), 246, l - 8, 54),
-		"missions": Rect2(col.call(0), 306, l - 8, 54),
-	}
-	queue_redraw()
+## Rangée Menu · Vue · Carte · Libre · Masquer.
+func _barre(r: Rect2) -> void:
+	var noms := ["menu", "vue", "carte", "libre", "masquer"]
+	var l := r.size.x / noms.size()
+	for k in noms.size():
+		_zones[noms[k]] = Rect2(r.position.x + k * l + 3, r.position.y, l - 6, r.size.y)
 
 
 func _visible(nom: String) -> bool:
-	return nom in ["libre", "heure", "meteo", "carte"] or not mode_libre
+	if menu_ouvert:
+		return nom in MENU
+	if nom in MENU:
+		return false
+	if masque:
+		return nom == "masquer" or (nom in VOL and not mode_libre)
+	if nom in ["menu", "carte", "libre", "masquer"]:
+		return true
+	return not mode_libre
 
 
 func _input(e: InputEvent) -> void:
 	if avion == null or bloque:
 		return
 	if e is InputEventScreenTouch:
-		if e.pressed:
+		if e.pressed and menu_ouvert and not _zones.values().any(func(r): return r.has_point(e.position)):
+			menu_ouvert = false  # toucher hors du menu : fermeture
+			get_viewport().set_input_as_handled()
+		elif e.pressed:
 			for nom in _zones:
 				if _visible(nom) and _zones[nom].has_point(e.position):
 					_doigts[e.index] = nom
@@ -122,9 +137,17 @@ func _appuyer(nom: String, p: Vector2) -> void:
 			_cran_volets = (_cran_volets + 1) % CRANS_VOLETS.size()
 			avion.commandes.volets = CRANS_VOLETS[_cran_volets]
 			action.emit("volets")
+		"menu", "fermer_menu":
+			menu_ouvert = nom == "menu"
+		"masquer":
+			masque = not masque
+			action.emit(nom)
+		"fps":
+			fps = not fps
 		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions":
 			if nom == "recommencer":
 				_cran_volets = 0
+			menu_ouvert = false
 			action.emit(nom)
 
 
@@ -158,6 +181,9 @@ func _draw() -> void:
 	var fond := Color(0.07, 0.08, 0.11, 0.6)
 	var bord := Color(0.32, 0.35, 0.42)
 	var texte_c := Color(0.92, 0.9, 0.84)
+	if menu_ouvert:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.5))
+		fond = Color(0.07, 0.08, 0.11, 0.95)
 	for nom in _zones:
 		if not _visible(nom) or nom in ["manche", "gaz"]:
 			continue
@@ -168,9 +194,11 @@ func _draw() -> void:
 		var texte: String = {"trim_haut": "Trim ▲", "trim_bas": "Trim ▼", "pal_g": "◀", "pal_d": "▶", "freins": "Freins",
 			"volets": TEXTES_VOLETS[_cran_volets], "vue": "Vue", "libre": "Avion" if mode_libre else "Libre",
 			"recommencer": "Recommencer", "heure": "Heure " + heure, "meteo": "Météo " + meteo, "depart": "Départ " + depart,
-			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non")}[nom]
+			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non"),
+			"menu": "Menu", "masquer": "Afficher" if masque else "Masquer", "fps": "Images/s " + ("oui" if fps else "non"),
+			"fermer_menu": "Fermer"}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
-	if mode_libre:
+	if mode_libre or menu_ouvert:
 		return
 	draw_circle(_manche_centre, _manche_rayon + 20, fond)
 	draw_arc(_manche_centre, _manche_rayon + 20, 0, TAU, 48, bord, 2.0)

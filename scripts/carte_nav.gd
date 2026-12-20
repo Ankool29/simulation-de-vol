@@ -178,8 +178,8 @@ func _cadre() -> Rect2:
 	if plein:
 		return Rect2(Vector2.ZERO, size)
 	if size.y > size.x:
-		return Rect2(20, 376, 280, 220)
-	return Rect2(20, 128, 300, 150)
+		return Rect2(20, 180, 280, 220)
+	return Rect2(20, 180, 300, 150)
 
 
 func _draw() -> void:

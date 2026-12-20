@@ -28,6 +28,7 @@ var _camera_avion: CameraAvion
 var _commandes: Commandes
 var _carte_nav: CarteNav
 var _missions: Missions
+var _bandeau: Bandeau
 var _calque: CanvasLayer
 var _message := "Téléchargement des données…"
 var _annonce_temps := 0.0
@@ -93,6 +94,7 @@ func _process(delta: float) -> void:
 		var charge := "  ↓ " + _donnees.progression() if _donnees.en_attente() > 0 else ""
 		var etat := _message if _attente_depart else "%s · %s%s · %d img/s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second()]
 		_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
+		_info.visible = _bandeau == null or _attente_depart  # en vol : le bandeau remplace la ligne d'info
 		if _avion and _carte_nav:
 			var dest := _carte_nav.texte_destination(_avion.mesures.vitesse_kt)
 			var mission := _missions.texte() if _missions else ""
@@ -109,7 +111,7 @@ func _process(delta: float) -> void:
 	if _bulle.visible:
 		var ecran := _calque.get_viewport().get_visible_rect().size
 		_bulle.reset_size()
-		_bulle.position = Vector2((ecran.x - _bulle.size.x) / 2, ecran.y - (640 if ecran.y > ecran.x else 190))
+		_bulle.position = Vector2((ecran.x - _bulle.size.x) / 2, 180 if _bandeau else ecran.y - 190)
 
 
 func _decor() -> void:
@@ -244,6 +246,19 @@ func _preparer_avion() -> void:
 	_calque.add_child(_missions)
 	_missions.annonce.connect(_annoncer)
 	_missions.arrivee.connect(_fixer_depart)
+	_bandeau = Bandeau.new()
+	_bandeau.avion = _avion
+	_bandeau.missions = _missions
+	_bandeau.carte = _carte_nav
+	_bandeau.meteo = _meteo
+	_bandeau.ambiance = _ambiance
+	_bandeau.donnees = _donnees
+	_bandeau.commandes = _commandes
+	_bandeau.monde = _monde
+	_bandeau.reduction = float(_reglages.rendu.reduction)
+	_bandeau.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
+	_calque.add_child(_bandeau)
+	_calque.move_child(_bandeau, _commandes.get_index())  # sous les commandes, la carte et les missions
 	_mode_libre(false)
 	_orientation()
 
@@ -275,6 +290,8 @@ func _action(nom: String) -> void:
 			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
 		"carte":
 			_carte_nav.ouvrir(true)
+		"masquer":
+			_carte_nav.visible = not _commandes.masque
 		"missions":
 			_missions.ouvrir(true)
 		"mini":
