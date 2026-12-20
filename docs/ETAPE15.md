@@ -1,4 +1,4 @@
-# Étape 15 — Mer et côtes (validée)
+# Étape 15 — Mer et côtes (terminée)
 
 ## Contenu
 - **Mer animée** : vagues qui bougent, reflets du soleil, moutons blancs d'autant plus nombreux que le vent du METAR est fort, couleur plus sombre par ciel couvert. Fait dans le shader du sol (pas de nouvelles données).
