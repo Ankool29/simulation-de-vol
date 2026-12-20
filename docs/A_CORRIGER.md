@@ -25,7 +25,7 @@
 - Étape 7 : pistes dessinées seulement quand le bloc de leur seuil est chargé.
 
 ## Étape 8
-- Par mauvais temps avec du vent : chute à ~30 images/s sur le S25 Ultra (jouable). Piste : coût des nuages/pluie/brouillard, à mesurer.
+- Corrigé (étape 14) : chute d images/s par mauvais temps (nuages allégés, reconstruits seulement si la météo change, qualité automatique).
 - Trains pas encore vus en jeu par le joueur (présents dans les données : 74 voies principales).
 
 ## Étape 9

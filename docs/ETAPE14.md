@@ -1,4 +1,4 @@
-# Étape 14 — 60 images/s par mauvais temps (validée)
+# Étape 14 — 60 images/s par mauvais temps (terminée)
 
 ## Contenu
 - **Mesurer d'abord** : dans le menu, « Images/s » affiche aussi le temps de rendu et ce qui est actif (nuages, couche, pluie, nombre de blocs). Le joueur compare avec et sans pluie / nuages via le bouton Météo.
