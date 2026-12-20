@@ -315,7 +315,7 @@ func _feu(pos: Vector3, couleur: Color, periode: float) -> void:
 	mat.set_shader_parameter("clignote", periode)
 	mat.set_shader_parameter("taille_px", 2.5)
 	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(mi)
 
 

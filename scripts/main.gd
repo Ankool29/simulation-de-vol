@@ -131,13 +131,19 @@ func _decor() -> void:
 	env.fog_density = float(_reglages.brouillard)
 	env.fog_sky_affect = 0.15
 	env.glow_enabled = true
-	env.glow_intensity = 0.3
-	env.glow_hdr_threshold = 1.5
+	env.glow_intensity = 0.55  # halo autour des lumières vives (points lumineux poussés au-delà de 1)
+	env.glow_hdr_threshold = 0.9
+	env.glow_bloom = 0.02
+	env.fog_height = float(_reglages.lumiere.brume_hauteur_m)
 	_env = env
 	var monde := WorldEnvironment.new()
 	monde.environment = env
 	_monde.add_child(monde)
 	var soleil := DirectionalLight3D.new()
+	soleil.shadow_enabled = bool(_reglages.lumiere.ombres)
+	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	soleil.directional_shadow_max_distance = float(_reglages.lumiere.distance_ombres)
+	soleil.shadow_blur = 0.0  # ombres nettes, style pixel
 	_monde.add_child(soleil)
 	_ambiance = Ambiance.new()
 	add_child(_ambiance)
@@ -369,6 +375,10 @@ func _meteo_changee() -> void:
 	if _avion:
 		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
 	Aerodrome.vent = {"dir": e.vent_dir, "kt": e.vent_kt}
+	# brume de vallée : matin, vent faible, air proche de la saturation
+	var matin := _ambiance.azimut < 180.0 and _ambiance.elevation > -3.0 and _ambiance.elevation < 14.0
+	var ecart := float(e.temperature) - float(e.get("rosee", float(e.temperature) - 5.0))
+	_env.fog_height_density = float(_reglages.lumiere.brume_densite) if matin and float(e.vent_kt) < 7.0 and ecart <= 2.5 else 0.0
 	# visibilité réduite : rien à charger ni à dessiner au-delà
 	var vis := float(e.visibilite_m)
 	if _terrain:

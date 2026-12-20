@@ -29,7 +29,7 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 					mi.material_override = mat_bat
 					mi.position = centre
 					mi.visibility_range_end = float(reglages.distance_batiments)
-					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 					add_child(mi)
 	var ns := tuiles * sous
 	var cote := tuile_m / sous
@@ -58,7 +58,7 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 				pres.multimesh.mesh = arbres[t][1]
 				pres.position = centre
 				pres.visibility_range_end = detail
-				pres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				pres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				add_child(pres)
 	_lampadaires(dossier, tuile_m, tuiles, taille)
 	for t in _couleurs:

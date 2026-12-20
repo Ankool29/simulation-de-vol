@@ -125,6 +125,7 @@ func appliquer_metar(m: Dictionary) -> void:
 	e.vent_kt = _nombre(m.get("wspd"), 0.0)
 	e.rafales_kt = _nombre(m.get("wgst"), 0.0)
 	e.temperature = _nombre(m.get("temp"), 10.0)
+	e.rosee = _nombre(m.get("dewp"), e.temperature - 5.0)
 	var v = m.get("visib")
 	if v is float or v is int:
 		e.visibilite_m = clampf(v * 1609.0, 200.0, 40000.0)

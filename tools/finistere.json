@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -10,5 +10,5 @@
   "taches": 20,
   "apercu_pts": 65,
   "apercu_px": 256,
-  "revision": 4
+  "revision": 5
 }

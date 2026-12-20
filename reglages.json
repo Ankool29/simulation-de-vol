@@ -66,10 +66,17 @@
   },
   "donnees": {
     "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
-    "version": 8,
+    "version": 9,
     "version_apercu": 9
   },
+  "lumiere": {
+    "ombres": true,
+    "distance_ombres": 1500,
+    "brume_hauteur_m": 90,
+    "brume_densite": 0.035
+  },
   "carte": {
+    "portee_routes": 3000,
     "rayon_charge": 13000,
     "rayon_libere": 20000,
     "lod": {

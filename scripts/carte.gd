@@ -64,6 +64,7 @@ func preparer(index: Dictionary, dossier_apercu: String) -> void:
 			_apercu_mi[cle] = mi
 	Decor.prechauffer()  # modèles partagés, construits ici sur le fil principal
 	Trafic.prechauffer()
+	Routes.prechauffer()
 	donnees.pret.connect(_archive_prete)
 
 
@@ -175,6 +176,9 @@ func _construire(cle: Vector2i, dossier: String) -> void:
 	var trafic := Trafic.new()
 	bloc.add_child(trafic)
 	trafic.construire(dossier, terrain.tuile_m, terrain.tuiles, terrain.taille, reglages.get("trafic", {}))
+	var routes := Routes.new()
+	bloc.add_child(routes)
+	routes.construire(dossier, terrain.tuile_m, terrain.tuiles, terrain.taille, float(reglages.get("portee_routes", 3000)))
 	_verrou.lock()
 	_construits.append([cle, bloc, terrain])
 	_verrou.unlock()

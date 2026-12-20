@@ -22,5 +22,5 @@ void fragment() {
 	if (clignote > 0.0) {
 		allume *= step(0.85, fract(TIME / clignote + decalage));
 	}
-	ALBEDO = COLOR.rgb * teinte.rgb * allume;
+	ALBEDO = COLOR.rgb * teinte.rgb * allume * 1.6;  // au-delà de 1 : halo (glow)
 }

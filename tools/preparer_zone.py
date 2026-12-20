@@ -15,6 +15,8 @@ Archive :
 - arbres/a_si_sj.bin : arbres compacts par sous-tuile, 10 octets : x, z, y en dm (int16, relatifs au centre
   de la sous-tuile), hauteur en 0,2 m, lacet /256 tour, type (0 feuillu, 1 conifère), nuance (uint8)
 - reperes/<type>.bin : tampon MultiMesh (12 floats), coordonnées du jeu
+- routes.bin : chaussées en relief (float32 à la suite, par route : n, largeur m, classe 1-5, puis n × (x, y, z) du jeu,
+  un point tous les ~10 m ; classe = importance BD TOPO, 1 autoroute/voie rapide ... 5 petite route)
 - reseau.json : circulation, coordonnées du jeu en m (x, y, z à la suite, un point tous les ~15 m) :
   {"routes": [{"i": importance 1-3, "s": 0 double sens / 1 sens unique, "p": [...]}], "rails": [[...]]}
 - la carte du sol porte l'orientation des sillons des cultures dans l'alpha de la palette :
@@ -667,6 +669,63 @@ def lumieres(zone, z):
     return total
 
 
+def chaussees(zone, z):
+    """Routes revêtues en bandes 3D : tracé, largeur réelle, classe ; ponts à l'altitude de la BD TOPO, tunnels exclus."""
+    from shapely.geometry import LineString, box
+    cadre = box(*zone.bbox)
+    T2 = zone.T / 2
+    sortie = []
+    n_routes = 0
+    for f in wfs("BDTOPO_V3:troncon_de_route", zone.bbox):
+        pr = f.get("properties") or {}
+        nature = (pr.get("nature") or "").lower()
+        if not any(m in nature for m in ("route", "autoroutier", "bretelle", "rond-point")) or "empierr" in nature:
+            continue
+        try:
+            pos = int(pr.get("position_par_rapport_au_sol") or 0)
+        except ValueError:
+            pos = 0
+        if pos < 0:
+            continue
+        try:
+            largeur = float(pr.get("largeur_de_chaussee") or 0)
+        except ValueError:
+            largeur = 0.0
+        if largeur <= 0:
+            try:
+                largeur = 3.0 * max(int(pr.get("nombre_de_voies") or 0), 1)
+            except ValueError:
+                largeur = 3.0
+            largeur = max(largeur, 4.0)
+        try:
+            classe = min(max(int(pr.get("importance") or 5), 1), 5)
+        except ValueError:
+            classe = 5
+        for c in lignes(f.get("geometry")):
+            if len(c) < 2:
+                continue
+            l3 = LineString([(p[0], p[1], p[2] if len(p) > 2 and p[2] is not None else 0.0) for p in c])
+            l = l3.intersection(cadre) if not cadre.contains(l3) else l3
+            for m in getattr(l, "geoms", [l]):
+                if m.geom_type != "LineString" or m.length < 5:
+                    continue
+                n = max(2, math.ceil(m.length / 10.0) + 1)
+                pts = []
+                for t in range(n):
+                    p = m.interpolate(m.length * t / (n - 1))
+                    u, v = zone.uv(p.x, p.y)
+                    u, v = min(max(u, 0.0), zone.T - 0.01), min(max(v, 0.0), zone.T - 0.01)
+                    alt = zone.altitude(u, v)
+                    if pos > 0 and p.has_z and p.z > -100:  # pont : altitude du tracé
+                        alt = max(alt, p.z)
+                    pts += [u - T2, alt, v - T2]
+                sortie += [float(n), largeur, float(classe)] + pts
+                n_routes += 1
+    z.writestr("routes.bin", np.asarray(sortie, np.float32).tobytes())
+    print(f"chaussées : {n_routes} tronçons")
+    return n_routes
+
+
 def reseau(zone, z):
     """Tracés pour la circulation : routes d'importance 1 à 3 et voies ferrées principales, fusionnés et coupés au bloc."""
     from shapely.geometry import LineString, MultiLineString, box
@@ -736,12 +795,13 @@ def preparer(cfg):
         sol(zone, z)
         nb_lum = lumieres(zone, z)
         nb_reseau = reseau(zone, z)
+        nb_chaussees = chaussees(zone, z)
         toutes = [a for h in zone.alti.values() for a in h]
         index = {
             "version": cfg["version"], "nom": cfg["nom"], "taille_m": zone.T, "tuiles": zone.nt, "tuile_m": zone.tm,
             "alti_pts": zone.n, "ortho_px": cfg["ortho_px"], "sous_tuiles": cfg["sous_tuiles"], "sol_px": cfg["sol_px"], "hd": False,
             "origine_l93": [zone.x0, zone.y0], "alt_min": min(toutes), "alt_max": max(toutes),
-            "batiments": nb_bat, "arbres": nb_arbres, "lumieres": nb_lum, "reseau": nb_reseau, "reperes": comptes,
+            "batiments": nb_bat, "arbres": nb_arbres, "lumieres": nb_lum, "reseau": nb_reseau, "chaussees": nb_chaussees, "reperes": comptes,
         }
         z.writestr("index.json", json.dumps(index, indent=1))
     print(f"=== {sortie} : {os.path.getsize(sortie) / 1e6:.1f} Mo, {nb_bat} bâtiments, {nb_arbres} arbres, repères {comptes} ===")

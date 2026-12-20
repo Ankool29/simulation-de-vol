@@ -1,4 +1,4 @@
-# Étape 16 — Routes mieux dessinées et effets de lumière (à valider)
+# Étape 16 — Routes mieux dessinées et effets de lumière (validée)
 
 ## Contenu
 ### Routes
