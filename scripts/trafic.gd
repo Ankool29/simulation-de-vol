@@ -22,6 +22,8 @@ var _groupes := []  # voitures par morceau de route
 var _trains := []  # {p, cum, long, s, sens, v}
 var _mm_wagons: MultiMeshInstance3D
 var _mm_feux_trains: MultiMeshInstance3D
+var _tampon_wagons := PackedFloat32Array()  # tampons tenus ici : le buffer d'un MultiMesh peut être vide (rendu sans écran)
+var _tampon_feux_trains := PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
 
 
@@ -62,10 +64,13 @@ func construire(dossier: String, tuile_m: float, tuiles: int, taille: float, reg
 		var n := _trains.size() * int(_r.wagons)
 		_mm_wagons = _multimesh(_wagon, n, null, false)
 		_mm_feux_trains = _multimesh(_feu, n * 3 + _trains.size(), _mat_feu, true)
+		_tampon_wagons.resize(n * 12)
+		var couleurs := []
 		for k in n * 3:
-			_mm_feux_trains.multimesh.set_instance_color(k, FENETRE)
+			couleurs.append(FENETRE)
 		for k in _trains.size():
-			_mm_feux_trains.multimesh.set_instance_color(n * 3 + k, AVANT)
+			couleurs.append(AVANT)
+		_tampon_feux_trains = _tampon_couleurs(couleurs)
 
 
 func _process(delta: float) -> void:
@@ -148,10 +153,11 @@ func _groupe(r: Dictionary, ville: Dictionary) -> void:
 	var n := s.size()
 	var mm := _multimesh(_voiture, n, null, true)
 	var feux := _multimesh(_feu, n * 2, _mat_feu, true)
+	var cv := []
+	var cf := []
 	for k in n:
-		mm.multimesh.set_instance_color(k, COULEURS[_rng.randi() % COULEURS.size()])
-		feux.multimesh.set_instance_color(k * 2, AVANT)
-		feux.multimesh.set_instance_color(k * 2 + 1, ARRIERE)
+		cv.append(COULEURS[_rng.randi() % COULEURS.size()])
+		cf.append_array([AVANT, ARRIERE])
 	var mini := pts[0]
 	var maxi := pts[0]
 	for q in pts:
@@ -159,7 +165,7 @@ func _groupe(r: Dictionary, ville: Dictionary) -> void:
 		maxi = maxi.max(q)
 	_groupes.append({"p": pts, "cum": cum, "long": long, "s": s, "v": v, "deux": deux,
 			"centre": (mini + maxi) / 2, "rayon": (maxi - mini).length() / 2,
-			"mm": mm, "feux": feux, "tampon": mm.multimesh.buffer, "tampon_feux": feux.multimesh.buffer})
+			"mm": mm, "feux": feux, "tampon": _tampon_couleurs(cv), "tampon_feux": _tampon_couleurs(cf)})
 
 
 func _animer(g: Dictionary, delta: float, nuit: bool) -> void:
@@ -220,8 +226,8 @@ func _ligne_train(p: Array) -> void:
 
 func _animer_trains(delta: float, c: Vector3, nuit: bool) -> void:
 	var wagons := int(_r.wagons)
-	var tampon := _mm_wagons.multimesh.buffer
-	var tf := _mm_feux_trains.multimesh.buffer
+	var tampon := _tampon_wagons
+	var tf := _tampon_feux_trains
 	var visible := false
 	var bout := PAS_WAGON * wagons * 0.5 + 20.0
 	for t in _trains.size():
@@ -267,6 +273,19 @@ func _animer_trains(delta: float, c: Vector3, nuit: bool) -> void:
 		_mm_wagons.multimesh.buffer = tampon
 		if nuit:
 			_mm_feux_trains.multimesh.buffer = tf
+
+
+## Tampon MultiMesh (16 floats par instance : transformation puis couleur), transformations à zéro.
+static func _tampon_couleurs(couleurs: Array) -> PackedFloat32Array:
+	var t := PackedFloat32Array()
+	t.resize(couleurs.size() * 16)
+	for k in couleurs.size():
+		var c: Color = couleurs[k]
+		t[k * 16 + 12] = c.r
+		t[k * 16 + 13] = c.g
+		t[k * 16 + 14] = c.b
+		t[k * 16 + 15] = c.a
+	return t
 
 
 ## Place le point lumineux k (tampon avec couleurs : 16 floats par instance, base identité).
