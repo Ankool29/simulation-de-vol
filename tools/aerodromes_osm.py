@@ -8,13 +8,17 @@ import json
 import urllib.parse
 import urllib.request
 
+elements = []
+
 REQUETE = """[out:json][timeout:120];
 (way["aeroway"="taxiway"](47.6,-5.3,48.9,-3.2);way["aeroway"="apron"](47.6,-5.3,48.9,-3.2););
 out geom;"""
 
 for url in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
     try:
-        with urllib.request.urlopen(url, data=urllib.parse.urlencode({"data": REQUETE}).encode(), timeout=180) as r:
+        req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": REQUETE}).encode(),
+                                     headers={"User-Agent": "simulation-de-vol/1.0 (github.com/Ankool29/simulation-de-vol)", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as r:
             elements = json.load(r)["elements"]
         break
     except Exception as e:
