@@ -38,15 +38,18 @@ void fragment() {
 	vec3 c = texture(sol, uv).rgb;
 	float a = texture(sol_brut, uv).a;
 	if (eau(c)) {
-		// vagues : trois houles, normale analytique ; moutons et écume animés
+		// mer calme façon Pocket Pilots : surface presque lisse (long reflet doux du soleil),
+		// fin scintillement granuleux de près ; pas de houle régulière (évite les moirés)
 		vec2 w = monde.xz;
 		float t = TIME;
-		vec2 k1 = vec2(0.08, 0.05), k2 = vec2(-0.065, 0.117), k3 = vec2(0.21, -0.13);
-		float p1 = dot(w, k1) + t * 1.3, p2 = dot(w, k2) + t * 1.7, p3 = dot(w, k3) + t * 2.6;
-		float amp = 0.25 + vent_kt * 0.02;
-		vec2 grad = (k1 * cos(p1) + k2 * cos(p2) * 0.6 + k3 * cos(p3) * 0.3) * amp;
-		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-grad.x, 1.0, -grad.y)), 0.0)).xyz);
 		float dist = length(monde - CAMERA_POSITION_WORLD);
+		float pres = 1.0 - smoothstep(300.0, 1800.0, dist);
+		float e = 1.5;
+		float b0 = bruit(w / 6.0 + vec2(t * 0.25, t * 0.15));
+		vec2 grad = vec2(bruit((w + vec2(e, 0.0)) / 6.0 + vec2(t * 0.25, t * 0.15)) - b0, bruit((w + vec2(0.0, e)) / 6.0 + vec2(t * 0.25, t * 0.15)) - b0);
+		float paillette = fract(sin(dot(floor(w * 0.7) + floor(t * 4.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+		grad = grad * (0.5 + vent_kt * 0.03) * pres + vec2(paillette) * 0.06 * pres;
+		NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-grad.x, 1.0, -grad.y)), 0.0)).xyz);
 		float vent = clamp((vent_kt - 8.0) / 20.0, 0.0, 1.0);
 		float moutons = smoothstep(0.78, 0.92, bruit(w / 9.0 + vec2(t * 0.35, t * 0.2))) * vent * (1.0 - smoothstep(800.0, 2500.0, dist));
 		vec2 px = 2.5 / vec2(textureSize(sol_brut, 0));
@@ -55,8 +58,8 @@ void fragment() {
 		float ecume = bord ? 0.55 + 0.45 * sin(t * 2.2 + bruit(w / 4.0) * 6.0) : 0.0;
 		c = mix(c * (1.0 - 0.3 * couverture), vec3(0.85, 0.88, 0.9), clamp(moutons * 0.7 + ecume * 0.75, 0.0, 1.0));
 		ALBEDO = c;
-		ROUGHNESS = 0.18 + 0.3 * couverture;
-		SPECULAR = 0.6;
+		ROUGHNESS = 0.32 + 0.3 * couverture;  // reflet allongé et doux
+		SPECULAR = 0.5;
 	} else {
 	if (a < 0.99) {
 		float proche = 1.0 - smoothstep(portee * 0.25, portee * 0.7, length(monde - CAMERA_POSITION_WORLD));

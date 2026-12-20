@@ -175,11 +175,11 @@ func _pinceau(pos: Vector3, c: Color) -> Node3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cote in [1.0, -1.0]:  # deux faisceaux opposés, qui s'estompent au loin
-		var bout: float = 3000.0 * cote
-		var proche := Color(c.r, c.g, c.b, 0.35)
+		var bout: float = 2000.0 * cote
+		var proche := Color(c.r, c.g, c.b, 0.07)  # discret : un voile qui balaie, pas un rayon plein
 		var loin := Color(c.r, c.g, c.b, 0.0)
-		var pts := [[Vector3(0, 0, 0), proche], [Vector3(bout, -8.0, -90.0), loin], [Vector3(bout, -8.0, 90.0), loin],
-				[Vector3(0, 0, 0), proche], [Vector3(bout, 30.0, 0), loin], [Vector3(bout, -40.0, 0), loin]]
+		var pts := [[Vector3(0, 0, 0), proche], [Vector3(bout, -8.0, -35.0), loin], [Vector3(bout, -8.0, 35.0), loin],
+				[Vector3(0, 0, 0), proche], [Vector3(bout, 12.0, 0), loin], [Vector3(bout, -25.0, 0), loin]]
 		for q in pts:
 			st.set_color(q[1])
 			st.add_vertex(q[0])
