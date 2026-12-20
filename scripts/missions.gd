@@ -135,6 +135,7 @@ func _proposer() -> void:
 	_proposees.clear()
 	var depart := Geo.vers_jeu(_ici.lat, _ici.lon, centre.x, centre.y)
 	var dests := aerodromes.filter(func(a): return a.oaci != _ici.oaci and a.pistes.size() > 0 and a.pistes[0].longueur_m >= 600)
+	dests = dests.filter(func(a): return Geo.vers_jeu(a.lat, a.lon, centre.x, centre.y).distance_to(depart) < 130000.0)  # étapes de 130 km au plus
 	var phares := reperes.filter(func(r): return r.t in ["phare", "eolienne", "chateau_eau"] and Vector2(r.x, r.z).distance_to(depart) < 30000.0)
 	for k in 4:
 		var dest: Dictionary = dests[_rng.randi() % dests.size()]

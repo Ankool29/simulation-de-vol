@@ -165,7 +165,10 @@ func _archive(nom: String, dossier: String) -> void:
 		return
 	_message = "Construction de l'aperçu du Finistère…"
 	await get_tree().process_frame
-	_aerodromes = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/aerodromes_finistere.json"))
+	var fichier_ad := "res://donnees/aerodromes_bretagne.json"
+	if not FileAccess.file_exists(fichier_ad):
+		fichier_ad = "res://donnees/aerodromes_finistere.json"
+	_aerodromes = JSON.parse_string(FileAccess.get_file_as_string(fichier_ad))
 	_terrain = Carte.new()
 	_terrain.donnees = _donnees
 	_terrain.reglages = _reglages.carte

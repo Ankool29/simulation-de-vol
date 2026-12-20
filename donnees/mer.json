@@ -1,31 +1,489 @@
 {
-  "_note": "Phares principaux (position approchée, hauteur focale en m, éclats par période, période s, couleur, pinceau tournant) et lignes de ferries (points lat/lon). Saisis à la main.",
+  "_note": "Phares principaux (position approchée, hauteur focale en m, éclats par période, période s, couleur, pinceau tournant) et lignes de ferries (points lat/lon). Saisis à la main (Bretagne).",
   "phares": [
-    {"nom": "Créac'h", "lat": 48.4594, "lon": -5.1253, "h": 70, "n": 2, "p": 10, "c": "blanc", "pinceau": true},
-    {"nom": "Le Stiff", "lat": 48.4750, "lon": -5.0572, "h": 85, "n": 2, "p": 20, "c": "rouge", "pinceau": true},
-    {"nom": "La Jument", "lat": 48.4228, "lon": -5.1336, "h": 36, "n": 3, "p": 15, "c": "rouge", "pinceau": false},
-    {"nom": "Kéréon", "lat": 48.4373, "lon": -5.0236, "h": 38, "n": 3, "p": 24, "c": "blanc", "pinceau": false},
-    {"nom": "Nividic", "lat": 48.4456, "lon": -5.1486, "h": 28, "n": 9, "p": 10, "c": "blanc", "pinceau": false},
-    {"nom": "Les Pierres Noires", "lat": 48.3108, "lon": -4.9122, "h": 27, "n": 1, "p": 5, "c": "rouge", "pinceau": false},
-    {"nom": "Kermorvan", "lat": 48.3622, "lon": -4.7863, "h": 20, "n": 1, "p": 5, "c": "blanc", "pinceau": false},
-    {"nom": "Saint-Mathieu", "lat": 48.3299, "lon": -4.7718, "h": 54, "n": 1, "p": 15, "c": "blanc", "pinceau": true},
-    {"nom": "Le Four", "lat": 48.5228, "lon": -4.8058, "h": 28, "n": 5, "p": 15, "c": "blanc", "pinceau": true},
-    {"nom": "Île Vierge", "lat": 48.6392, "lon": -4.5675, "h": 77, "n": 1, "p": 5, "c": "blanc", "pinceau": true},
-    {"nom": "Le Petit Minou", "lat": 48.3369, "lon": -4.6147, "h": 32, "n": 2, "p": 6, "c": "blanc", "pinceau": false},
-    {"nom": "Le Portzic", "lat": 48.3593, "lon": -4.5340, "h": 56, "n": 2, "p": 12, "c": "blanc", "pinceau": false},
-    {"nom": "Trézien", "lat": 48.4250, "lon": -4.7742, "h": 69, "n": 2, "p": 6, "c": "blanc", "pinceau": false},
-    {"nom": "Eckmühl", "lat": 47.7975, "lon": -4.3728, "h": 60, "n": 1, "p": 5, "c": "blanc", "pinceau": true},
-    {"nom": "Ar Men", "lat": 48.0583, "lon": -4.9975, "h": 29, "n": 3, "p": 20, "c": "blanc", "pinceau": true},
-    {"nom": "La Vieille", "lat": 48.0408, "lon": -4.7567, "h": 33, "n": 3, "p": 12, "c": "blanc", "pinceau": false},
-    {"nom": "Île de Sein", "lat": 48.0425, "lon": -4.8547, "h": 49, "n": 4, "p": 25, "c": "blanc", "pinceau": true},
-    {"nom": "Tévennec", "lat": 48.0717, "lon": -4.7950, "h": 28, "n": 6, "p": 6, "c": "blanc", "pinceau": false},
-    {"nom": "Île de Batz", "lat": 48.7469, "lon": -4.0256, "h": 69, "n": 4, "p": 25, "c": "blanc", "pinceau": true},
-    {"nom": "Penfret", "lat": 47.7183, "lon": -3.9558, "h": 36, "n": 1, "p": 5, "c": "rouge", "pinceau": false}
+    {
+      "nom": "Créac'h",
+      "lat": 48.4594,
+      "lon": -5.1253,
+      "h": 70,
+      "n": 2,
+      "p": 10,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Le Stiff",
+      "lat": 48.475,
+      "lon": -5.0572,
+      "h": 85,
+      "n": 2,
+      "p": 20,
+      "c": "rouge",
+      "pinceau": true
+    },
+    {
+      "nom": "La Jument",
+      "lat": 48.4228,
+      "lon": -5.1336,
+      "h": 36,
+      "n": 3,
+      "p": 15,
+      "c": "rouge",
+      "pinceau": false
+    },
+    {
+      "nom": "Kéréon",
+      "lat": 48.4373,
+      "lon": -5.0236,
+      "h": 38,
+      "n": 3,
+      "p": 24,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Nividic",
+      "lat": 48.4456,
+      "lon": -5.1486,
+      "h": 28,
+      "n": 9,
+      "p": 10,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Les Pierres Noires",
+      "lat": 48.3108,
+      "lon": -4.9122,
+      "h": 27,
+      "n": 1,
+      "p": 5,
+      "c": "rouge",
+      "pinceau": false
+    },
+    {
+      "nom": "Kermorvan",
+      "lat": 48.3622,
+      "lon": -4.7863,
+      "h": 20,
+      "n": 1,
+      "p": 5,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Saint-Mathieu",
+      "lat": 48.3299,
+      "lon": -4.7718,
+      "h": 54,
+      "n": 1,
+      "p": 15,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Le Four",
+      "lat": 48.5228,
+      "lon": -4.8058,
+      "h": 28,
+      "n": 5,
+      "p": 15,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Île Vierge",
+      "lat": 48.6392,
+      "lon": -4.5675,
+      "h": 77,
+      "n": 1,
+      "p": 5,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Le Petit Minou",
+      "lat": 48.3369,
+      "lon": -4.6147,
+      "h": 32,
+      "n": 2,
+      "p": 6,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Le Portzic",
+      "lat": 48.3593,
+      "lon": -4.534,
+      "h": 56,
+      "n": 2,
+      "p": 12,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Trézien",
+      "lat": 48.425,
+      "lon": -4.7742,
+      "h": 69,
+      "n": 2,
+      "p": 6,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Eckmühl",
+      "lat": 47.7975,
+      "lon": -4.3728,
+      "h": 60,
+      "n": 1,
+      "p": 5,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Ar Men",
+      "lat": 48.0583,
+      "lon": -4.9975,
+      "h": 29,
+      "n": 3,
+      "p": 20,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "La Vieille",
+      "lat": 48.0408,
+      "lon": -4.7567,
+      "h": 33,
+      "n": 3,
+      "p": 12,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Île de Sein",
+      "lat": 48.0425,
+      "lon": -4.8547,
+      "h": 49,
+      "n": 4,
+      "p": 25,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Tévennec",
+      "lat": 48.0717,
+      "lon": -4.795,
+      "h": 28,
+      "n": 6,
+      "p": 6,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Île de Batz",
+      "lat": 48.7469,
+      "lon": -4.0256,
+      "h": 69,
+      "n": 4,
+      "p": 25,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Penfret",
+      "lat": 47.7183,
+      "lon": -3.9558,
+      "h": 36,
+      "n": 1,
+      "p": 5,
+      "c": "rouge",
+      "pinceau": false
+    },
+    {
+      "nom": "Cap Fréhel",
+      "lat": 48.6847,
+      "lon": -2.3175,
+      "h": 85,
+      "n": 2,
+      "p": 10,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Les Héaux de Bréhat",
+      "lat": 48.9083,
+      "lon": -3.0861,
+      "h": 45,
+      "n": 3,
+      "p": 12,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Les Sept-Îles",
+      "lat": 48.8778,
+      "lon": -3.4906,
+      "h": 59,
+      "n": 3,
+      "p": 15,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Ploumanac'h",
+      "lat": 48.8283,
+      "lon": -3.4892,
+      "h": 26,
+      "n": 1,
+      "p": 4,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Rosédo (Bréhat)",
+      "lat": 48.8592,
+      "lon": -3.0058,
+      "h": 29,
+      "n": 1,
+      "p": 5,
+      "c": "blanc",
+      "pinceau": false
+    },
+    {
+      "nom": "Le Grand Jardin",
+      "lat": 48.6719,
+      "lon": -2.0817,
+      "h": 24,
+      "n": 2,
+      "p": 10,
+      "c": "rouge",
+      "pinceau": false
+    },
+    {
+      "nom": "Pen Men (Groix)",
+      "lat": 47.6486,
+      "lon": -3.5097,
+      "h": 60,
+      "n": 4,
+      "p": 25,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Pointe des Chats (Groix)",
+      "lat": 47.6236,
+      "lon": -3.4239,
+      "h": 16,
+      "n": 1,
+      "p": 5,
+      "c": "rouge",
+      "pinceau": false
+    },
+    {
+      "nom": "Goulphar (Belle-Île)",
+      "lat": 47.3117,
+      "lon": -3.2278,
+      "h": 87,
+      "n": 2,
+      "p": 10,
+      "c": "blanc",
+      "pinceau": true
+    },
+    {
+      "nom": "Kerdonis (Belle-Île)",
+      "lat": 47.3103,
+      "lon": -3.0597,
+      "h": 35,
+      "n": 3,
+      "p": 15,
+      "c": "rouge",
+      "pinceau": false
+    }
   ],
   "ferries": [
-    {"nom": "Le Conquet - Molène - Ouessant", "nombre": 2, "points": [[48.3605, -4.7735], [48.3700, -4.8300], [48.3880, -4.9300], [48.3945, -4.9560], [48.4250, -5.0050], [48.4660, -5.0490]]},
-    {"nom": "Brest - Ouessant", "nombre": 1, "points": [[48.3790, -4.4870], [48.3560, -4.5400], [48.3440, -4.5900], [48.3350, -4.6800], [48.3420, -4.7900], [48.3700, -4.8350], [48.3880, -4.9300], [48.4250, -5.0050], [48.4660, -5.0490]]},
-    {"nom": "Roscoff - large", "nombre": 1, "points": [[48.7225, -3.9665], [48.7500, -3.9550], [48.8100, -3.9300], [48.9000, -3.9000]]},
-    {"nom": "Brest - Le Fret", "nombre": 1, "points": [[48.3790, -4.4870], [48.3500, -4.4900], [48.3050, -4.5050], [48.2880, -4.5300]]}
+    {
+      "nom": "Le Conquet - Molène - Ouessant",
+      "nombre": 2,
+      "points": [
+        [
+          48.3605,
+          -4.7735
+        ],
+        [
+          48.37,
+          -4.83
+        ],
+        [
+          48.388,
+          -4.93
+        ],
+        [
+          48.3945,
+          -4.956
+        ],
+        [
+          48.425,
+          -5.005
+        ],
+        [
+          48.466,
+          -5.049
+        ]
+      ]
+    },
+    {
+      "nom": "Brest - Ouessant",
+      "nombre": 1,
+      "points": [
+        [
+          48.379,
+          -4.487
+        ],
+        [
+          48.356,
+          -4.54
+        ],
+        [
+          48.344,
+          -4.59
+        ],
+        [
+          48.335,
+          -4.68
+        ],
+        [
+          48.342,
+          -4.79
+        ],
+        [
+          48.37,
+          -4.835
+        ],
+        [
+          48.388,
+          -4.93
+        ],
+        [
+          48.425,
+          -5.005
+        ],
+        [
+          48.466,
+          -5.049
+        ]
+      ]
+    },
+    {
+      "nom": "Roscoff - large",
+      "nombre": 1,
+      "points": [
+        [
+          48.7225,
+          -3.9665
+        ],
+        [
+          48.75,
+          -3.955
+        ],
+        [
+          48.81,
+          -3.93
+        ],
+        [
+          48.9,
+          -3.9
+        ]
+      ]
+    },
+    {
+      "nom": "Brest - Le Fret",
+      "nombre": 1,
+      "points": [
+        [
+          48.379,
+          -4.487
+        ],
+        [
+          48.35,
+          -4.49
+        ],
+        [
+          48.305,
+          -4.505
+        ],
+        [
+          48.288,
+          -4.53
+        ]
+      ]
+    },
+    {
+      "nom": "Quiberon - Belle-Île",
+      "nombre": 2,
+      "points": [
+        [
+          47.4836,
+          -3.1175
+        ],
+        [
+          47.43,
+          -3.13
+        ],
+        [
+          47.37,
+          -3.14
+        ],
+        [
+          47.3478,
+          -3.1544
+        ]
+      ]
+    },
+    {
+      "nom": "Lorient - Groix",
+      "nombre": 2,
+      "points": [
+        [
+          47.7469,
+          -3.3611
+        ],
+        [
+          47.715,
+          -3.36
+        ],
+        [
+          47.68,
+          -3.39
+        ],
+        [
+          47.6431,
+          -3.4472
+        ]
+      ]
+    },
+    {
+      "nom": "Saint-Malo - large",
+      "nombre": 1,
+      "points": [
+        [
+          48.6436,
+          -2.0272
+        ],
+        [
+          48.68,
+          -2.08
+        ],
+        [
+          48.75,
+          -2.15
+        ],
+        [
+          48.9,
+          -2.2
+        ]
+      ]
+    }
   ]
 }

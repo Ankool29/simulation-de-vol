@@ -6,6 +6,9 @@ import json
 import math
 import urllib.request
 
+NOMS = {"LFRN": "Rennes", "LFRP": "Ploërmel", "LFRT": "Saint-Brieuc", "LFEC": "Ouessant", "LFRH": "Lorient", "LFRL": "Lanvéoc",
+        "LFRQ": "Quimper", "LFRU": "Morlaix", "LFRV": "Vannes", "LFEA": "Belle-Île", "LFED": "Pontivy", "LFRB": "Brest", "LFRD": "Dinard",
+        "LFRO": "Lannion", "LFRJ": "Landivisiau", "LFES": "Guiscriff", "LFSS": "Saint-Sulpice-des-Landes"}
 METAR = {"LFRB", "LFRQ", "LFRJ", "LFRL", "LFRN", "LFRD", "LFRT", "LFRO", "LFRH", "LFRV", "LFRM", "LFES"}
 
 
@@ -43,7 +46,7 @@ for a in ports:
                       "revetue": any(s in (r["surface"] or "").upper() for s in ("ASP", "CON", "PEM", "BIT"))})
     if liste:
         liste.sort(key=lambda p: -p["longueur_m"])
-        sortie.append({"oaci": a["ident"], "nom": a["municipality"] or a["name"], "lat": nombre(a["latitude_deg"]), "lon": nombre(a["longitude_deg"]),
+        sortie.append({"oaci": a["ident"], "nom": NOMS.get(a["ident"], a["municipality"] or a["name"]), "lat": nombre(a["latitude_deg"]), "lon": nombre(a["longitude_deg"]),
                        "altitude_m": round(nombre(a["elevation_ft"]) * 0.3048), "metar": a["ident"] in METAR, "pistes": liste})
 sortie.sort(key=lambda a: a["oaci"])
 json.dump(sortie, open("donnees/aerodromes_bretagne.json", "w"), ensure_ascii=False, indent=1)

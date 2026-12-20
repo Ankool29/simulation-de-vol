@@ -13,9 +13,14 @@ var version_apercu := 0  # l'aperçu peut évoluer seul (carte de navigation) sa
 var _file: Array[String] = []  # noms d'archives à télécharger (sans .zip)
 var _en_cours := ""
 var _http: HTTPRequest
+var cache_max_mo := 2048.0  # au-delà, les blocs utilisés il y a le plus longtemps sont supprimés
+const CACHE := "user://finistere/cache.json"
+var _cache := {}  # nom -> {"mo": taille de l'archive, "t": dernière demande (s unix)}
 
 
 func _ready() -> void:
+	var c = JSON.parse_string(FileAccess.get_file_as_string(CACHE)) if FileAccess.file_exists(CACHE) else null
+	_cache = c if c is Dictionary else {}
 	_http = HTTPRequest.new()
 	_http.timeout = 120.0
 	add_child(_http)
@@ -25,7 +30,11 @@ func _ready() -> void:
 ## Demande une archive (« apercu », « b_7_9 »…) ; émet `pret` quand elle est extraite.
 func demander(nom: String) -> void:
 	var dossier := "user://finistere/" + nom
+	if _cache.has(nom):
+		_cache[nom].t = Time.get_unix_time_from_system()
 	if _a_jour(dossier):
+		if not _cache.has(nom):  # bloc téléchargé avant le plafond du cache : taille estimée
+			_cache[nom] = {"mo": 8.0, "t": Time.get_unix_time_from_system()}
 		pret.emit.call_deferred(nom, dossier)
 		return
 	if nom != _en_cours and not nom in _file:
@@ -79,6 +88,7 @@ func _fini(resultat: int, code: int, _entetes: PackedStringArray, _corps: Packed
 		erreur.emit("Archive %s illisible" % nom)
 		_suivant()
 		return
+	var mo := FileAccess.get_file_as_bytes(zip).size() / 1048576.0
 	var fichiers := z.get_files()
 	fichiers.erase("index.json")
 	fichiers.append("index.json")  # écrit en dernier : sa présence signifie « archive complète »
@@ -92,5 +102,36 @@ func _fini(resultat: int, code: int, _entetes: PackedStringArray, _corps: Packed
 		sortie.close()
 	z.close()
 	DirAccess.remove_absolute(zip)
+	_cache[nom] = {"mo": mo, "t": Time.get_unix_time_from_system()}
+	_nettoyer()
 	pret.emit(nom, dossier)
 	_suivant()
+
+
+## Plafond du cache : supprime les blocs demandés il y a le plus longtemps (jamais l'aperçu ni ceux de la dernière heure).
+func _nettoyer() -> void:
+	var total := 0.0
+	for n in _cache:
+		total += float(_cache[n].mo)
+	var noms := _cache.keys().filter(func(n): return n != "apercu" and Time.get_unix_time_from_system() - float(_cache[n].t) > 3600.0)
+	noms.sort_custom(func(a, b): return float(_cache[a].t) < float(_cache[b].t))
+	for n in noms:
+		if total <= cache_max_mo:
+			break
+		_supprimer("user://finistere/" + n)
+		total -= float(_cache[n].mo)
+		_cache.erase(n)
+	var f := FileAccess.open(CACHE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(_cache))
+
+
+static func _supprimer(dossier: String) -> void:
+	var d := DirAccess.open(dossier)
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+	for sous in d.get_directories():
+		_supprimer(dossier.path_join(sous))
+	DirAccess.remove_absolute(dossier)
