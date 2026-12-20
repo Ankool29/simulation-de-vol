@@ -133,16 +133,17 @@ func construire(n_livree: int) -> void:
 		_ajouter(t)
 
 
-## Gouvernes (valeurs normalisées -1..1, volets 0..1) et régime moteur (tr/min).
-func animer(ailerons: float, profondeur: float, direction: float, volets: float, regime: float, delta: float) -> void:
+## Positions des gouvernes lues dans JSBSim (radians ; positif = bord de fuite vers le bas, gouvernail positif = vers la
+## gauche), volets 0..1, régime moteur (tr/min).
+func animer(aileron_g: float, aileron_d: float, profondeur: float, direction: float, volets: float, regime: float, delta: float) -> void:
 	if _aileron_g == null:
 		return
-	_aileron_g.rotation.x = deg_to_rad(-20.0 * ailerons)
-	_aileron_d.rotation.x = deg_to_rad(20.0 * ailerons)
-	_volet_g.rotation.x = deg_to_rad(-30.0 * volets)
-	_volet_d.rotation.x = deg_to_rad(-30.0 * volets)
-	_profondeur.rotation.x = deg_to_rad(-25.0 * profondeur)
-	_direction.rotation.y = deg_to_rad(20.0 * direction)
+	_aileron_g.rotation.x = aileron_g
+	_aileron_d.rotation.x = aileron_d
+	_volet_g.rotation.x = deg_to_rad(30.0 * volets)
+	_volet_d.rotation.x = deg_to_rad(30.0 * volets)
+	_profondeur.rotation.x = profondeur
+	_direction.rotation.y = -direction
 	_helice.rotate_z(regime / 60.0 * TAU * delta * 0.13)  # ralenti visuel (stroboscopique)
 	var flou := clampf((regime - 900.0) / 700.0, 0.0, 1.0)
 	_pales.visible = flou < 0.8

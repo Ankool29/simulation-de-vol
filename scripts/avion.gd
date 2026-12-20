@@ -189,8 +189,8 @@ func _courbe(v: float, zone: float, autorite: float) -> float:
 
 func _process(delta: float) -> void:
 	if _modele and _fdm:
-		_modele.animer(_fdm.lire("fcs/left-aileron-pos-norm"), _fdm.lire("fcs/elevator-pos-norm"), -_fdm.lire("fcs/rudder-pos-norm"),
-				_fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta)
+		_modele.animer(_fdm.lire("fcs/left-aileron-pos-rad"), _fdm.lire("fcs/right-aileron-pos-rad"), _fdm.lire("fcs/elevator-pos-rad"),
+				_fdm.lire("fcs/rudder-pos-rad"), _fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta)
 
 
 const LIVREE := "user://livree.txt"
