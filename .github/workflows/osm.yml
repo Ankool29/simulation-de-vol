@@ -1,0 +1,21 @@
+# Voies de circulation et aires de stationnement (OpenStreetMap) -> donnees/aerodromes_osm.json, enregistré dans le dépôt.
+name: Aérodromes OSM
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/aerodromes_osm.py"
+permissions:
+  contents: write
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python tools/aerodromes_osm.py
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add donnees/aerodromes_osm.json
+          git commit -m "Aérodromes : voies de circulation et aires (OpenStreetMap)" || echo "rien de nouveau"
+          git push

@@ -1,4 +1,4 @@
-# Étape 13 — Aérodromes détaillés et caméra orbite (à valider)
+# Étape 13 — Aérodromes détaillés et caméra orbite (validée)
 
 ## Contenu
 ### Aérodromes
@@ -11,7 +11,8 @@
 
 ### Caméra orbite
 - Nouvelle vue dans le bouton « Vue » : poursuite → cockpit → **orbite**.
-- En orbite, le vol continue : glisser un doigt hors des commandes pour tourner autour de l'avion, pincer pour zoomer et dézoomer (de 8 m à 300 m), toucher « Vue » pour revenir à la poursuite.
+- En orbite, le vol continue et les commandes de vol restent utilisables : glisser un doigt hors des commandes pour tourner autour de l'avion, pincer pour zoomer et dézoomer (de 8 m à 300 m).
+- **Double toucher** (hors des commandes) : retour à la vue par défaut (poursuite).
 
 ## Hors étape
 Contrôle aérien, ILS, autres avions en mouvement.
