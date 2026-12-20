@@ -47,6 +47,7 @@ func _ready() -> void:
 	_monde.msaa_3d = Viewport.MSAA_DISABLED
 	cadre.add_child(_monde)
 	_decor()
+	get_window().size_changed.connect(_orientation)
 	_calque = CanvasLayer.new()
 	add_child(_calque)
 	var police := Instruments.police_fixe()
@@ -103,7 +104,7 @@ func _process(delta: float) -> void:
 	if _bulle.visible:
 		var ecran := _calque.get_viewport().get_visible_rect().size
 		_bulle.reset_size()
-		_bulle.position = Vector2((ecran.x - _bulle.size.x) / 2, ecran.y - 190)
+		_bulle.position = Vector2((ecran.x - _bulle.size.x) / 2, ecran.y - (640 if ecran.y > ecran.x else 190))
 
 
 func _decor() -> void:
@@ -220,6 +221,7 @@ func _preparer_avion() -> void:
 	_carte_nav.avion = _avion
 	_calque.move_child(_carte_nav, -1)  # au-dessus des commandes
 	_mode_libre(false)
+	_orientation()
 
 
 func _action(nom: String) -> void:
@@ -303,6 +305,17 @@ func _meteo_changee() -> void:
 	_pluie.vent = Vector3(-sin(d), 0.0, cos(d)) * float(e.vent_kt) * 0.514
 	if _avion:
 		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
+
+
+## Portrait : interface pensée pour 720 px de large ; la vue garde sa largeur (champ horizontal fixe).
+func _orientation() -> void:
+	var w := get_window()
+	var portrait := w.size.y > w.size.x
+	w.content_scale_size = Vector2i(720, 1280) if portrait else Vector2i(1280, 720)
+	for cam: Camera3D in [_camera, _camera_avion]:
+		if cam:
+			cam.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
+			cam.fov = float(_reglages.rendu.fov_portrait_largeur) if portrait else 75.0
 
 
 func _mode_libre(libre: bool) -> void:

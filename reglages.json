@@ -57,7 +57,8 @@
     ]
   },
   "rendu": {
-    "reduction": 2
+    "reduction": 2,
+    "fov_portrait_largeur": 62
   },
   "meteo": {
     "oaci": "LFRQ",

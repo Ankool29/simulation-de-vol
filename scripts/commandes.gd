@@ -23,6 +23,7 @@ var _manche_centre := Vector2.ZERO
 var _manche_rayon := 120.0
 var _manche_pos := Vector2.ZERO  # décalage du doigt, en pixels
 var _cran_volets := 0
+var _trim_texte := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -35,6 +36,11 @@ func _ready() -> void:
 
 func _disposer() -> void:
 	var t := size
+	if t.y > t.x:
+		_disposer_portrait(t)
+		return
+	_trim_texte = Vector2(40, t.y - 440)
+	_manche_rayon = 120.0
 	_manche_centre = Vector2(190, t.y - 190)
 	_zones = {
 		"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
@@ -47,6 +53,26 @@ func _disposer() -> void:
 		"heure": Rect2(t.x - 500, 80, 230, 50), "meteo": Rect2(t.x - 260, 80, 240, 50),
 		"depart": Rect2(t.x - 780, 80, 270, 50),
 		"carte": Rect2(t.x - 800, 14, 130, 56), "mini": Rect2(t.x - 1010, 80, 220, 50),
+	}
+	queue_redraw()
+
+
+## Portrait (720 px de large) : boutons en trois rangées sous la ligne d'info, commandes au-dessus des instruments.
+func _disposer_portrait(t: Vector2) -> void:
+	_manche_centre = Vector2(145, t.y - 320)
+	_manche_rayon = 110.0
+	_trim_texte = Vector2(20, t.y - 570)
+	var l := (t.x - 40) / 3.0
+	var col := func(c: int) -> float: return 20 + c * l
+	_zones = {
+		"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
+		"trim_haut": Rect2(20, t.y - 560, 110, 56), "trim_bas": Rect2(150, t.y - 560, 110, 56),
+		"gaz": Rect2(t.x - 115, t.y - 560, 100, 380),
+		"pal_g": Rect2(t.x - 445, t.y - 235, 90, 64), "freins": Rect2(t.x - 345, t.y - 235, 120, 64),
+		"pal_d": Rect2(t.x - 215, t.y - 235, 90, 64),
+		"volets": Rect2(col.call(0), 126, l - 8, 54), "vue": Rect2(col.call(1), 126, l - 8, 54), "libre": Rect2(col.call(2), 126, l - 8, 54),
+		"recommencer": Rect2(col.call(0), 186, l - 8, 54), "carte": Rect2(col.call(1), 186, l - 8, 54), "mini": Rect2(col.call(2), 186, l - 8, 54),
+		"depart": Rect2(col.call(0), 246, l - 8, 54), "heure": Rect2(col.call(1), 246, l - 8, 54), "meteo": Rect2(col.call(2), 246, l - 8, 54),
 	}
 	queue_redraw()
 
@@ -155,4 +181,4 @@ func _draw() -> void:
 	var y: float = g.position.y + 20 + (1.0 - avion.commandes.gaz) * (g.size.y - 40)
 	draw_rect(Rect2(g.position.x + 8, y - 16, g.size.x - 16, 32), Color(0.9, 0.2, 0.15, 0.9))
 	draw_string(police, g.position + Vector2(0, -10), "GAZ %d%%" % roundi(avion.commandes.gaz * 100), HORIZONTAL_ALIGNMENT_CENTER, g.size.x, 22, texte_c)
-	draw_string(police, Vector2(40, size.y - 440), "TRIM %+d" % roundi(-avion.commandes.trim * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, texte_c)
+	draw_string(police, _trim_texte, "TRIM %+d" % roundi(-avion.commandes.trim * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, texte_c)

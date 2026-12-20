@@ -177,6 +177,8 @@ func _vers_jeu(p: Vector2) -> Vector2:
 func _cadre() -> Rect2:
 	if plein:
 		return Rect2(Vector2.ZERO, size)
+	if size.y > size.x:
+		return Rect2(20, 316, 280, 220)
 	return Rect2(20, 128, 300, 150)
 
 
@@ -236,7 +238,10 @@ func _draw() -> void:
 	if avion:
 		var pa := _vers_ecran(_pos_avion())
 		if not destination.is_empty():
-			draw_line(pa, _vers_ecran(_position_ad(destination)), ORANGE, 2.0)
+			var pd := _vers_ecran(_position_ad(destination))
+			if not plein:  # mini-carte : le trait s'arrête au bord (avion au centre)
+				pd = pa + (pd - pa).limit_length(minf(r.size.x, r.size.y) / 2 - 4)
+			draw_line(pa, pd, ORANGE, 2.0)
 		var f := -avion.global_transform.basis.z
 		var dir := Vector2(f.x, f.z).normalized()
 		if dir == Vector2.ZERO:
@@ -277,7 +282,7 @@ func _barre() -> void:
 	var l := size.x
 	_boutons = {"fermer": Rect2(l - 180, 14, 160, 56), "centrer": Rect2(l - 360, 14, 160, 56)}
 	if not destination.is_empty():
-		_boutons["effacer"] = Rect2(l - 640, 14, 260, 56)
+		_boutons["effacer"] = Rect2(l - 640, 14, 260, 56) if l >= 1000 else Rect2(14, 14, l - 400, 56)
 	for nom in _boutons:
 		var b: Rect2 = _boutons[nom]
 		draw_rect(b, FOND)
@@ -287,5 +292,6 @@ func _barre() -> void:
 	var info := texte_destination(avion.get("mesures").vitesse_kt if avion and avion.get("mesures") else 0.0)
 	if info == "":
 		info = "Touchez un aérodrome pour le choisir comme destination"
-	draw_rect(Rect2(14, 14, 760, 56), FOND)
-	draw_string(_police, Vector2(28, 50), info, HORIZONTAL_ALIGNMENT_LEFT, 740, 21, TEXTE)
+	var y := 84.0 if size.x < 1000 else 14.0  # écran étroit : sous les boutons
+	draw_rect(Rect2(14, y, minf(760, size.x - 28), 56), FOND)
+	draw_string(_police, Vector2(28, y + 36), info, HORIZONTAL_ALIGNMENT_LEFT, minf(740, size.x - 56), 21, TEXTE)

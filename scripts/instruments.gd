@@ -36,7 +36,7 @@ func _draw() -> void:
 	if avion == null or avion.gele:
 		return
 	var m := avion.mesures
-	var r := Rect2(390, size.y - 128, size.x - 390 - 175, 118)
+	var r := Rect2(10, size.y - 128, size.x - 20, 118) if size.y > size.x else Rect2(390, size.y - 128, size.x - 390 - 175, 118)
 	draw_rect(r, FOND)
 	draw_rect(r, BORD, false, 2.0)
 	var c := r.position + Vector2(62, r.size.y / 2)
