@@ -1,7 +1,7 @@
 [
  {
   "oaci": "LFEA",
-  "nom": "Bangor",
+  "nom": "Belle-Île",
   "lat": 47.325256,
   "lon": -3.201255,
   "altitude_m": 52,
@@ -29,7 +29,7 @@
  },
  {
   "oaci": "LFEC",
-  "nom": "Ushant",
+  "nom": "Ouessant",
   "lat": 48.4632,
   "lon": -5.06358,
   "altitude_m": 43,
@@ -205,7 +205,7 @@
  },
  {
   "oaci": "LFRH",
-  "nom": "Lorient/Lann/Bihoué",
+  "nom": "Lorient",
   "lat": 47.760601,
   "lon": -3.44,
   "altitude_m": 49,
@@ -279,7 +279,7 @@
  },
  {
   "oaci": "LFRL",
-  "nom": "Lanvéoc/Poulmic",
+  "nom": "Lanvéoc",
   "lat": 48.2817,
   "lon": -4.44502,
   "altitude_m": 87,
@@ -325,7 +325,7 @@
  },
  {
   "oaci": "LFRN",
-  "nom": "Saint-Jacques-de-la-Lande, Ille-et-Vilaine",
+  "nom": "Rennes",
   "lat": 48.0695,
   "lon": -1.73479,
   "altitude_m": 38,
@@ -417,7 +417,7 @@
  },
  {
   "oaci": "LFRP",
-  "nom": "Rennes",
+  "nom": "Ploërmel",
   "lat": 48.0028,
   "lon": -2.37722,
   "altitude_m": 72,
@@ -445,7 +445,7 @@
  },
  {
   "oaci": "LFRQ",
-  "nom": "Quimper/Pluguffan",
+  "nom": "Quimper",
   "lat": 47.973031,
   "lon": -4.169655,
   "altitude_m": 91,
@@ -473,7 +473,7 @@
  },
  {
   "oaci": "LFRT",
-  "nom": "Trémuson, Côtes-d'Armor",
+  "nom": "Saint-Brieuc",
   "lat": 48.538628,
   "lon": -2.853518,
   "altitude_m": 138,
@@ -501,7 +501,7 @@
  },
  {
   "oaci": "LFRU",
-  "nom": "Morlaix/Ploujean",
+  "nom": "Morlaix",
   "lat": 48.6031990051,
   "lon": -3.81577992439,
   "altitude_m": 83,
@@ -529,7 +529,7 @@
  },
  {
   "oaci": "LFRV",
-  "nom": "Vannes/Meucon",
+  "nom": "Vannes",
   "lat": 47.723301,
   "lon": -2.71856,
   "altitude_m": 136,
@@ -575,7 +575,7 @@
  },
  {
   "oaci": "LFSS",
-  "nom": "Saint Sulpice des Landes",
+  "nom": "Saint-Sulpice-des-Landes",
   "lat": 47.791667,
   "lon": -1.643611,
   "altitude_m": 95,
