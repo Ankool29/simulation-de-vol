@@ -91,23 +91,18 @@ def carte_nav(blocs_zip):
     import preparer_zone as pz
     gx, gy = X0 + CFG["colonnes"] * B / 2, Y0 - CFG["lignes"] * B / 2
     bbox = (X0, Y0 - CFG["lignes"] * B, X0 + CFG["colonnes"] * B, Y0)
-    pop = {}
-    for f in pz.wfs("ADMINEXPRESS-COG-CARTO.LATEST:commune", bbox):
+    villes = []
+    communes = pz.wfs("ADMINEXPRESS-COG-CARTO.LATEST:commune", bbox)
+    if communes:
+        print("champs des communes :", sorted((communes[0].get("properties") or {}).keys()))
+    for f in communes:  # champs selon la version d'ADMIN EXPRESS
         p = f.get("properties") or {}
-        if str(p.get("insee_dep")) == CFG["code_insee"]:
-            pop[p.get("insee_com")] = (p.get("nom"), int(p.get("population") or 0), f.get("geometry"))
-    villes, vus = [], set()
-    for f in pz.wfs("ADMINEXPRESS-COG-CARTO.LATEST:chflieu_commune", bbox):
-        p = f.get("properties") or {}
-        c = p.get("insee_com")
-        if c in pop and f.get("geometry"):
-            x, y = f["geometry"]["coordinates"][:2]
-            villes.append({"n": pop[c][0], "p": pop[c][1], "x": round(x - gx), "z": round(gy - y)})
-            vus.add(c)
-    for c, (nom, p, g) in pop.items():  # sans chef-lieu : point intérieur de la commune
-        if c not in vus and g:
-            q = pz.shape(g).representative_point()
-            villes.append({"n": nom, "p": p, "x": round(q.x - gx), "z": round(gy - q.y)})
+        dep = p.get("insee_dep") or p.get("code_insee_du_departement") or str(p.get("code_insee") or p.get("insee_com") or "")[:2]
+        if str(dep) != CFG["code_insee"] or not f.get("geometry"):
+            continue
+        q = pz.shape(f["geometry"]).representative_point()
+        villes.append({"n": p.get("nom") or p.get("nom_officiel") or "?", "p": int(p.get("population") or 0),
+                       "x": round(q.x - gx), "z": round(gy - q.y)})
     reperes = []
     for (bx, by), z in blocs_zip.items():
         ox, oz = bx * B + B / 2 - CFG["colonnes"] * B / 2, by * B + B / 2 - CFG["lignes"] * B / 2
