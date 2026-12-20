@@ -28,6 +28,8 @@ jobs:
       - id: plan
         run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
+          mkdir -p data
+          gh release download donnees-finistere -p "finistere.json" -O data/ancien.json --clobber || echo "pas d'ancien plan"
           python tools/finistere.py plan "$SELECTION" | tee plan.txt
           echo "matrice=$(cat data/matrice.json)" >> "$GITHUB_OUTPUT"
           gh release view donnees-finistere >/dev/null 2>&1 || gh release create donnees-finistere --title "Données : Finistère" --notes "Blocs de 10,24 km : relief et carte IGN (licence ouverte Etalab), BD TOPO, RPG."

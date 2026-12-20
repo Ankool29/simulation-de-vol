@@ -1,5 +1,7 @@
-"""Finistère en blocs de 10,24 km (grille Lambert 93 alignée), préparés par GitHub Actions.
-Aérodromes : fichier fixe donnees/aerodromes_finistere.json (OurAirports), pas ici.
+"""Bretagne (départements de `code_insee`) en blocs de 10,24 km (grille Lambert 93 alignée), préparés par GitHub Actions.
+Nom historique (finistere) gardé : la grille part du même coin, les blocs du Finistère gardent leur nom.
+Aérodromes : donnees/aerodromes_bretagne.json (tools/aerodromes.py), pas ici.
+« nouveaux_seulement » : ne prépare que les blocs absents de l'ancien plan (data/ancien.json, téléchargé de la release).
 
 python tools/finistere.py plan [selection]   -> data/finistere.json + data/matrice.json (lots pour les tâches parallèles)
 python tools/finistere.py blocs <lot> <nb>   -> data/b_<bx>_<by>.zip pour le lot (même format que preparer_zone.py)
@@ -29,6 +31,7 @@ CFG = json.load(open(os.path.join(os.path.dirname(__file__), "finistere.json")))
 B = CFG["bloc_m"]
 X0, Y0 = CFG["x0"], CFG["y0"]
 VERS_GPS = Transformer.from_crs(2154, 4326, always_xy=True)
+DEPTS = CFG["code_insee"] if isinstance(CFG["code_insee"], list) else [CFG["code_insee"]]
 
 
 def bbox_bloc(bx, by):
@@ -42,9 +45,9 @@ def gps(x, y):
 
 def plan(selection):
     tout = (X0, Y0 - CFG["lignes"] * B, X0 + CFG["colonnes"] * B, Y0)
-    depts = [f for f in pz.wfs(CFG["couche_departements"], tout) if str((f.get("properties") or {}).get("code_insee")) == CFG["code_insee"]]
+    depts = [f for f in pz.wfs(CFG["couche_departements"], tout) if str((f.get("properties") or {}).get("code_insee")) in DEPTS]
     terre = unary_union([shape(f["geometry"]) for f in depts]).buffer(300) if depts else box(*tout)
-    print(f"département : {len(depts)} polygone(s)")
+    print(f"départements : {len(depts)} polygone(s)")
     blocs = [[bx, by] for by in range(CFG["lignes"]) for bx in range(CFG["colonnes"]) if terre.intersects(box(*bbox_bloc(bx, by)))]
     index = {"version": CFG["version"], "x0": X0, "y0": Y0, "bloc_m": B, "colonnes": CFG["colonnes"], "lignes": CFG["lignes"],
              "blocs": blocs}
@@ -56,6 +59,9 @@ def plan(selection):
         blocs_lots = [b for b in blocs if b in voulus]
     else:
         blocs_lots = blocs
+    if CFG.get("nouveaux_seulement") and os.path.exists("data/ancien.json"):
+        anciens = json.load(open("data/ancien.json")).get("blocs", [])
+        blocs_lots = [b for b in blocs_lots if b not in anciens]
     os.makedirs("data", exist_ok=True)
     json.dump(index, open("data/finistere.json", "w"), ensure_ascii=False, indent=1)
     nb = max(1, min(CFG["taches"], len(blocs_lots)))
@@ -83,7 +89,7 @@ def blocs(lot):
             print(f"ÉCHEC bloc {bx},{by} :\n{traceback.format_exc()}", flush=True)
 
 
-APERCU_VERSION = 9  # 9 : carte.json (villes, repères) pour la carte de navigation
+APERCU_VERSION = 10  # 9 : carte.json (villes, repères) ; 10 : toute la Bretagne
 
 
 def carte_nav(blocs_zip):
@@ -98,7 +104,7 @@ def carte_nav(blocs_zip):
     for f in communes:  # champs selon la version d'ADMIN EXPRESS
         p = f.get("properties") or {}
         dep = p.get("insee_dep") or p.get("code_insee_du_departement") or str(p.get("code_insee") or p.get("insee_com") or "")[:2]
-        if str(dep) != CFG["code_insee"] or not f.get("geometry"):
+        if str(dep) not in DEPTS or not f.get("geometry"):
             continue
         q = pz.shape(f["geometry"]).representative_point()
         villes.append({"n": p.get("nom") or p.get("nom_officiel") or "?", "p": int(p.get("population") or 0),

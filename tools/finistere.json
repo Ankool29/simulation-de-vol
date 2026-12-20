@@ -3,12 +3,18 @@
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
-  "colonnes": 14,
-  "lignes": 13,
-  "code_insee": "29",
+  "colonnes": 31,
+  "lignes": 19,
+  "code_insee": [
+    "22",
+    "29",
+    "35",
+    "56"
+  ],
   "couche_departements": "ADMINEXPRESS-COG-CARTO.LATEST:departement",
   "taches": 20,
   "apercu_pts": 65,
-  "apercu_px": 256,
-  "revision": 5
+  "apercu_px": 128,
+  "revision": 6,
+  "nouveaux_seulement": true
 }

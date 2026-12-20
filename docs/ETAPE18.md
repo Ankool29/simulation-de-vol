@@ -1,4 +1,4 @@
-# Étape 18 — Toute la Bretagne (à valider)
+# Étape 18 — Toute la Bretagne (validée)
 
 ## Contenu
 - **Zone** : les quatre départements (Finistère, Côtes-d'Armor, Morbihan, Ille-et-Vilaine), même grille de blocs de 10,24 km prolongée vers l'est (environ 330 blocs terrestres au lieu de 109). Même détail partout : relief, carte du sol, bâtiments, routes en relief, voitures, trains, lampadaires.

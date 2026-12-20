@@ -1,0 +1,50 @@
+"""Aérodromes bretons avec piste (OurAirports) -> donnees/aerodromes_bretagne.json (même format que l'ancien fichier du Finistère).
+Lancé par .github/workflows/osm.yml. Codes OACI « LF.. » seulement, pistes d'au moins 500 m avec coordonnées d'extrémités."""
+import csv
+import io
+import json
+import math
+import urllib.request
+
+METAR = {"LFRB", "LFRQ", "LFRJ", "LFRL", "LFRN", "LFRD", "LFRT", "LFRO", "LFRH", "LFRV", "LFRM", "LFES"}
+
+
+def lire(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "simulation-de-vol/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return list(csv.DictReader(io.StringIO(r.read().decode("utf-8"))))
+
+
+def nombre(v, defaut=0.0):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return defaut
+
+
+ports = [a for a in lire("https://davidmegginson.github.io/ourairports-data/airports.csv")
+         if a["iso_region"] == "FR-BRE" and a["ident"].startswith("LF") and a["type"] in ("small_airport", "medium_airport", "large_airport")]
+pistes = {}
+for r in lire("https://davidmegginson.github.io/ourairports-data/runways.csv"):
+    pistes.setdefault(r["airport_ident"], []).append(r)
+sortie = []
+for a in ports:
+    liste = []
+    for r in pistes.get(a["ident"], []):
+        if r["closed"] == "1" or not r["le_latitude_deg"] or not r["he_latitude_deg"]:
+            continue
+        la, lo, lb, mb = (nombre(r[k]) for k in ("le_latitude_deg", "le_longitude_deg", "he_latitude_deg", "he_longitude_deg"))
+        longueur = nombre(r["length_ft"]) * 0.3048 or math.hypot((lb - la) * 111320, (mb - lo) * 111320 * math.cos(math.radians(la)))
+        if longueur < 500:
+            continue
+        cap = nombre(r["le_heading_degT"], math.degrees(math.atan2((mb - lo) * math.cos(math.radians(la)), lb - la)) % 360)
+        liste.append({"noms": [r["le_ident"], r["he_ident"]], "a": [la, lo], "b": [lb, mb], "cap": round(cap, 1),
+                      "longueur_m": round(longueur), "largeur_m": round(nombre(r["width_ft"], 82) * 0.3048, 1),
+                      "revetue": any(s in (r["surface"] or "").upper() for s in ("ASP", "CON", "PEM", "BIT"))})
+    if liste:
+        liste.sort(key=lambda p: -p["longueur_m"])
+        sortie.append({"oaci": a["ident"], "nom": a["municipality"] or a["name"], "lat": nombre(a["latitude_deg"]), "lon": nombre(a["longitude_deg"]),
+                       "altitude_m": round(nombre(a["elevation_ft"]) * 0.3048), "metar": a["ident"] in METAR, "pistes": liste})
+sortie.sort(key=lambda a: a["oaci"])
+json.dump(sortie, open("donnees/aerodromes_bretagne.json", "w"), ensure_ascii=False, indent=1)
+print(f"{len(sortie)} aérodromes : " + ", ".join(a["oaci"] + " " + a["nom"] for a in sortie))

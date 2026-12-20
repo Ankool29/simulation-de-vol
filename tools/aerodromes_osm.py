@@ -11,7 +11,7 @@ import urllib.request
 elements = []
 
 REQUETE = """[out:json][timeout:120];
-(way["aeroway"="taxiway"](47.6,-5.3,48.9,-3.2);way["aeroway"="apron"](47.6,-5.3,48.9,-3.2););
+(way["aeroway"="taxiway"](47.2,-5.3,48.95,-1.0);way["aeroway"="apron"](47.2,-5.3,48.95,-1.0););
 out geom;"""
 
 import sys
