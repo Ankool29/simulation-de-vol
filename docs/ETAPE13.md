@@ -1,4 +1,4 @@
-# Étape 13 — Aérodromes détaillés et caméra orbite (validée)
+# Étape 13 — Aérodromes détaillés et caméra orbite (terminée)
 
 ## Contenu
 ### Aérodromes
