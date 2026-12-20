@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Pluie en 3D autour de la caméra : gouttes réparties dans un cube de `cote` m qui suit la caméra (positions
 ## enroulées dans le shader), étirées selon la vitesse relative goutte - caméra (effet de vitesse de l'avion).
 
-const MAXI := 2500
+const MAXI := 1200  # plafond (remplissage de pixels transparents coûteux sur mobile)
 const CHUTE := 8.0  # m/s
 
 var intensite := 0.0

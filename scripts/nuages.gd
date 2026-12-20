@@ -6,6 +6,7 @@ extends Node3D
 
 const CUMULUS := preload("res://shaders/nuage.gdshader")
 const COUCHE := preload("res://shaders/nuage_couche.gdshader")
+const COUCHE_PLEINE := preload("res://shaders/nuage_couche_pleine.gdshader")
 
 var env: Environment
 var altitude_terrain_m := 90.0
@@ -16,6 +17,7 @@ var _brouillard := 0.00006
 var _decalage := Vector2.ZERO
 var _vent := Vector2.ZERO  # m/s vers où souffle le vent (x est, y = z sud)
 var _modeles: Array[Mesh] = []
+var _bruit: ImageTexture  # bruit de la couche, calculé une fois (périodique : 7 200 m)
 
 
 func construire(etat: Dictionary) -> void:
@@ -35,7 +37,8 @@ func construire(etat: Dictionary) -> void:
 		var octas := int(c.octas)
 		var base := altitude_terrain_m + float(c.base_ft) * 0.3048
 		var couverture := octas / 8.0
-		var nombre := int(couverture * 430.0 * (0.35 if octas >= 5 else 1.0))
+		# couche pleine (7-8 octas) : le plan suffit, pas de cumulus (le plus coûteux par mauvais temps)
+		var nombre := 0 if octas >= 7 else int(couverture * 300.0 * (0.4 if octas >= 5 else 1.0))
 		_semer(rnd, nombre, base, octas)
 		if octas >= 5:
 			_couche(base, couverture)
@@ -89,8 +92,9 @@ func _couche(base: float, couverture: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = plan
 	mi.position = Vector3(0, base + 20.0, 0)
-	var mat := _materiau(COUCHE)
+	var mat := _materiau(COUCHE_PLEINE if couverture >= 0.99 else COUCHE)  # pleine : sans « discard »
 	mat.set_shader_parameter("couverture", couverture)
+	mat.set_shader_parameter("bruit_tex", _texture_bruit())
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -116,10 +120,34 @@ func _cumulus(variante: int) -> Mesh:
 		var r := rnd.randf_range(0.18, 0.32) * (1.25 if i == 0 else 1.0)
 		s.radius = r
 		s.height = r * 1.6
-		s.radial_segments = 9
-		s.rings = 5
+		s.radial_segments = 7
+		s.rings = 4
 		var p := Vector3(rnd.randf_range(-0.28, 0.28), r * 0.55 + rnd.randf_range(0.0, 0.12), rnd.randf_range(-0.28, 0.28))
 		if i == 0:
 			p = Vector3(0, r * 0.7, 0)
 		st.append_from(s, 0, Transform3D(Basis(), p))
 	return st.commit()
+
+
+## Bruit de valeur périodique (8 cellules de 900 m + 24 de 300 m sur 7 200 m), même rendu qu'avant mais lu dans une texture.
+func _texture_bruit() -> ImageTexture:
+	if _bruit:
+		return _bruit
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_L8)
+	for y in n:
+		for x in n:
+			var u := Vector2(x, y) / n
+			img.set_pixel(x, y, Color.from_hsv(0, 0, _valeur(u * 8.0, 8) * 0.65 + _valeur(u * 24.0, 24) * 0.35))
+	_bruit = ImageTexture.create_from_image(img)
+	return _bruit
+
+
+static func _valeur(p: Vector2, periode: int) -> float:
+	var i := Vector2i(floori(p.x), floori(p.y))
+	var f := p - Vector2(i)
+	f = f * f * (Vector2(3, 3) - 2.0 * f)
+	var h := func(q: Vector2i) -> float:
+		var r := Vector2(posmod(q.x, periode), posmod(q.y, periode))
+		return fposmod(sin(r.dot(Vector2(127.1, 311.7))) * 43758.5453, 1.0)
+	return lerpf(lerpf(h.call(i), h.call(i + Vector2i(1, 0)), f.x), lerpf(h.call(i + Vector2i(0, 1)), h.call(i + Vector2i(1, 1)), f.x), f.y)

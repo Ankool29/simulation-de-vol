@@ -22,6 +22,7 @@ var commandes: Commandes
 var monde: SubViewport
 var reduction := 2.0
 var centre := Vector2.ZERO  # Carte.centre_x / centre_y
+var mesures: Callable  # détail des performances (main)
 
 var _police: Font
 var _dist_depart := 0.0  # distance au départ de la mission (barre de progression)
@@ -93,6 +94,8 @@ func _meteo_ligne(y: float) -> void:
 		[vent, BLEU], [" %d kt %s" % [absi(roundi(comp)), "face" if comp >= 0 else "arrière"], ROUGE if comp >= 0 else VERT]]
 	if commandes.fps:
 		morceaux.append([" · %d img/s" % Engine.get_frames_per_second(), PALE])
+		if mesures.is_valid():
+			morceaux.append([" · " + mesures.call(), PALE])
 	if donnees.en_attente() > 0:
 		morceaux.append([" · ↓ " + donnees.progression(), PALE])
 	var taille := 19

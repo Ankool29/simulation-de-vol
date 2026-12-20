@@ -34,6 +34,9 @@ var _minuteur := 0.0
 var _position := Vector3.ZERO
 
 
+var rayon_meteo := INF  # rayon de chargement ramené à la visibilité (main, selon la météo)
+
+
 func preparer(index: Dictionary, dossier_apercu: String) -> void:
 	_x0 = float(index.x0)
 	_y0 = float(index.y0)
@@ -108,7 +111,7 @@ func mettre_a_jour(pos: Vector3, delta: float) -> void:
 	if _minuteur > 0.0:
 		return
 	_minuteur = 1.0
-	var charge := float(reglages.rayon_charge)
+	var charge := minf(float(reglages.rayon_charge), rayon_meteo)
 	var libere := float(reglages.rayon_libere)
 	var proches := []
 	for cle: Vector2i in _terrestres:

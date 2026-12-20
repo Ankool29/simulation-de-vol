@@ -29,6 +29,9 @@ var _commandes: Commandes
 var _carte_nav: CarteNav
 var _missions: Missions
 var _bandeau: Bandeau
+var _cadre: SubViewportContainer
+var _lent := 0.0  # secondes sous 50 images/s (qualité automatique)
+var _rapide := 0.0  # secondes au-dessus de 58
 var _calque: CanvasLayer
 var _message := "Téléchargement des données…"
 var _annonce_temps := 0.0
@@ -40,6 +43,7 @@ func _ready() -> void:
 	fond.layer = 0
 	add_child(fond)
 	var cadre := SubViewportContainer.new()
+	_cadre = cadre
 	cadre.stretch = true
 	cadre.stretch_shrink = int(_reglages.rendu.reduction)
 	cadre.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -83,6 +87,7 @@ func _etiquette(police: Font, taille: int) -> Label:
 
 
 func _process(delta: float) -> void:
+	_qualite(delta)
 	var cam := _monde.get_camera_3d()
 	if _camera and cam:
 		var foyer := _depart_pos if _attente_depart else cam.global_position
@@ -259,6 +264,10 @@ func _preparer_avion() -> void:
 	_bandeau.monde = _monde
 	_bandeau.reduction = float(_reglages.rendu.reduction)
 	_bandeau.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
+	RenderingServer.viewport_set_measure_render_time(_monde.get_viewport_rid(), true)
+	_bandeau.mesures = func() -> String:
+		return "%.1f ms GPU · pixels ×%d · %d blocs" % [RenderingServer.viewport_get_measured_render_time_gpu(_monde.get_viewport_rid()),
+				_cadre.stretch_shrink, _terrain._blocs.size()]
 	_calque.add_child(_bandeau)
 	_calque.move_child(_bandeau, _commandes.get_index())  # sous les commandes, la carte et les missions
 	_mode_libre(false)
@@ -290,6 +299,9 @@ func _action(nom: String) -> void:
 		"meteo":
 			_commandes.meteo = _meteo.mode_suivant()
 			_annoncer("Météo : %s" % _commandes.meteo if _meteo.mode != 0 else "Météo réelle : %s" % (_meteo.brut if _meteo.brut != "" else "en attente du bulletin"), 4.0)
+		"qualite":
+			if not _commandes.qualite_auto:
+				_cadre.stretch_shrink = int(_reglages.rendu.reduction)
 		"carte":
 			_carte_nav.ouvrir(true)
 		"masquer":
@@ -351,6 +363,13 @@ func _meteo_changee() -> void:
 	if _avion:
 		_avion.vent = {"dir": e.vent_dir, "kt": e.vent_kt, "rafales": e.rafales_kt}
 	Aerodrome.vent = {"dir": e.vent_dir, "kt": e.vent_kt}
+	# visibilité réduite : rien à charger ni à dessiner au-delà
+	var vis := float(e.visibilite_m)
+	if _terrain:
+		_terrain.rayon_meteo = clampf(vis + 3000.0, 6000.0, 1e9)
+	for cam: Camera3D in [_camera, _camera_avion]:
+		if cam:
+			cam.far = clampf(vis * 3.0, 8000.0, 30000.0)
 
 
 ## Portrait : interface pensée pour 720 px de large ; la vue garde sa largeur (champ horizontal fixe).
@@ -379,3 +398,20 @@ func _mode_libre(libre: bool) -> void:
 func _annoncer(texte: String, duree: float) -> void:
 	_bulle.text = texte
 	_annonce_temps = duree
+
+
+## Qualité automatique : un cran de pixels en plus après 4 s sous 50 images/s, un cran de moins après 10 s au-dessus de 58.
+func _qualite(delta: float) -> void:
+	if _commandes == null or not _commandes.qualite_auto or _avion == null or _avion.gele:
+		return
+	var fps := Engine.get_frames_per_second()
+	_lent = _lent + delta if fps < 50 else 0.0
+	_rapide = _rapide + delta if fps > 58 else 0.0
+	var base := int(_reglages.rendu.reduction)
+	if _lent > 4.0 and _cadre.stretch_shrink < base + 2:
+		_cadre.stretch_shrink += 1
+		_lent = 0.0
+	elif _rapide > 10.0 and _cadre.stretch_shrink > base:
+		_cadre.stretch_shrink -= 1
+		_rapide = 0.0
+	_bandeau.reduction = _cadre.stretch_shrink  # étiquette de destination : pixels du monde 3D
