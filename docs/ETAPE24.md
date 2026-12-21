@@ -7,7 +7,7 @@
 - **Carnet de route** (bouton « Carnet de route » dans le menu, et au sol avant le départ) : une ligne par branche :
   - de → vers, cap à suivre (cap vrai, arrondi à 5°), distance (NM), temps estimé à la vitesse de croisière de l'avion, altitude conseillée ;
   - 2 ou 3 repères de vol à vue croisés sur la branche (villes, phares, châteaux d'eau, clochers, lacs, routes et voies ferrées importantes), choisis parmi les plus visibles à moins de 2 NM de la route, avec leur côté (« à gauche », « à droite », « en dessous »).
-- **En vol** : le bandeau indique l'étape suivante, le cap à prendre, la distance et le temps restant ; l'étiquette projetée dans le décor montre l'étape suivante ; passage automatique à l'étape suivante à moins de 0,5 NM.
+- **En vol** : le bandeau indique l'étape suivante, le cap à prendre, la distance et le temps restant ; l'étiquette projetée dans le décor montre l'étape suivante, et peut être désactivée dans le menu (« Étiquette dans le décor : oui / non », choix gardé d'une partie à l'autre) pour voler sans aide visuelle ; passage automatique à l'étape suivante à moins de 0,5 NM.
 - **Approche et tour de piste** à l'arrivée :
   - piste choisie face au vent (METAR) ;
   - étapes ajoutées d'office : entrée en vent arrière (45°), vent arrière, étape de base, finale, avec l'altitude du tour de piste (1 000 ft au-dessus du terrain) ;
