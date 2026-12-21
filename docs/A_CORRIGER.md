@@ -35,3 +35,7 @@
 - Corrigé : au sol, un vent arrière plus fort que la vitesse de l avion soulevait la queue et retournait l avion (tables aéro JSBSim sans écoulement inversé) ; le vent arrière est écrêté au sol.
 - Corrigé : jambe de train avant trop souple (piqué de 10° au freinage) : ressort 1800 -> 5400 lbs/ft.
 - Crash si vario < -1100 ft/min au toucher (au lieu de -900).
+
+## Étape 19
+- Corrigé : plantage à la reprise d un vol sauvegardé avec une mission en cours.
+- À surveiller : le joueur utilise l éditeur Godot 4.8 (projet vérifié en 4.5).
