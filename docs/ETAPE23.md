@@ -1,4 +1,4 @@
-# Étape 23 — Campagne bretonne, villages et style pixel (à valider)
+# Étape 23 — Campagne bretonne, villages et style pixel (terminée)
 
 ## Contenu
 - **Bocage** : haies en lignes d'arbres le long des parcelles, d'après la couche des haies de l'IGN (repli : haies de la BD TOPO), avec un talus sous les plus grandes.
