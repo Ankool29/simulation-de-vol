@@ -18,6 +18,7 @@ var _doigt := -1
 var _avant := Vector2.ZERO
 var _bouge := 0.0
 var _police: Font
+var _branches := []  # calculées à l'ouverture (la recherche des repères est coûteuse)
 
 
 func _ready() -> void:
@@ -29,6 +30,8 @@ func _ready() -> void:
 func ouvrir(oui: bool) -> void:
 	ouvert = oui
 	_defile = 0.0
+	if oui and route:
+		_branches = route.branches(vitesse_kt)
 	queue_redraw()
 
 
@@ -64,7 +67,7 @@ func _draw() -> void:
 	var l := minf(820.0, size.x - 40)
 	var x := (size.x - l) / 2
 	var y := 96.0 - _defile
-	var b := route.branches(vitesse_kt) if route else []
+	var b := _branches
 	if b.is_empty():
 		_texte(Vector2(x, 140), "Pas de route : choisissez une destination ou « Créer un vol » sur la Carte.", 21, TEXTE)
 	var total_nm := 0.0

@@ -413,27 +413,3 @@ func _feu(pos: Vector3, couleur: Color, periode: float) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_feux_avion.append(mi)
-
-
-func _piece(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	mi.material_override = mat
-	add_child(mi)
-
-
-func _boite(x: float, y: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = Vector3(x, y, z)
-	return b
-
-
-func _roue() -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = 0.25
-	c.bottom_radius = 0.25
-	c.height = 0.15
-	c.radial_segments = 12
-	return c

@@ -38,7 +38,7 @@
 
 ## Étape 19
 - Corrigé : plantage à la reprise d un vol sauvegardé avec une mission en cours.
-- À surveiller : le joueur utilise l éditeur Godot 4.8 (projet vérifié en 4.5).
+- Le projet est vérifié en Godot 4.8 (comme l'éditeur du joueur).
 
 ## Étape 23
 - Léger à-coup isolé au décollage (signalé, pas gênant) : probablement un bloc qui arrive à ce moment-là ; à surveiller.
