@@ -1,0 +1,74 @@
+# APK Android : vérification des scripts sous Godot 4.8, export signé avec la clé fixe du secret ANDROID_KEYSTORE_B64
+# (sans ce secret : APK de débogage, clé différente à chaque construction → désinstaller avant mise à jour),
+# publication dans la release roulante « latest » (lien toujours identique).
+name: APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "tools/**"
+      - "*.md"
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+env:
+  GH_TOKEN: ${{ github.token }}
+  GODOT: "4.8"
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot et modèles d'export
+        run: |
+          curl -sL -o g.zip https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip
+          unzip -q g.zip && mv Godot_v${GODOT}-stable_linux.x86_64 godot
+          curl -sL -o t.tpz https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
+          unzip -q t.tpz -d tpl && mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT}.stable/
+      - name: Vérification des scripts
+        run: |
+          ./godot --headless --import --path . > /dev/null 2>&1 || true
+          ./godot --headless --path . -s res://tools/verif.gd 2>&1 | tee verif.txt
+          grep -q " 0 échec" verif.txt
+      - name: Export
+        env:
+          CLE: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          MDP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.config/godot build
+          cat > ~/.config/godot/editor_settings-${GODOT}.tres <<FIN
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          FIN
+          export CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/^version\/code=.*/version\/code=$CODE/; s/^version\/name=.*/version\/name=\"1.$CODE\"/" export_presets.cfg
+          if [ -n "$CLE" ]; then
+            echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/cle.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER=volbretagne
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${MDP:-volbretagne}"
+            ./godot --headless --path . --export-release "Android" build/simulation-de-vol.apk 2>&1 | grep -vE "^\s*$" | tail -30
+          else
+            echo "Secret ANDROID_KEYSTORE_B64 absent : APK de débogage"
+            ./godot --headless --path . --export-debug "Android" build/simulation-de-vol.apk 2>&1 | grep -vE "^\s*$" | tail -30
+          fi
+          ls -la build/simulation-de-vol.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/simulation-de-vol.apk
+      - name: Release « latest »
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest build/simulation-de-vol.apk --title "Dernière version (${GITHUB_SHA::7})" --notes "APK Vol Bretagne. Installation : commande Termux apk-vol."

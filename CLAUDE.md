@@ -2,7 +2,7 @@
 
 Simulateur de vol à vue pour Android : relief, routes, forêts, bâtiments et repères réels (données IGN et OpenStreetMap), en commençant par une seule région.
 Cœur du projet : un décor exact pour naviguer à vue, pas du photo-réalisme. Modèle de vol prévu : JSBSim (GDExtension).
-Godot 4.5, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur parle français : réponses, commentaires et docs en français.
+Godot 4.8, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur parle français : réponses, commentaires et docs en français.
 
 ## Façon de travailler
 - Applique la skill `ponytail` sur toute tâche de code : plus petit changement qui règle le problème.
@@ -53,5 +53,5 @@ Godot 4.5, GDScript, rendu mobile, paysage, cible Galaxy S25 Ultra. Le joueur pa
 - `docs/CONCEPTION.md` : décisions. `docs/ETAPEx.md` : cahiers d'étape (lis seulement celui en cours). `docs/A_CORRIGER.md` : défauts connus.
 
 ## Vérification (avant chaque push)
-`godot --headless --import --path .` puis `godot --headless --path . -s res://tools/verif.gd` (charge chaque script, compte les erreurs). Godot 4.5 : release GitHub `Godot_v4.5-stable_linux.x86_64.zip`. Ne jamais pousser un script qui ne compile pas.
-Le joueur teste sur téléphone : `git pull` puis éditeur Godot Android.
+`godot --headless --import --path .` puis `godot --headless --path . -s res://tools/verif.gd` (charge chaque script, compte les erreurs). Godot 4.8 : release GitHub `Godot_v4.8-stable_linux.x86_64.zip`. Ne jamais pousser un script qui ne compile pas.
+Le joueur teste sur téléphone : `jeu simulation-de-vol` puis éditeur Godot Android (4.8), ou l'APK (workflow `apk.yml`, release `latest`, commande Termux `apk-vol`, `export_presets.cfg` ; clé de signature dans le secret ANDROID_KEYSTORE_B64, jamais dans le dépôt).

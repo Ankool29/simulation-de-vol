@@ -6,7 +6,8 @@ config_version=5
 config/name="Simulation de vol"
 run/main_scene="res://scenes/main.tscn"
 config/description="Simulateur de vol à vue sur décor réel (IGN, OpenStreetMap)"
-config/features=PackedStringArray("4.5", "Mobile")
+config/features=PackedStringArray("4.8", "Mobile")
+config/icon="res://icone.png"
 
 [display]
 

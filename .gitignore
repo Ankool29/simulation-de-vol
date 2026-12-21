@@ -5,3 +5,4 @@ __pycache__/
 *.apk
 /data/
 /tools/cache/
+*.keystore
