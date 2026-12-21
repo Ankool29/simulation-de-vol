@@ -1,4 +1,4 @@
-# Étape 20 — APK et passage à Godot 4.8 (validée)
+# Étape 20 — APK et passage à Godot 4.8 (terminée)
 
 ## Contenu
 - **Godot 4.8** (la version stable de l'éditeur du joueur) : projet, vérification et extension JSBSim (godot-cpp de la même version) mis à jour ; on vérifie que tout se charge sans erreur.
