@@ -24,7 +24,7 @@
 - Un village se reconnaît à son église et à ses toits d'ardoise.
 - Le rendu garde le style pixel sans devenir flou ni bruité.
 
-## Complément (fluidité, à valider)
+## Complément (fluidité, validé et fait)
 - **30 images par seconde fixes** (réglage `rendu.ips_max`, 0 = sans limite) : rythme constant plutôt que des pointes à 118 et des creux à 40.
 - **Écran de chargement** au début d'une partie, après un changement de départ et à la reprise d'une sauvegarde : barre de progression et nom de l'aérodrome ; le vol ne commence que quand tous les blocs autour de l'avion sont construits.
 - **Construction des blocs étalée** : en vol, un bloc qui arrive est ajouté à la scène par petits morceaux sur plusieurs images au lieu d'un seul coup (fin des à-coups).
