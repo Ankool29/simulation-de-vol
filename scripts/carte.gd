@@ -26,6 +26,10 @@ var _apercu_mi := {}  # Vector2i -> MeshInstance3D
 var _blocs := {}  # Vector2i -> Node3D (bloc détaillé dans la scène)
 var _terrains := {}  # Vector2i -> Terrain
 var _demandes := {}  # Vector2i -> true (téléchargement ou construction en cours)
+const BUDGET_US := 3000
+var _a_attacher: Array = []  # [parent, enfant] en attente d'ajout
+var _a_attacher_i := 0
+var _en_attente := {}  # blocs dont le décor n'est pas encore entièrement ajouté
 var _taches := {}  # Vector2i -> identifiant WorkerThreadPool (une construction à la fois)
 var _a_construire := []  # [cle, dossier] en attente de construction
 var _construits := []  # [cle, Node3D, Terrain] prêts, à ajouter dans la scène
@@ -184,7 +188,36 @@ func _construire(cle: Vector2i, dossier: String) -> void:
 	_verrou.unlock()
 
 
+## Blocs complets autour de p (dans le rayon de chargement) : Vector2i(prêts, total). Prêt = construit et décor entièrement ajouté.
+func progression_autour(p: Vector3) -> Vector2i:
+	var charge := minf(float(reglages.rayon_charge), rayon_meteo)
+	var r := Vector2i.ZERO
+	for cle: Vector2i in _terrestres:
+		if Vector2(p.x - (_coin(cle).x + _b / 2), p.z - (_coin(cle).z + _b / 2)).length() < charge:
+			r.y += 1
+			if _blocs.has(cle) and not _en_attente.has(cle):
+				r.x += 1
+	return r
+
+
+## Décor des blocs arrivés : ajouté à la scène par petits morceaux (BUDGET_US par image) pour éviter les à-coups.
+func _attacher() -> void:
+	var debut := Time.get_ticks_usec()
+	while _a_attacher_i < _a_attacher.size() and Time.get_ticks_usec() - debut < BUDGET_US:
+		var p: Array = _a_attacher[_a_attacher_i]
+		_a_attacher_i += 1
+		if is_instance_valid(p[0]) and p[0].is_inside_tree():
+			p[0].add_child(p[1])
+		else:
+			p[1].free()  # bloc libéré entre-temps
+	if _a_attacher_i >= _a_attacher.size():
+		_a_attacher.clear()
+		_a_attacher_i = 0
+		_en_attente.clear()
+
+
 func _ajouter_construits() -> void:
+	_attacher()
 	_verrou.lock()
 	var lot := _construits.slice(0, 1)  # un bloc par image
 	_construits = _construits.slice(1)
@@ -194,6 +227,12 @@ func _ajouter_construits() -> void:
 		WorkerThreadPool.wait_for_task_completion(_taches[cle])
 		_taches.erase(cle)
 		_demandes.erase(cle)
+		for n in c[1].get_children():
+			if n is Decor:
+				for e in n.get_children():
+					n.remove_child(e)
+					_a_attacher.append([n, e])
+				_en_attente[cle] = true
 		add_child(c[1])
 		_blocs[cle] = c[1]
 		_terrains[cle] = c[2]

@@ -21,6 +21,8 @@ var _depart_lon := 0.0
 var _depart_cap := 0.0
 var _depart_pos := Vector3.ZERO
 var _attente_depart := false
+var _attente_temps := 0.0
+var _ecran_chargement: Control
 var _minuteur_station := 0.0
 var _camera: CameraLibre
 var _avion: Avion
@@ -42,6 +44,7 @@ var _annonce_temps := 0.0
 
 func _ready() -> void:
 	_reglages = JSON.parse_string(FileAccess.get_file_as_string("res://reglages.json"))
+	Engine.max_fps = int(_reglages.rendu.get("ips_max", 0))  # rythme constant (0 = sans limite)
 	var fond := CanvasLayer.new()
 	fond.layer = 0
 	add_child(fond)
@@ -98,8 +101,8 @@ func _process(delta: float) -> void:
 	if _camera and cam:
 		var foyer := _depart_pos if _attente_depart else cam.global_position
 		_terrain.mettre_a_jour(foyer, delta)
-		if _attente_depart and _terrain.bloc_detaille(_depart_pos):
-			_depart_pret()
+		if _attente_depart:
+			_chargement(delta)
 		_station_proche(foyer, delta)
 		var lieu := " · ALT %d m" % roundi(cam.global_position.y) if cam == _camera else " · " + str(_depart.get("nom", ""))
 		var charge := "  ↓ " + _donnees.progression() if _donnees.en_attente() > 0 else ""
@@ -373,8 +376,61 @@ func _action(nom: String) -> void:
 
 
 ## Le bloc de départ est chargé : l'avion est (re)placé sur la piste.
+## Écran de chargement : le vol commence quand tous les blocs autour du départ sont prêts
+## (ou après 90 s si un bloc manque, dès que celui du départ est là).
+func _chargement(delta: float) -> void:
+	_attente_temps += delta
+	var p := _terrain.progression_autour(_depart_pos)
+	if _ecran_chargement == null:
+		_ecran_chargement = _creer_ecran_chargement()
+	_ecran_chargement.visible = true
+	var barre: ColorRect = _ecran_chargement.find_child("barre", true, false)
+	barre.size.x = 500.0 * (float(p.x) / maxf(p.y, 1))
+	var texte: Label = _ecran_chargement.find_child("texte", true, false)
+	texte.text = "%s\n%d / %d blocs prêts%s" % [_message, p.x, p.y, ("  ·  ↓ " + _donnees.progression()) if _donnees.en_attente() > 0 else ""]
+	if (p.y > 0 and p.x >= p.y) or (_attente_temps > 90.0 and _terrain.bloc_detaille(_depart_pos)):
+		_ecran_chargement.visible = false
+		_depart_pret()
+
+
+func _creer_ecran_chargement() -> Control:
+	var couche := CanvasLayer.new()
+	couche.layer = 10  # au-dessus des commandes et des listes
+	add_child(couche)
+	var ecran := ColorRect.new()
+	ecran.color = Color(0.07, 0.09, 0.12)
+	couche.add_child(ecran)
+	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centre := CenterContainer.new()
+	ecran.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pile := VBoxContainer.new()
+	pile.add_theme_constant_override("separation", 28)
+	centre.add_child(pile)
+	var titre := _etiquette(Instruments.police_fixe(), 48)
+	titre.text = "VOL BRETAGNE"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.reparent(pile)
+	var fond := ColorRect.new()
+	fond.name = "fond_barre"
+	fond.color = Color(0.2, 0.22, 0.26)
+	fond.custom_minimum_size = Vector2(500, 18)
+	pile.add_child(fond)
+	var barre := ColorRect.new()
+	barre.name = "barre"
+	barre.color = Color(0.9, 0.62, 0.2)
+	barre.size = Vector2(0, 18)
+	fond.add_child(barre)
+	var texte := _etiquette(Instruments.police_fixe(), 24)
+	texte.name = "texte"
+	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texte.reparent(pile)
+	return ecran
+
+
 func _depart_pret() -> void:
 	_attente_depart = false
+	_attente_temps = 0.0
 	if _avion == null:
 		_preparer_avion()
 		return
@@ -487,8 +543,9 @@ func _qualite(delta: float) -> void:
 	if _commandes == null or not _commandes.qualite_auto or _avion == null or _avion.gele:
 		return
 	var fps := Engine.get_frames_per_second()
-	_lent = _lent + delta if fps < 50 else 0.0
-	_rapide = _rapide + delta if fps > 58 else 0.0
+	var cible := Engine.max_fps if Engine.max_fps > 0 else 60
+	_lent = _lent + delta if fps < cible * 0.83 else 0.0
+	_rapide = _rapide + delta if fps > cible * 0.96 else 0.0
 	var base := int(_reglages.rendu.reduction)
 	if _lent > 4.0 and _cadre.stretch_shrink < base + 2:
 		_cadre.stretch_shrink += 1

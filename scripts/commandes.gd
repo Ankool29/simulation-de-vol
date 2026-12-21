@@ -64,7 +64,7 @@ func _disposer() -> void:
 		_zones = {
 			"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
 			"trim_haut": Rect2(390, t.y - 350, 120, 60), "trim_bas": Rect2(520, t.y - 350, 120, 60),
-			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 170, t.y - 560, 150, 56), "train": Rect2(t.x - 170, t.y - 624, 150, 56),
+			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 210, t.y - 560, 190, 56), "train": Rect2(t.x - 210, t.y - 624, 190, 56),
 			"pal_g": Rect2(390, t.y - 276, 110, 64), "freins": Rect2(t.x / 2 - 70, t.y - 276, 140, 64),
 			"pal_d": Rect2(t.x - 500, t.y - 276, 110, 64),
 		}
