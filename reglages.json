@@ -68,7 +68,7 @@
   "donnees": {
     "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
     "version": 10,
-    "version_apercu": 10
+    "version_apercu": 11
   },
   "lumiere": {
     "ombres": true,
