@@ -304,10 +304,12 @@ func restaurer(d: Dictionary) -> void:
 	if d.is_empty():
 		return
 	var m: Dictionary = d.mission.duplicate()
+	var code := str(m.dest)
+	m.dest = {}
 	for ad in aerodromes:
-		if ad.oaci == m.dest:
+		if ad.oaci == code:
 			m.dest = ad
-	if not m.dest is Dictionary:
+	if m.dest.is_empty():
 		return
 	if m.has("repere"):
 		m.repere = Vector2(m.repere[0], m.repere[1])
