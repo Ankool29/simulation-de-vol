@@ -529,9 +529,12 @@ func _reprendre(e: Dictionary) -> void:
 	var a: Dictionary = e.avion
 	var p := Geo.vers_jeu(a["position/lat-geod-deg"], a["position/long-gc-deg"], _terrain.centre_x, _terrain.centre_y)
 	_depart_pos = Vector3(p.x, 0, p.y)
-	while _ambiance.mode != int(e.get("heure", 0)):
+	for k in 12:  # heure et météo choisies (cycle borné)
+		if _ambiance.mode == int(e.get("heure", 0)):
+			break
 		_commandes.heure = _ambiance.mode_suivant()
-	while _meteo.mode != int(e.get("meteo", 0)):
+	if _meteo.mode != int(e.get("meteo", 0)) and int(e.get("meteo", 0)) < _meteo.MODES.size():
+		_meteo.mode = int(e.get("meteo", 0)) - 1
 		_commandes.meteo = _meteo.mode_suivant()
 	_attente_depart = true
 	_avion.gele = true
