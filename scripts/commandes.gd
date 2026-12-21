@@ -28,7 +28,8 @@ var menu_ouvert := false
 var masque := false  # « Masquer » : seulement instruments et commandes de vol
 var fps := false
 var qualite_auto := true
-const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "avion", "mini", "livree", "fps", "qualite", "fermer_menu"]
+var etiquette := FileAccess.get_file_as_string("user://etiquette.txt") != "0"  # étiquette de l'étape dans le décor
+const MENU := ["missions", "carnet", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "avion", "mini", "livree", "etiquette", "fps", "qualite", "fermer_menu"]
 const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "train", "pal_g", "freins", "pal_d"]
 var _trim_texte := Vector2.ZERO
 
@@ -70,10 +71,13 @@ func _disposer() -> void:
 		}
 		_barre(Rect2(390, barre_y, t.x - 390 - 175, 58))
 	# menu : panneau centré
-	var l := minf(560.0, t.x - 40)
-	var y := maxf(80.0, (t.y - MENU.size() * 66) / 2)
+	var cols := 1 if MENU.size() * 66 + 100 < t.y else 2  # paysage : deux colonnes
+	var l := minf(560.0, (t.x - 40) / cols - 10)
+	var par_col := ceili(MENU.size() / float(cols))
+	var y := maxf(40.0, (t.y - par_col * 66) / 2)
+	var x0 := (t.x - cols * l - (cols - 1) * 16) / 2
 	for k in MENU.size():
-		_zones[MENU[k]] = Rect2((t.x - l) / 2, y + k * 66, l, 58)
+		_zones[MENU[k]] = Rect2(x0 + (k / par_col) * (l + 16), y + (k % par_col) * 66, l, 58)
 	queue_redraw()
 
 
@@ -160,9 +164,14 @@ func _appuyer(nom: String, p: Vector2) -> void:
 		"qualite":
 			qualite_auto = not qualite_auto
 			action.emit(nom)
+		"etiquette":
+			etiquette = not etiquette
+			var f := FileAccess.open("user://etiquette.txt", FileAccess.WRITE)
+			if f:
+				f.store_string("1" if etiquette else "0")
 		"train":
 			avion.commandes.train = 0.0 if avion.commandes.train > 0.5 else 1.0
-		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre", "avion":
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre", "avion", "carnet":
 			if nom == "recommencer":
 				_cran_volets = 0
 			menu_ouvert = false
@@ -215,7 +224,7 @@ func _draw() -> void:
 			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non"),
 			"menu": "Menu", "masquer": "Afficher" if masque else "Masquer", "fps": "Images/s " + ("oui" if fps else "non"),
 			"qualite": "Qualité auto " + ("oui" if qualite_auto else "non"),
-			"fermer_menu": "Fermer", "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
+			"fermer_menu": "Fermer", "carnet": "Carnet de route", "etiquette": "Étiquette dans le décor " + ("oui" if etiquette else "non"), "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
 			"train": "Train " + ("sorti" if avion and avion.commandes.train > 0.5 else "rentré")}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre or menu_ouvert:

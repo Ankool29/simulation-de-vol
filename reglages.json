@@ -104,5 +104,8 @@
       "portee_m": 450
     }
   },
-  "depart": "LFRQ"
+  "depart": "LFRQ",
+  "navigation": {
+    "croisiere_ft": 2500
+  }
 }

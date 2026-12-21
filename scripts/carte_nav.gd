@@ -1,8 +1,9 @@
 class_name CarteNav
 extends Control
 ## Carte de navigation du Finistère : fond = carte du sol de l'aperçu, aérodromes, villes, repères VFR, avion, destination.
-## Deux modes : plein écran (zoom au pincement, déplacement au doigt, toucher un aérodrome = destination)
-## et mini-carte (coin de l'écran, avion au centre, nord en haut, sans interaction).
+## Deux modes : plein écran (zoom au pincement, déplacement au doigt, toucher un aérodrome = destination,
+## « Créer un vol » : chaque toucher ajoute une étape) et mini-carte (coin de l'écran, avion au centre, nord en haut).
+## La route (Route) part de l'avion ; le tour de piste de l'arrivée y est ajouté.
 
 const FOND := Color(0.07, 0.08, 0.11, 0.85)
 const BORD := Color(0.32, 0.35, 0.42)
@@ -13,7 +14,22 @@ const COULEURS_REPERES := {"phare": Color(1.0, 0.9, 0.3), "eolienne": Color(0.95
 
 var avion: Node3D
 var aerodromes := []
-var destination := {}  # aérodrome choisi (vide = aucun)
+var destination := {}:  # aérodrome d'arrivée (vide = aucun) ; le choisir trace une route directe
+	set(ad):
+		destination = ad
+		if _route_libre:
+			return
+		if ad.is_empty():
+			route.effacer()
+		else:
+			route.directe(_pos_avion(), ad, vent_dir)
+var route := Route.new()
+var vent_dir := 270.0  # pour choisir la piste d'arrivée (Meteo)
+var creation := false  # « Créer un vol » : les touchers ajoutent des étapes
+var centre_x := 0.0
+var centre_y := 0.0
+var _route_libre := false
+var _axes := []  # voies ferrées et routes principales (carte.json de l'aperçu)
 var plein := false
 var mini := false
 
@@ -37,6 +53,9 @@ func preparer(dossier_apercu: String, index: Dictionary, centre_x: float, centre
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_police = Instruments.police_fixe()
+	route.carte = self
+	self.centre_x = centre_x
+	self.centre_y = centre_y
 	var b := float(index.bloc_m)
 	var cols := int(index.colonnes)
 	var lignes := int(index.lignes)
@@ -58,6 +77,7 @@ func preparer(dossier_apercu: String, index: Dictionary, centre_x: float, centre
 		var c: Dictionary = JSON.parse_string(texte)
 		_villes = c.get("villes", [])
 		_reperes = c.get("reperes", [])
+		_axes = c.get("axes", [])
 	for ad in aerodromes:
 		var pistes := []
 		for p in ad.pistes:
@@ -76,17 +96,35 @@ func ouvrir(oui: bool) -> void:
 	queue_redraw()
 
 
-## « → Brest 32 km · cap 312° · 9 min » (cap vrai), vide sans destination.
+## « → Verticale Briec 3,2 NM · cap 045° · 2 min » (étape suivante, cap vrai), vide sans route.
 func texte_destination(vitesse_kt: float) -> String:
-	if destination.is_empty() or avion == null:
+	var e := route.suivante()
+	if e.is_empty() or avion == null:
 		return ""
-	var cible := _position_ad(destination)
-	var d := cible - _pos_avion()
-	var cap := fposmod(rad_to_deg(atan2(d.x, -d.y) - Geo.convergence(destination.lat, destination.lon)), 360.0)
-	var t := "→ %s %d km · cap %03d°" % [destination.nom, roundi(d.length() / 1000.0), roundi(cap) % 360]
+	var d: float = e.p.distance_to(_pos_avion())
+	var t := "→ %s %.1f NM · cap %03d°" % [e.nom, d / Route.NM, roundi(route.cap_vers(_pos_avion(), e.p)) % 360]
 	if vitesse_kt > 20.0:
-		t += " · %d min" % ceili(d.length() / (vitesse_kt * 0.5144) / 60.0)
+		t += " · %d min" % ceili(d / (vitesse_kt * 0.5144) / 60.0)
 	return t
+
+
+## Route faite à la main : étapes choisies sur la carte (le point de départ est l'avion).
+func _ajouter_etape(p: Vector2) -> void:
+	if route.points.is_empty():
+		route.ajouter(route._nom_lieu(_pos_avion(), "Départ"), _pos_avion(), route._ad_proche(_pos_avion(), 3000.0))
+	var proche := {}
+	var dmin := 50.0
+	for a in _ads:
+		var d := _vers_ecran(a[1]).distance_to(p)
+		if d < dmin:
+			dmin = d
+			proche = a[0]
+	if not proche.is_empty():
+		if route.points[-1].ad != proche:  # pas deux fois le même aérodrome de suite
+			route.ajouter(proche.nom, _position_ad(proche), proche)
+	else:
+		var q := _vers_jeu(p)
+		route.ajouter(route._nom_lieu(q, "Point %d" % route.points.size()), q)
 
 
 func _process(_delta: float) -> void:
@@ -156,7 +194,26 @@ func _toucher(p: Vector2) -> void:
 					_echelle = maxf(_echelle, 0.02)
 				"effacer":
 					destination = {}
+					creation = false
+				"creer":
+					creation = true
+					destination = {}
+				"retirer":
+					route.retirer()
+					if route.points.size() == 1:
+						route.points.clear()
+				"valider":
+					creation = false
+					route.valider(vent_dir)
+					_route_libre = true
+					destination = route.points[-1].ad if route.points.size() >= 2 else {}
+					_route_libre = false
+					if route.points.size() < 2:
+						route.effacer()
 			return
+	if creation:
+		_ajouter_etape(p)
+		return
 	var proche := {}
 	var dmin := 50.0
 	for a in _ads:
@@ -239,11 +296,7 @@ func _draw() -> void:
 	# destination et avion
 	if avion:
 		var pa := _vers_ecran(_pos_avion())
-		if not destination.is_empty():
-			var pd := _vers_ecran(_position_ad(destination))
-			if not plein:  # mini-carte : le trait s'arrête au bord (avion au centre)
-				pd = pa + (pd - pa).limit_length(minf(r.size.x, r.size.y) / 2 - 4)
-			draw_line(pa, pd, ORANGE, 2.0)
+		_dessiner_route(r, pa)
 		var f := -avion.global_transform.basis.z
 		var dir := Vector2(f.x, f.z).normalized()
 		if dir == Vector2.ZERO:
@@ -260,6 +313,35 @@ func _draw() -> void:
 		draw_string(_police, r.position + Vector2(6, 20), "N ↑ 10 km", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, TEXTE)
 		_echelle = garde_echelle
 		_centre = garde_centre
+
+
+## Route : étapes faites en gris, à venir en orange, tour de piste en bleu ; pointillés de l'avion à l'étape suivante.
+## En création : étapes choisies, numérotées.
+func _dessiner_route(r: Rect2, pa: Vector2) -> void:
+	var liste: Array = route.points if creation else route.etapes
+	var pts := []
+	for e in liste:
+		pts.append(_vers_ecran(e.p))
+	for k in range(1, pts.size()):
+		var c := ORANGE
+		if not creation and k < route.actuelle:
+			c = Color(0.6, 0.6, 0.6, 0.7)
+		elif not creation and liste[k].circuit:
+			c = Color(0.45, 0.8, 1.0)
+		draw_line(pts[k - 1], pts[k], c, 3.0 if plein else 2.0)
+	for k in pts.size():
+		if r.has_point(pts[k]):
+			draw_circle(pts[k], 6.0 if plein else 4.0, ORANGE if creation or k >= route.actuelle else Color(0.6, 0.6, 0.6))
+			if plein and (creation or not liste[k].circuit):
+				var t: String = "%d %s" % [k, liste[k].nom] if creation else liste[k].nom
+				draw_string_outline(_police, pts[k] + Vector2(10, 22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 4, Color(0, 0, 0, 0.8))
+				draw_string(_police, pts[k] + Vector2(10, 22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ORANGE)
+	var e := route.suivante()
+	if not creation and not e.is_empty():
+		var pd := _vers_ecran(e.p)
+		if not plein:  # mini-carte : le trait s'arrête au bord (avion au centre)
+			pd = pa + (pd - pa).limit_length(minf(r.size.x, r.size.y) / 2 - 4)
+		draw_dashed_line(pa, pd, ORANGE, 2.0, 8.0)
 
 
 func _symbole(p: Vector2, t: String) -> void:
@@ -284,17 +366,29 @@ func _symbole(p: Vector2, t: String) -> void:
 func _barre() -> void:
 	var l := size.x
 	_boutons = {"fermer": Rect2(l - 180, 14, 160, 56), "centrer": Rect2(l - 360, 14, 160, 56)}
-	if not destination.is_empty():
-		_boutons["effacer"] = Rect2(l - 640, 14, 260, 56) if l >= 1000 else Rect2(14, 14, l - 400, 56)
+	var bas := size.y - 76 if l >= 1100 else size.y - 350  # écran étroit : au-dessus de la légende
+	var w := minf(760.0, l - 28)
+	var x0 := l - 14 - w
+	if creation:
+		_boutons["retirer"] = Rect2(x0, bas, w * 0.42 - 8, 56)
+		_boutons["effacer"] = Rect2(x0 + w * 0.42, bas, w * 0.26 - 8, 56)
+		_boutons["valider"] = Rect2(x0 + w * 0.68, bas, w * 0.32, 56)
+	else:
+		_boutons["creer"] = Rect2(l - 14 - w * 0.4, bas, w * 0.4, 56)
+		if route.active():
+			_boutons["effacer"] = Rect2(x0 + w * 0.15, bas, w * 0.42, 56)
 	for nom in _boutons:
 		var b: Rect2 = _boutons[nom]
 		draw_rect(b, FOND)
 		draw_rect(b, BORD, false, 2.0)
-		var t: String = {"fermer": "Fermer", "centrer": "Centrer", "effacer": "Effacer destination"}[nom]
+		var t: String = {"fermer": "Fermer", "centrer": "Centrer", "effacer": "Effacer" if creation else "Effacer la route",
+			"creer": "Créer un vol", "retirer": "Retirer la dernière", "valider": "Valider"}[nom]
 		draw_string(_police, b.position + Vector2(0, b.size.y / 2 + 8), t, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 21, TEXTE)
 	var info := texte_destination(avion.get("mesures").vitesse_kt if avion and avion.get("mesures") else 0.0)
-	if info == "":
-		info = "Touchez un aérodrome pour le choisir comme destination"
+	if creation:
+		info = "Touchez un aérodrome ou un point du sol : étape %d" % maxi(route.points.size(), 1)
+	elif info == "":
+		info = "Touchez un aérodrome (route directe) ou « Créer un vol »"
 	var y := 84.0 if size.x < 1000 else 14.0  # écran étroit : sous les boutons
 	draw_rect(Rect2(14, y, minf(760, size.x - 28), 56), FOND)
 	draw_string(_police, Vector2(28, y + 36), info, HORIZONTAL_ALIGNMENT_LEFT, minf(740, size.x - 56), 21, TEXTE)
@@ -303,7 +397,7 @@ func _barre() -> void:
 ## Légende des symboles (plein écran, en bas à gauche).
 func _legende() -> void:
 	var lignes := [["aerodrome", "Aérodrome (piste)"], ["ville", "Ville, bourg"], ["phare", "Phare"], ["eolienne", "Éolienne"],
-		["antenne", "Antenne, cheminée"], ["chateau_eau", "Château d'eau"], ["clocher", "Clocher (zoom fort)"], ["avion", "Avion"], ["trajet", "Trajet vers la destination"]]
+		["antenne", "Antenne, cheminée"], ["chateau_eau", "Château d'eau"], ["clocher", "Clocher (zoom fort)"], ["avion", "Avion"], ["trajet", "Route (bleu : tour de piste)"]]
 	var cadre := Rect2(14, size.y - 22 - lignes.size() * 28, 330, lignes.size() * 28 + 12)
 	draw_rect(cadre, FOND)
 	draw_rect(cadre, BORD, false, 2.0)

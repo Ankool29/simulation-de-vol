@@ -89,7 +89,7 @@ def blocs(lot):
             print(f"ÉCHEC bloc {bx},{by} :\n{traceback.format_exc()}", flush=True)
 
 
-APERCU_VERSION = 10  # 9 : carte.json (villes, repères) ; 10 : toute la Bretagne
+APERCU_VERSION = 11  # 9 : carte.json (villes, repères) ; 10 : toute la Bretagne ; 11 : axes (routes principales, voies ferrées)
 
 
 def carte_nav(blocs_zip):
@@ -109,9 +109,15 @@ def carte_nav(blocs_zip):
         q = pz.shape(f["geometry"]).representative_point()
         villes.append({"n": p.get("nom") or p.get("nom_officiel") or "?", "p": int(p.get("population") or 0),
                        "x": round(q.x - gx), "z": round(gy - q.y)})
-    reperes = []
+    reperes, axes = [], []
     for (bx, by), z in blocs_zip.items():
         ox, oz = bx * B + B / 2 - CFG["colonnes"] * B / 2, by * B + B / 2 - CFG["lignes"] * B / 2
+        if "reseau.json" in z.namelist():  # carnet de route : routes d'importance 1-2 et voies ferrées, un point tous les ~150 m
+            r = json.loads(z.read("reseau.json"))
+            traces = [("route", ro["p"]) for ro in r.get("routes", []) if ro.get("i", 3) <= 2] + [("rail", ra) for ra in r.get("rails", [])]
+            for t, p in traces:
+                pts = list(range(0, len(p) - 2, 30)) + [len(p) - 3]
+                axes.append({"t": t, "p": [round(v) for k in pts for v in (p[k] + ox, p[k + 2] + oz)]})
         for nom in z.namelist():
             if nom.startswith("reperes/") and nom.endswith(".bin"):
                 t = nom[8:-4]
@@ -120,8 +126,8 @@ def carte_nav(blocs_zip):
                 v = struct.unpack(f"<{len(z.read(nom)) // 4}f", z.read(nom))
                 for k in range(0, len(v), 12):
                     reperes.append({"t": t, "x": round(v[k + 3] + ox), "z": round(v[k + 11] + oz)})
-    print(f"carte : {len(villes)} communes, {len(reperes)} repères")
-    return {"villes": sorted(villes, key=lambda v: -v["p"]), "reperes": reperes}
+    print(f"carte : {len(villes)} communes, {len(reperes)} repères, {len(axes)} axes")
+    return {"villes": sorted(villes, key=lambda v: -v["p"]), "reperes": reperes, "axes": axes}
 
 
 def apercu():

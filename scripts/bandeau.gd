@@ -1,7 +1,7 @@
 class_name Bandeau
 extends Control
-## Haut de l'écran en vol (style Pocket Pilots) : carte de mission (ou destination), bandeau météo d'une ligne,
-## étiquette de la destination dans le décor (« LFRB · 12 km »).
+## Haut de l'écran en vol (style Pocket Pilots) : carte de mission (ou route : étape suivante, cap, distance, altitude),
+## bandeau météo d'une ligne, étiquette de l'étape suivante dans le décor (« LFRB · 6.5 NM »).
 
 const FOND := Color(0.2, 0.21, 0.24, 0.88)
 const BORD := Color(0.12, 0.13, 0.15)
@@ -23,6 +23,7 @@ var monde: SubViewport
 var reduction := 2.0
 var centre := Vector2.ZERO  # Carte.centre_x / centre_y
 var mesures: Callable  # détail des performances (main)
+var hauteur: Callable  # hauteur du sol en un point (Carte.hauteur_lisse), pour l'étiquette d'un point libre
 
 var _police: Font
 var _dist_depart := 0.0  # distance au départ de la mission (barre de progression)
@@ -45,38 +46,38 @@ func _draw() -> void:
 	var l := minf(760.0, size.x - 28)
 	var x := (size.x - l) / 2
 	var y := 14.0
-	var dest: Dictionary = carte.destination
 	var pos := Vector2(avion.global_position.x, avion.global_position.z)
-	if not dest.is_empty():
-		var cible := Geo.vers_jeu(dest.lat, dest.lon, centre.x, centre.y)
-		var km := pos.distance_to(cible) / 1000.0
+	var e := carte.route.suivante()
+	if not e.is_empty():
+		var fin: Dictionary = carte.route.etapes[-1]
+		var km := pos.distance_to(fin.p) / 1000.0
+		var nm := pos.distance_to(e.p) / Route.NM
 		var m: Dictionary = missions.en_cours
 		if m != _mission_suivie:
 			_mission_suivie = m
 			_dist_depart = maxf(km, 0.1)
 		var haut := 104.0 if not m.is_empty() else 70.0
 		_cadre(Rect2(x, y, l, haut))
-		var titre: String = m.titre if not m.is_empty() else "Destination : %s (%s)" % [dest.nom, dest.oaci]
+		var titre: String = m.titre if not m.is_empty() else "Vers %s" % (fin.ad.nom if not fin.ad.is_empty() else fin.nom)
 		_texte(Vector2(x + 16, y + 30), titre, 21, TEXTE)
 		var vitesse: float = avion.mesures.vitesse_kt
 		var minutes := km / (vitesse * 1.852) * 60.0 if vitesse > 20.0 else -1.0
-		var cap := carte.texte_destination(vitesse)
-		cap = cap.substr(cap.find(" km · ") + 6) if cap.find(" km · ") >= 0 else ""
-		cap = cap.substr(0, cap.find(" · ")) if cap.find(" · ") >= 0 else cap
+		var suite := "→ %s · %.1f NM · cap %03d° · %d ft" % [e.nom, nm, roundi(carte.route.cap_vers(pos, e.p)) % 360, roundi(e.alt_ft / 100.0) * 100]
 		if not m.is_empty():
 			draw_rect(Rect2(x + 16, y + 42, l - 32, 6), Color(0.3, 0.3, 0.33))
 			draw_rect(Rect2(x + 16, y + 42, (l - 32) * clampf(1.0 - km / _dist_depart, 0.0, 1.0), 6), ORANGE)
-			_texte(Vector2(x + 16, y + 72), "%.1f km · %s" % [km, cap], 19, PALE)
+			_texte(Vector2(x + 16, y + 72), suite, 19, PALE)
 			_droite(Vector2(x, y + 72), l - 16, missions.texte(), 19, ORANGE)
 			_texte(Vector2(x + 16, y + 96), "%d €" % m.paie, 19, ORANGE)
 			if minutes >= 0:
 				_droite(Vector2(x, y + 96), l - 16, "arrivée " + _heure_plus(minutes), 19, PALE)
 		else:
-			_texte(Vector2(x + 16, y + 58), "%.1f km · %s" % [km, cap], 19, PALE)
+			_texte(Vector2(x + 16, y + 58), suite, 19, PALE)
 			if minutes >= 0:
 				_droite(Vector2(x, y + 58), l - 16, "arrivée " + _heure_plus(minutes), 19, ORANGE)
 		y += haut + 8
-		_etiquette(dest, cible, km)
+		if commandes.etiquette:
+			_etiquette(e, nm)
 	_meteo_ligne(y)
 
 
@@ -109,19 +110,20 @@ func _meteo_ligne(y: float) -> void:
 		x += _police.get_string_size(mo[0], HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 
 
-## Étiquette au-dessus de l'aérodrome de destination, à sa place dans le décor.
-func _etiquette(dest: Dictionary, cible: Vector2, km: float) -> void:
+## Étiquette au-dessus de l'étape suivante, à sa place dans le décor (désactivable dans le menu).
+func _etiquette(e: Dictionary, nm: float) -> void:
 	var cam := monde.get_camera_3d()
 	if cam == null:
 		return
-	var p := Vector3(cible.x, float(dest.get("altitude_m", 0.0)), cible.y)
+	var y: float = float(e.ad.altitude_m) if not e.ad.is_empty() else (hauteur.call(Vector3(e.p.x, 0, e.p.y)) if hauteur.is_valid() else 0.0)
+	var p := Vector3(e.p.x, y, e.p.y)
 	if cam.is_position_behind(p):
 		return
-	var e := cam.unproject_position(p) * reduction
-	var t := "%s · %.1f km" % [dest.oaci, km]
+	var ecran := cam.unproject_position(p) * reduction
+	var t := "%s · %.1f NM" % [e.ad.get("oaci", e.nom), nm]
 	var w := _police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20
-	var haut := Vector2(clampf(e.x, w / 2 + 4, size.x - w / 2 - 4), maxf(e.y - 60, 180))
-	draw_line(haut, e, ORANGE, 2.0)
+	var haut := Vector2(clampf(ecran.x, w / 2 + 4, size.x - w / 2 - 4), maxf(ecran.y - 60, 180))
+	draw_line(haut, ecran, ORANGE, 2.0)
 	draw_rect(Rect2(haut.x - w / 2, haut.y - 30, w, 30), Color(0.15, 0.15, 0.17, 0.85))
 	_texte(Vector2(haut.x - w / 2 + 10, haut.y - 9), t, 18, ORANGE)
 

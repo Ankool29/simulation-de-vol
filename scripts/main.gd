@@ -23,6 +23,7 @@ var _depart_pos := Vector3.ZERO
 var _attente_depart := false
 var _attente_temps := 0.0
 var _ecran_chargement: Control
+var _carnet: Carnet
 var _minuteur_station := 0.0
 var _camera: CameraLibre
 var _avion: Avion
@@ -117,7 +118,11 @@ func _process(delta: float) -> void:
 				dest += " · " + mission
 			if dest != "":
 				_info.text += "\n" + dest
-			_commandes.bloque = _carte_nav.plein or (_missions != null and _missions.ouvert) or (_liste != null and _liste.ouvert)
+			_commandes.bloque = _carte_nav.plein or (_missions != null and _missions.ouvert) or (_liste != null and _liste.ouvert) or (_carnet != null and _carnet.ouvert)
+			if not _avion.gele:
+				var consigne := _carte_nav.route.avancer(Vector2(_avion.global_position.x, _avion.global_position.z), _avion.mesures.vitesse_kt)
+				if consigne != "":
+					_annoncer(consigne, 6.0)
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -298,7 +303,12 @@ func _preparer_avion() -> void:
 	_calque.add_child(_missions)
 	_missions.annonce.connect(_annoncer)
 	_missions.arrivee.connect(_fixer_depart)
+	_carte_nav.route.croisiere_ft = float(_reglages.get("navigation", {}).get("croisiere_ft", 2500))
+	_carnet = Carnet.new()
+	_carnet.route = _carte_nav.route
+	_calque.add_child(_carnet)
 	_bandeau = Bandeau.new()
+	_bandeau.hauteur = func(q: Vector3) -> float: return _terrain.hauteur_lisse(q)
 	_bandeau.avion = _avion
 	_bandeau.missions = _missions
 	_bandeau.carte = _carte_nav
@@ -358,6 +368,9 @@ func _action(nom: String) -> void:
 			_carte_nav.visible = not _commandes.masque
 		"missions":
 			_missions.ouvrir(true)
+		"carnet":
+			_carnet.vitesse_kt = 150.0 if _avion.bimoteur else 95.0
+			_carnet.ouvrir(true)
 		"avion":
 			if _avion.mesures.au_sol:
 				_annoncer("Avion : " + _avion.avion_suivant(), 2.0)
@@ -444,6 +457,8 @@ func _depart_pret() -> void:
 			for ad in _aerodromes:
 				if ad.oaci == _reprise.destination:
 					_carte_nav.destination = ad
+		if _reprise.has("route"):
+			_carte_nav.route.restaurer(_reprise.route, _carte_nav.vent_dir)
 		_reprise = {}
 	_camera_avion.placer()
 	_mode_libre(_commandes.mode_libre)
@@ -478,6 +493,8 @@ func _meteo_changee() -> void:
 	_ambiance.couverture = maxi
 	RenderingServer.global_shader_parameter_set("couverture", maxi)
 	RenderingServer.global_shader_parameter_set("vent_kt", float(e.vent_kt))
+	if _carte_nav:
+		_carte_nav.vent_dir = float(e.vent_dir)
 	_ambiance._appliquer()
 	_pluie.intensite = e.pluie
 	var d := deg_to_rad(float(e.vent_dir))
@@ -598,7 +615,7 @@ func _sauver(cle: String) -> void:
 			dmin = d
 			lieu = v.n
 	var e := {"avion": _avion.etat_sauvegarde(), "mission": _missions.etat(),
-		"destination": _carte_nav.destination.get("oaci", ""), "heure": _ambiance.mode, "meteo": _meteo.mode,
+		"destination": _carte_nav.destination.get("oaci", ""), "route": _carte_nav.route.etat(), "heure": _ambiance.mode, "meteo": _meteo.mode,
 		"titre": "%s · %d ft · %s" % [lieu if dmin < 8000 else "en vol", roundi(_avion.mesures.altitude_ft), Time.get_datetime_string_from_system(false, true).substr(5, 11).replace("T", " ")]}
 	var tout := _sauvegardes()
 	tout[cle] = e
