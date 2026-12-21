@@ -66,15 +66,14 @@ func _draw() -> void:
 		if not m.is_empty():
 			draw_rect(Rect2(x + 16, y + 42, l - 32, 6), Color(0.3, 0.3, 0.33))
 			draw_rect(Rect2(x + 16, y + 42, (l - 32) * clampf(1.0 - km / _dist_depart, 0.0, 1.0), 6), ORANGE)
-			_texte(Vector2(x + 16, y + 72), suite, 19, PALE)
-			_droite(Vector2(x, y + 72), l - 16, missions.texte(), 19, ORANGE)
+			_texte(Vector2(x + 16, y + 72), suite, 19, PALE)  # ligne entière : rien à droite
 			_texte(Vector2(x + 16, y + 96), "%d €" % m.paie, 19, ORANGE)
-			if minutes >= 0:
-				_droite(Vector2(x, y + 96), l - 16, "arrivée " + _heure_plus(minutes), 19, PALE)
+			var fin_txt := missions.texte() + ("  ·  arrivée " + _heure_plus(minutes) if minutes >= 0 else "")
+			_droite(Vector2(x, y + 96), l - 16, fin_txt, 19, ORANGE)
 		else:
 			_texte(Vector2(x + 16, y + 58), suite, 19, PALE)
 			if minutes >= 0:
-				_droite(Vector2(x, y + 58), l - 16, "arrivée " + _heure_plus(minutes), 19, ORANGE)
+				_droite(Vector2(x, y + 30), l - 16, "arrivée " + _heure_plus(minutes), 19, ORANGE)
 		y += haut + 8
 		if commandes.etiquette:
 			_etiquette(e, nm)
