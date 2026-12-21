@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -16,5 +16,5 @@
   "apercu_pts": 65,
   "apercu_px": 128,
   "revision": 6,
-  "nouveaux_seulement": true
+  "nouveaux_seulement": false
 }

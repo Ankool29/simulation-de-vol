@@ -56,6 +56,8 @@
   },
   "rendu": {
     "reduction": 2,
+    "paliers": 28,
+    "contour": 0.55,
     "fov_portrait_largeur": 62
   },
   "meteo": {

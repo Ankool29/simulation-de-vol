@@ -56,6 +56,7 @@ func _ready() -> void:
 	_monde.msaa_3d = Viewport.MSAA_DISABLED
 	cadre.add_child(_monde)
 	_decor()
+	_style_pixel(cadre)
 	get_window().size_changed.connect(_orientation)
 	_calque = CanvasLayer.new()
 	add_child(_calque)
@@ -122,6 +123,28 @@ func _process(delta: float) -> void:
 		var ecran := _calque.get_viewport().get_visible_rect().size
 		_bulle.reset_size()
 		_bulle.position = Vector2((ecran.x - _bulle.size.x) / 2, 180 if _bandeau else ecran.y - 190)
+
+
+## Style pixel (reglages.rendu) : couleurs en paliers sur l'image du monde, liseré sombre des silhouettes.
+func _style_pixel(cadre: SubViewportContainer) -> void:
+	var r: Dictionary = _reglages.rendu
+	if float(r.get("paliers", 0)) > 0.0:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/paliers.gdshader")
+		m.set_shader_parameter("paliers", float(r.paliers))
+		cadre.material = m
+	if float(r.get("contour", 0)) > 0.0:
+		var q := QuadMesh.new()
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/contour.gdshader")
+		m.set_shader_parameter("force", float(r.contour))
+		m.render_priority = -100  # avant les nuages et la pluie
+		q.material = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.custom_aabb = AABB(Vector3(-1e6, -1e5, -1e6), Vector3(2e6, 2e5, 2e6))  # jamais écarté (le monde s'étend loin de l'origine)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_monde.add_child(mi)
 
 
 func _decor() -> void:

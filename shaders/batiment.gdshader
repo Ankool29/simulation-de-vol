@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform vec3 mur_clair : source_color = vec3(0.90, 0.88, 0.83);
-uniform vec3 mur_ocre : source_color = vec3(0.80, 0.73, 0.62);
+uniform vec3 mur_ocre : source_color = vec3(0.60, 0.58, 0.54);  // granit
 uniform vec3 vitre : source_color = vec3(0.14, 0.17, 0.21);
 uniform float pas_etage = 3.0;
 uniform float pas_fenetre = 3.2;

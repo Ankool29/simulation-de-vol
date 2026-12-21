@@ -71,22 +71,30 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 			add_child(mm)
 
 
+# types d'arbres des données (octet 8) : modèle, largeur / hauteur, teinte sombre, teinte claire (selon la nuance)
+const ARBRES := [["feuillu", 0.7, Color(0.2, 0.3, 0.14), Color(0.28, 0.38, 0.18)], ["conifere", 0.45, Color(0.13, 0.22, 0.13), Color(0.18, 0.28, 0.13)],
+	["hetre", 0.55, Color(0.25, 0.36, 0.15), Color(0.33, 0.44, 0.19)], ["saule", 0.85, Color(0.36, 0.42, 0.27), Color(0.45, 0.5, 0.33)],
+	["arbuste", 1.0, Color(0.2, 0.29, 0.13), Color(0.27, 0.36, 0.16)], ["pin", 0.55, Color(0.12, 0.2, 0.12), Color(0.17, 0.26, 0.14)]]
+
+
 ## Arbres compacts (10 octets : x, z, y en dm, hauteur /5 m, lacet /256, type, nuance) -> tampons MultiMesh par type.
 func _arbres_compacts(chemin: String) -> Dictionary:
-	var sortie := {"feuillu": PackedFloat32Array(), "conifere": PackedFloat32Array()}
+	var sortie := {}
+	for t in ARBRES:
+		sortie[t[0]] = PackedFloat32Array()
 	if not FileAccess.file_exists(chemin):
 		return sortie
 	var o := FileAccess.get_file_as_bytes(chemin)
 	for k in range(0, o.size() - 9, 10):
-		var conif := o.decode_u8(k + 8) == 1
+		var t: Array = ARBRES[mini(o.decode_u8(k + 8), ARBRES.size() - 1)]
 		var h := o.decode_u8(k + 6) / 5.0
-		var l := h * (0.45 if conif else 0.7)
+		var l: float = h * t[1]
 		var a := o.decode_u8(k + 7) / 256.0 * TAU
 		var n := o.decode_u8(k + 9) / 255.0
 		var c := cos(a)
 		var s := sin(a)
-		var vert := Color(0.13 + 0.05 * n, 0.22 + 0.06 * n, 0.13) if conif else Color(0.2 + 0.08 * n, 0.3 + 0.08 * n, 0.14 + 0.04 * n)
-		sortie["conifere" if conif else "feuillu"].append_array(PackedFloat32Array([
+		var vert: Color = t[2].lerp(t[3], n)
+		sortie[t[0]].append_array(PackedFloat32Array([
 			c * l, 0.0, s * l, o.decode_s16(k) / 10.0,
 			0.0, h, 0.0, o.decode_s16(k + 4) / 10.0,
 			-s * l, 0.0, c * l, o.decode_s16(k + 2) / 10.0,
@@ -155,6 +163,18 @@ static func prechauffer() -> void:
 		"conifere": [d._arbre([[d._cyl(0.0, 0.5, 0.85, 5), d._en(0.575)]], null, mat_feuillage, mat_tronc),
 			d._arbre([[d._cyl(0.0, 0.5, 0.42, 7), d._en(0.36)], [d._cyl(0.0, 0.38, 0.38, 7), d._en(0.6)], [d._cyl(0.0, 0.25, 0.34, 7), d._en(0.83)]],
 				d._cyl(0.02, 0.035, 0.3, 5), mat_feuillage, mat_tronc)],
+		"hetre": [d._arbre([[d._sphere(0.5, 0.78, 6, 3), d._en(0.6)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._sphere(0.42, 0.62, 8, 4), d._en(0.66)], [d._sphere(0.3, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.12, 0.4, -0.08))]],
+				d._cyl(0.022, 0.04, 0.4, 5), mat_feuillage, mat_tronc)],
+		"saule": [d._arbre([[d._sphere(0.5, 0.75, 6, 3), d._en(0.5)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._sphere(0.5, 0.7, 9, 4), d._en(0.55)], [d._cyl(0.42, 0.5, 0.3, 9), d._en(0.32)]],
+				d._cyl(0.04, 0.06, 0.3, 5), mat_feuillage, mat_tronc)],
+		"arbuste": [d._arbre([[d._sphere(0.5, 0.9, 6, 3), d._en(0.45)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._sphere(0.4, 0.75, 7, 4), d._en(0.42)], [d._sphere(0.32, 0.6, 7, 4), Transform3D(Basis(), Vector3(0.2, 0.34, 0.05))],
+				[d._sphere(0.3, 0.55, 7, 4), Transform3D(Basis(), Vector3(-0.2, 0.32, -0.04))]], null, mat_feuillage, mat_tronc)],
+		"pin": [d._arbre([[d._sphere(0.5, 0.32, 6, 3), d._en(0.82)], [d._cyl(0.03, 0.04, 0.68, 4), d._en(0.34)]], null, mat_feuillage, mat_tronc),
+			d._arbre([[d._sphere(0.4, 0.26, 8, 3), d._en(0.84)], [d._sphere(0.3, 0.22, 7, 3), Transform3D(Basis(), Vector3(0.22, 0.78, 0.1))],
+				[d._sphere(0.28, 0.2, 7, 3), Transform3D(Basis(), Vector3(-0.2, 0.8, -0.12))]], d._cyl(0.025, 0.04, 0.8, 5), mat_feuillage, mat_tronc)],
 	}
 	_modeles.reperes = {}
 	for t in d._couleurs:

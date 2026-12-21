@@ -13,7 +13,7 @@ Archive :
 - batiments/b_i_j.glb : bâtiments de la tuile, sommets relatifs au centre de la tuile ; COLOR_0 = couleur du toit,
   alpha = teinte de mur (0-127) + 128 si industriel ; TEXCOORD_0 des murs = (m le long du mur, m au-dessus du sol), toits v = -1
 - arbres/a_si_sj.bin : arbres compacts par sous-tuile, 10 octets : x, z, y en dm (int16, relatifs au centre
-  de la sous-tuile), hauteur en 0,2 m, lacet /256 tour, type (0 feuillu, 1 conifère), nuance (uint8)
+  de la sous-tuile), hauteur en 0,2 m, lacet /256 tour, type (0 chêne, 1 conifère, 2 hêtre, 3 saule, 4 arbuste de haie, 5 pin), nuance (uint8)
 - reperes/<type>.bin : tampon MultiMesh (12 floats), coordonnées du jeu
 - routes.bin : chaussées en relief (float32 à la suite, par route : n, largeur m, classe 1-5, puis n × (x, y, z) du jeu,
   un point tous les ~10 m ; classe = importance BD TOPO, 1 autoroute/voie rapide ... 5 petite route)
@@ -41,7 +41,7 @@ import mapbox_earcut as earcut
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
-from shapely.geometry import Point, Polygon, shape
+from shapely.geometry import LineString, Point, Polygon, shape
 from shapely.prepared import prep
 
 WMS = "https://data.geopf.fr/wms-r/wms"
@@ -178,6 +178,9 @@ class Zone:
     def uv(self, x, y):
         return x - self.x0, self.y0 - y
 
+    def lambert(self, u, v):
+        return u + self.x0, self.y0 - v
+
     def altitude(self, u, v):
         u = min(max(u, 0.0), self.T - 0.01)
         v = min(max(v, 0.0), self.T - 0.01)
@@ -249,33 +252,73 @@ class Maillage:
         self.uv += [u, v]
         return len(self.pos) // 3 - 1
 
-    def mur(self, a, b, bas, haut, sol, couleur):
+    def mur(self, a, b, bas, haut, sol, couleur, fenetres=True):
         long = math.hypot(b[0] - a[0], b[1] - a[1])
-        k = [self.sommet(a[0], bas, a[1], couleur, 0.0, bas - sol), self.sommet(b[0], bas, b[1], couleur, long, bas - sol),
-             self.sommet(b[0], haut, b[1], couleur, long, haut - sol), self.sommet(a[0], haut, a[1], couleur, 0.0, haut - sol)]
+        vb, vh = (bas - sol, haut - sol) if fenetres else (-1.0, -1.0)  # v < 0 : mur plein (cheminée, église)
+        k = [self.sommet(a[0], bas, a[1], couleur, 0.0, vb), self.sommet(b[0], bas, b[1], couleur, long, vb),
+             self.sommet(b[0], haut, b[1], couleur, long, vh), self.sommet(a[0], haut, a[1], couleur, 0.0, vh)]
         self.idx += [k[0], k[1], k[2], k[0], k[2], k[3]]
 
 
-def maison(m, coins, base, gouttiere, sol, couleur):
-    """Rectangle (4 coins) : murs, deux pignons, deux pans de toit ; faîtage dans la longueur."""
+def boite(m, cx, cz, cote, bas, haut, sol, couleur):
+    """Petit volume plein (cheminée, tour) : quatre murs sans fenêtres et un dessus plat."""
+    h = cote / 2
+    p = [(cx - h, cz - h), (cx + h, cz - h), (cx + h, cz + h), (cx - h, cz + h)]
+    for k in range(4):
+        m.mur(p[k], p[(k + 1) % 4], bas, haut, sol, couleur, False)
+    toit_plat(m, [p], haut, couleur)
+    return p
+
+
+def maison(m, coins, base, gouttiere, sol, couleur, cheminees=0, fenetres=True):
+    """Rectangle (4 coins) : murs, deux pignons, deux pans de toit ; faîtage dans la longueur ; cheminées sur les pignons."""
     a, b, c, d = coins
     if math.dist(a, b) < math.dist(b, c):
         a, b, c, d = b, c, d, a  # a-b = grand côté
     largeur = math.dist(b, c)
+    if math.dist(a, b) > 2.0 * largeur:  # longère : basse et allongée
+        gouttiere = min(gouttiere, sol + 4.0)
     faite = gouttiere + 0.42 * largeur  # pente d'environ 40°
     r0 = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
     r1 = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
     for p, q in ((a, b), (b, c), (c, d), (d, a)):
-        m.mur(p, q, base, gouttiere, sol, couleur)
+        m.mur(p, q, base, gouttiere, sol, couleur, fenetres)
+    vg, vf = (gouttiere - sol, faite - sol) if fenetres else (-1.0, -1.0)
     for p, q, r in ((b, c, r1), (d, a, r0)):  # pignons
-        k = [m.sommet(p[0], gouttiere, p[1], couleur, 0.0, gouttiere - sol),
-             m.sommet(q[0], gouttiere, q[1], couleur, largeur, gouttiere - sol),
-             m.sommet(r[0], faite, r[1], couleur, largeur / 2, faite - sol)]
+        k = [m.sommet(p[0], gouttiere, p[1], couleur, 0.0, vg),
+             m.sommet(q[0], gouttiere, q[1], couleur, largeur, vg),
+             m.sommet(r[0], faite, r[1], couleur, largeur / 2, vf)]
         m.idx += k
     for p, q, s, t in ((a, b, r1, r0), (d, c, r1, r0)):  # pans
         k = [m.sommet(p[0], gouttiere, p[1], couleur), m.sommet(q[0], gouttiere, q[1], couleur),
              m.sommet(s[0], faite, s[1], couleur), m.sommet(t[0], faite, t[1], couleur)]
         m.idx += [k[0], k[1], k[2], k[0], k[2], k[3]]
+    r0 = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
+    r1 = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+    long = math.dist(r0, r1)
+    for k, (p, q) in enumerate(((r0, r1), (r1, r0))[:cheminees]):
+        t = 0.5 / long  # un peu en retrait du pignon
+        boite(m, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, 0.7, faite - 1.0, faite + 0.9, sol, couleur)
+    return a, b, c, d, gouttiere, faite
+
+
+def eglise(m, coins, sol, h, couleur):
+    """Nef à toit pentu et clocher carré à flèche de pierre sur un petit côté."""
+    gouttiere = sol + max(6.0, min(h * 0.55, 12.0))
+    a, b, c, d, gouttiere, faite = maison(m, coins, sol - 1.0, gouttiere, sol, couleur, 0, False)
+    largeur = math.dist(b, c)
+    cote = max(3.5, min(largeur * 0.6, 7.0))
+    r0 = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2)
+    r1 = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+    t = cote / 2 / max(math.dist(r0, r1), 1.0)
+    cx, cz = r0[0] + (r1[0] - r0[0]) * t, r0[1] + (r1[1] - r0[1]) * t
+    haut = max(faite + 4.0, sol + min(max(h, 15.0), 35.0) * 0.7)
+    p = boite(m, cx, cz, cote, sol - 1.0, haut, sol, couleur)
+    pointe = m.sommet(cx, haut + cote * 2.4, cz, couleur)
+    for k in range(4):
+        q0, q1 = p[k], p[(k + 1) % 4]
+        m.idx += [m.sommet(q0[0], haut, q0[1], couleur), m.sommet(q1[0], haut, q1[1], couleur), pointe]
+    return haut + cote * 2.4
 
 
 def toit_plat(m, anneaux_locaux, haut, couleur):
@@ -292,7 +335,8 @@ def toit_plat(m, anneaux_locaux, haut, couleur):
 def batiments(zone, z):
     entites = wfs("BDTOPO_V3:batiment", zone.bbox)
     par_tuile = defaultdict(Maillage)
-    natures, usages, sans_hauteur, maisons = Counter(), Counter(), 0, 0
+    natures, usages, sans_hauteur, maisons, eglises = Counter(), Counter(), 0, 0, 0
+    zone.eglises = []
     rnd = random.Random(2)
     for f in entites:
         p = f.get("properties") or {}
@@ -319,14 +363,25 @@ def batiments(zone, z):
             sol = min(zone.altitude(u, v) for u, v in uvs[0])
             base, haut = sol - 1.0, sol + h
             r, g, b = zone.couleur_photo(cu, cv)
-            couleur = [r, g, b, rnd.randrange(128) + (128 if industriel else 0)]
+            eglise_ici = "glise" in (nature or "") or "hapelle" in (nature or "")
+            if not industriel and not (r > g + 12 and r > b + 25):  # ardoise, sauf toit de tuiles visible sur la photo
+                n = rnd.randint(-6, 6)
+                r, g, b = 58 + n, 62 + n, 72 + n
+            couleur = [r, g, b, (120 + rnd.randrange(8)) if eglise_ici else rnd.randrange(128) + (128 if industriel else 0)]
             locaux = [[(u - ou, v - ov) for u, v in a] for a in uvs]
             m = par_tuile[(i, j)]
+            if eglise_ici:
+                rect = Polygon(locaux[0]).minimum_rotated_rectangle
+                if rect.area > 30:
+                    eglise(m, list(rect.exterior.coords)[:4], sol, h, couleur)
+                    eglises += 1
+                    zone.eglises.append(zone.lambert(cu, cv))
+                    continue
             if residentiel and len(locaux) == 1:
                 emprise = Polygon(locaux[0])
                 rect = emprise.minimum_rotated_rectangle
                 if 20 < emprise.area < 250 and rect.area > 0 and emprise.area / rect.area > 0.85:
-                    maison(m, list(rect.exterior.coords)[:4], base, haut, sol, couleur)
+                    maison(m, list(rect.exterior.coords)[:4], base, haut, sol, couleur, rnd.choice((0, 1, 1, 2)))
                     maisons += 1
                     continue
             for a in locaux:
@@ -337,22 +392,59 @@ def batiments(zone, z):
     for (i, j), m in par_tuile.items():
         z.writestr(f"batiments/b_{i}_{j}.glb", glb(m.pos, m.col, m.uv, m.idx))
         total += len(m.pos) // 3
-    print(f"bâtiments : {len(entites)} ({sans_hauteur} sans hauteur, {maisons} toits à deux pans), {total} sommets ; "
+    print(f"bâtiments : {len(entites)} ({sans_hauteur} sans hauteur, {maisons} toits à deux pans, {eglises} églises), {total} sommets ; "
           f"natures {natures.most_common(5)} ; usages {usages.most_common(6)}")
     return len(entites)
 
 
+# types d'arbres : (code, hauteur min, max, largeur / hauteur)
+ARBRES = {"chene": (0, 10, 18), "conifere": (1, 15, 25), "hetre": (2, 15, 24), "saule": (3, 6, 11), "arbuste": (4, 3, 6), "pin": (5, 12, 20)}
+
+
 def arbres(zone, z):
+    """Bois et forêts (densité arbres_m2), haies du bocage (BD Haie, un arbre tous les 5-9 m), saules le long des cours d'eau."""
     entites = wfs("BDTOPO_V3:zone_de_vegetation", zone.bbox)
+    haies = wfs("BDTOPO_V3:haie", zone.bbox)
     natures = Counter((f.get("properties") or {}).get("nature") for f in entites)
-    print(f"végétation : {len(entites)} zones ; natures {natures.most_common(12)}")
+    print(f"végétation : {len(entites)} zones ; natures {natures.most_common(12)} ; haies linéaires {len(haies)}")
     rnd = random.Random(1)
     densite = zone.cfg["arbres_m2"]
     ns = zone.nt * zone.cfg["sous_tuiles"]
-    par_tuile = defaultdict(lambda: {"feuillu": [], "conifere": []})
+    cote = zone.T / ns
+    par_tuile = defaultdict(lambda: {"bois": [], "lignes": []})
+    comptes = Counter()
+
+    def poser(x, y, t, liste):
+        u, v = zone.uv(x, y)
+        if not (0 <= u < zone.T and 0 <= v < zone.T):
+            return
+        si, sj = min(int(u / cote), ns - 1), min(int(v / cote), ns - 1)
+        ou, ov = (si + 0.5) * cote, (sj + 0.5) * cote
+        code, h0, h1 = ARBRES[t]
+        sol = zone.altitude(u, v) - 0.5
+        par_tuile[(si, sj)][liste].append(
+            struct.pack("<hhhBBBB", round((u - ou) * 10), round((v - ov) * 10), max(-32768, min(32767, round(sol * 10))),
+                        min(round(rnd.uniform(h0, h1) * 5), 255), rnd.randrange(256), code, rnd.randrange(256)))
+        comptes[t] += 1
+
+    def le_long(geom, pas0, pas1, ecart):
+        for l in lignes(geom):
+            try:
+                ligne = LineString([(p[0], p[1]) for p in l])
+            except Exception:
+                continue
+            d = rnd.uniform(0, pas0)
+            while d < ligne.length:
+                a, b = ligne.interpolate(d), ligne.interpolate(min(d + 1.0, ligne.length))
+                dx, dy = b.x - a.x, b.y - a.y
+                n = math.hypot(dx, dy) or 1.0
+                e = rnd.uniform(-ecart, ecart)
+                yield a.x - dy / n * e, a.y + dx / n * e
+                d += rnd.uniform(pas0, pas1)
+
     for f in entites:
         nature = ((f.get("properties") or {}).get("nature") or "").lower()
-        if not any(m in nature for m in ("forêt", "foret", "bois", "haie", "peupleraie")):
+        if not any(m in nature for m in ("forêt", "foret", "bois", "haie", "peupleraie")) or ("haie" in nature and haies):
             continue
         part_conif = 1.0 if "conif" in nature else 0.5 if "mixte" in nature else 0.0
         try:
@@ -371,32 +463,27 @@ def arbres(zone, z):
             if not gp.contains(Point(x, y)):
                 continue
             nombre -= 1
-            u, v = zone.uv(x, y)
-            if not (0 <= u < zone.T and 0 <= v < zone.T):
-                continue
-            cote = zone.T / ns
-            si, sj = min(int(u / cote), ns - 1), min(int(v / cote), ns - 1)
-            ou, ov = (si + 0.5) * cote, (sj + 0.5) * cote
-            conif = rnd.random() < part_conif
-            h = rnd.uniform(15, 25) if conif else rnd.uniform(10, 20)
-            l = h * (0.45 if conif else 0.7)
-            sol = zone.altitude(u, v) - 0.5
-            if conif:
-                c = (rnd.uniform(0.13, 0.18), rnd.uniform(0.22, 0.30), rnd.uniform(0.12, 0.17))
+            if rnd.random() < part_conif:
+                t = "pin" if rnd.random() < 0.5 else "conifere"
             else:
-                c = (rnd.uniform(0.18, 0.30), rnd.uniform(0.28, 0.40), rnd.uniform(0.12, 0.20))
-            par_tuile[(si, sj)]["conifere" if conif else "feuillu"].append(
-                struct.pack("<hhhBBBB", round((u - ou) * 10), round((v - ov) * 10), max(-32768, min(32767, round(sol * 10))),
-                            min(round(h * 5), 255), rnd.randrange(256), 1 if conif else 0, rnd.randrange(256)))
+                t = "hetre" if rnd.random() < 0.35 else "chene"
+            poser(x, y, t, "bois")
+    for f in haies:
+        for x, y in le_long(f.get("geometry"), 5.0, 9.0, 0.8):
+            r = rnd.random()
+            poser(x, y, "arbuste" if r < 0.55 else "chene" if r < 0.9 else "hetre", "lignes")
+    for f in wfs("BDTOPO_V3:troncon_hydrographique", zone.bbox):
+        for x, y in le_long(f.get("geometry"), 20.0, 45.0, 7.0):
+            poser(x, y, "saule", "lignes")
     total, plafond = 0, zone.cfg["arbres_max_sous_tuile"]
-    for (si, sj), types in par_tuile.items():
-        liste = types["feuillu"] + types["conifere"]
-        if len(liste) > plafond:
-            liste = rnd.sample(liste, plafond)
+    for (si, sj), listes in par_tuile.items():
+        liste = listes["lignes"][:plafond]  # haies et berges d'abord, bois complétés au hasard
+        reste = plafond - len(liste)
+        liste += listes["bois"] if len(listes["bois"]) <= reste else rnd.sample(listes["bois"], reste)
         if liste:
             z.writestr(f"arbres/a_{si}_{sj}.bin", b"".join(liste))
             total += len(liste)
-    print(f"arbres : {total}")
+    print(f"arbres : {total} ; {dict(comptes)}")
     return total
 
 
@@ -424,6 +511,8 @@ def reperes(zone, z):
         nature = (p.get("nature") or "")
         natures[nature] += 1
         t = next((v for k, v in types.items() if k in nature.lower()), None)
+        if t == "clocher" and (c := centre(f)) and any(math.dist(c[:2], e) < 40 for e in getattr(zone, "eglises", [])):
+            continue
         c = centre(f)
         if not t or not c:
             continue
@@ -480,19 +569,20 @@ def reperes(zone, z):
 
 # Carte du sol : aplats (palette), une image par tuile. Ordre de dessin = ordre de priorité.
 PALETTE = {
-    "prairie": (88, 112, 64), "prairie2": (100, 124, 70), "cereales": (150, 140, 92), "mais": (122, 132, 72),
+    "prairie": (88, 112, 64), "prairie2": (100, 124, 70), "fourrage": (112, 130, 68), "cereales": (150, 140, 92),
+    "ble": (162, 146, 88), "orge": (170, 158, 108), "mais": (122, 132, 72),
     "colza": (150, 150, 82), "cultures": (132, 116, 86), "verger": (92, 118, 66), "lande": (104, 102, 72),
     "feuillus": (52, 74, 44), "coniferes": (40, 60, 42), "haie": (50, 70, 42), "eau": (56, 78, 96),
     "mer": (44, 64, 86), "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
     "chemin": (122, 112, 88), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
     "ballast": (112, 104, 96), "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
 }
-RPG_COULEUR = {1: "cereales", 2: "mais", 3: "cereales", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
-               8: "cultures", 15: "cultures", 16: "prairie2", 17: "lande", 18: "prairie", 19: "prairie2",
+RPG_COULEUR = {1: "ble", 2: "mais", 3: "orge", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
+               8: "cultures", 15: "cultures", 16: "fourrage", 17: "lande", 18: "prairie", 19: "prairie2",
                20: "verger", 21: "verger", 22: "verger", 23: "verger", 24: "cultures", 25: "cultures", 28: "cultures"}
 
 
-SILLONS = ("cereales", "mais", "colza", "cultures")
+SILLONS = ("cereales", "ble", "orge", "mais", "colza", "cultures")
 
 
 def _palette():
@@ -500,7 +590,7 @@ def _palette():
     couleurs, index = [], {}
     for nom, (r, g, b) in PALETTE.items():
         index[nom] = len(couleurs)
-        for d in (0, 9, -9):
+        for d in (0, 13, -12):
             couleurs.append((max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)), 255))
     for nom in SILLONS:
         for k in range(8):
@@ -595,6 +685,8 @@ def sol(zone, z):
             "verger" if ("verger" in n or "vigne" in n) else "feuillus" if ("forêt" in n or "bois" in n or "peupleraie" in n) else None
         if c:
             poly(f.get("geometry"), c)
+    for f in wfs("BDTOPO_V3:haie", zone.bbox):  # bocage : liseré sombre des haies (talus), visible de loin
+        ligne(f.get("geometry"), "haie", 2)
     for f in wfs("BDTOPO_V3:surface_hydrographique", zone.bbox):
         poly(f.get("geometry"), "eau")
     for f in wfs("BDTOPO_V3:zone_d_estran", zone.bbox):
