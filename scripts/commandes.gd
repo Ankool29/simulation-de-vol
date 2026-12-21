@@ -28,8 +28,8 @@ var menu_ouvert := false
 var masque := false  # « Masquer » : seulement instruments et commandes de vol
 var fps := false
 var qualite_auto := true
-const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "mini", "livree", "fps", "qualite", "fermer_menu"]
-const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "pal_g", "freins", "pal_d"]
+const MENU := ["missions", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "avion", "mini", "livree", "fps", "qualite", "fermer_menu"]
+const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "train", "pal_g", "freins", "pal_d"]
 var _trim_texte := Vector2.ZERO
 
 
@@ -52,7 +52,7 @@ func _disposer() -> void:
 		_zones = {
 			"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
 			"trim_haut": Rect2(20, t.y - 640, 110, 56), "trim_bas": Rect2(150, t.y - 640, 110, 56),
-			"gaz": Rect2(t.x - 115, t.y - 620, 100, 360), "volets": Rect2(t.x - 175, t.y - 712, 160, 56),
+			"gaz": Rect2(t.x - 115, t.y - 620, 100, 360), "volets": Rect2(t.x - 175, t.y - 712, 160, 56), "train": Rect2(t.x - 175, t.y - 776, 160, 56),
 			"pal_g": Rect2(t.x - 445, t.y - 300, 90, 64), "freins": Rect2(t.x - 345, t.y - 300, 120, 64),
 			"pal_d": Rect2(t.x - 215, t.y - 300, 90, 64),
 		}
@@ -64,7 +64,7 @@ func _disposer() -> void:
 		_zones = {
 			"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
 			"trim_haut": Rect2(390, t.y - 350, 120, 60), "trim_bas": Rect2(520, t.y - 350, 120, 60),
-			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 170, t.y - 560, 150, 56),
+			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 170, t.y - 560, 150, 56), "train": Rect2(t.x - 170, t.y - 624, 150, 56),
 			"pal_g": Rect2(390, t.y - 276, 110, 64), "freins": Rect2(t.x / 2 - 70, t.y - 276, 140, 64),
 			"pal_d": Rect2(t.x - 500, t.y - 276, 110, 64),
 		}
@@ -86,6 +86,8 @@ func _barre(r: Rect2) -> void:
 
 
 func _visible(nom: String) -> bool:
+	if nom == "train" and (avion == null or not avion.bimoteur):
+		return false
 	if menu_ouvert:
 		return nom in MENU
 	if nom in MENU:
@@ -158,7 +160,9 @@ func _appuyer(nom: String, p: Vector2) -> void:
 		"qualite":
 			qualite_auto = not qualite_auto
 			action.emit(nom)
-		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre":
+		"train":
+			avion.commandes.train = 0.0 if avion.commandes.train > 0.5 else 1.0
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre", "avion":
 			if nom == "recommencer":
 				_cran_volets = 0
 			menu_ouvert = false
@@ -211,7 +215,8 @@ func _draw() -> void:
 			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non"),
 			"menu": "Menu", "masquer": "Afficher" if masque else "Masquer", "fps": "Images/s " + ("oui" if fps else "non"),
 			"qualite": "Qualité auto " + ("oui" if qualite_auto else "non"),
-			"fermer_menu": "Fermer", "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre"}[nom]
+			"fermer_menu": "Fermer", "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
+			"train": "Train " + ("sorti" if avion and avion.commandes.train > 0.5 else "rentré")}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre or menu_ouvert:
 		return

@@ -91,6 +91,8 @@ func _etiquette(police: Font, taille: int) -> Label:
 
 func _process(delta: float) -> void:
 	_qualite(delta)
+	if _avion and not _avion.gele:
+		_verifier_train(delta)
 	var cam := _monde.get_camera_3d()
 	if _camera and cam:
 		var foyer := _depart_pos if _attente_depart else cam.global_position
@@ -235,7 +237,7 @@ func _preparer_avion() -> void:
 	_avion = Avion.new()
 	_monde.add_child(_avion)
 	_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
-	if not _avion.preparer(_terrain, _reglages.avion):
+	if not _avion.preparer(_terrain, _reglages.avion, _reglages.get("avions", {})):
 		_annoncer("JSBSim n'a pas pu charger l'avion : caméra libre seulement.", 8.0)
 		_avion.queue_free()
 		_avion = null
@@ -330,6 +332,12 @@ func _action(nom: String) -> void:
 			_carte_nav.visible = not _commandes.masque
 		"missions":
 			_missions.ouvrir(true)
+		"avion":
+			if _avion.mesures.au_sol:
+				_annoncer("Avion : " + _avion.avion_suivant(), 2.0)
+				_camera_avion.placer()
+			else:
+				_annoncer("Changement d'avion au sol seulement", 2.0)
 		"livree":
 			_annoncer("Livrée : " + _avion.livree_suivante(), 1.5)
 		"mini":
@@ -440,6 +448,18 @@ func _annoncer(texte: String, duree: float) -> void:
 
 
 ## Qualité automatique : un cran de pixels en plus après 4 s sous 50 images/s, un cran de moins après 10 s au-dessus de 58.
+## Bimoteur : alerte si l'on descend près du sol, gaz réduits, train rentré.
+var _alerte_train := 0.0
+
+
+func _verifier_train(delta: float) -> void:
+	_alerte_train -= delta
+	var m := _avion.mesures
+	if _avion.bimoteur and m.train < 0.5 and not m.au_sol and m.hauteur_sol_ft < 600.0 and m.vario_ftmin < -200.0 and _avion.commandes.gaz < 0.4 and _alerte_train <= 0.0:
+		_annoncer("Train rentré !", 2.0)
+		_alerte_train = 5.0
+
+
 func _qualite(delta: float) -> void:
 	if _commandes == null or not _commandes.qualite_auto or _avion == null or _avion.gele:
 		return

@@ -17,6 +17,9 @@
     "altitude_min_sol": 20,
     "altitude_max": 8000
   },
+  "avions": {
+    "c310": {"hauteur_roues_ft": 3.4, "vitesse_mini_kt": 75, "taux_tangage": 6, "roulis_kp": 1.6, "regime_max": 2625, "passagers_max": 5}
+  },
   "avion": {
     "modele": "c172x",
     "frequence": 120,

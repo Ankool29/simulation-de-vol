@@ -140,10 +140,11 @@ func _proposer() -> void:
 	for k in 4:
 		var dest: Dictionary = dests[_rng.randi() % dests.size()]
 		var d := Geo.vers_jeu(dest.lat, dest.lon, centre.x, centre.y).distance_to(depart) / 1000.0
-		var m := {"dest": dest, "km": d, "delai_min": ceili(d / (95.0 * 1.852) * 60.0 * 1.3 + 6.0)}
+		var croisiere := 150.0 if avion.bimoteur else 95.0
+		var m := {"dest": dest, "km": d, "delai_min": ceili(d / (croisiere * 1.852) * 60.0 * 1.3 + 6.0)}
 		var tirage := _rng.randf()
 		if tirage < 0.5:
-			var n := _rng.randi_range(1, 3)
+			var n := _rng.randi_range(1, int(avion._reglages.get("passagers_max", 3)))
 			m.merge({"type": "passagers", "n": n, "motif": MOTIFS[_rng.randi() % MOTIFS.size()],
 					"titre": "%d passager%s → %s" % [n, "s" if n > 1 else "", dest.nom], "paie": roundi(120 + d * 11 + n * 45)})
 		elif tirage < 0.8 or phares.is_empty():
@@ -157,6 +158,8 @@ func _proposer() -> void:
 					"motif": "Photographier %s (passer à moins de 500 m), puis se poser" % nom,
 					"titre": "Photo → %s" % dest.nom, "paie": roundi(200 + d * 12)})
 			m.delai_min += 10
+		if avion.bimoteur:
+			m.paie = roundi(m.paie * 1.3)
 		_proposees.append(m)
 
 
@@ -170,7 +173,7 @@ func _accepter(m: Dictionary) -> void:
 	var pax := int(m.get("n", 0))
 	var p := 80.0 * KG_LBS
 	var bagages := float(m.get("kg", 0)) * KG_LBS
-	avion.charger([p if pax >= 3 else 0.0, p if pax >= 1 else 0.0, p if pax >= 2 else 0.0, minf(bagages, 120.0)]
+	avion.charger([p if pax >= 3 else 0.0, p if pax >= 1 else 0.0, p if pax >= 2 else 0.0, minf(bagages + maxf(pax - 3, 0) * p, 400.0)]
 			if m.type != "colis" else [0.0, maxf(bagages - 120.0, 0.0), 0.0, minf(bagages, 120.0)])
 	carte.destination = m.dest
 	ouvrir(false)

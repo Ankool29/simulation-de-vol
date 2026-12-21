@@ -46,7 +46,13 @@ func _draw() -> void:
 	var phase := "AU SOL" if m.au_sol else ("MONTÉE" if m.vario_ftmin > 300 else ("DESCENTE" if m.vario_ftmin < -300 else "PALIER"))
 	draw_rect(Rect2(x - 4, y + 8, 14 * phase.length() + 10, 28), Color(0.12, 0.25, 0.12))
 	_texte(Vector2(x, y + 30), phase, 22, VERT)
-	_texte(Vector2(x + 14 * phase.length() + 24, y + 30), "GAZ %d %% · VOLETS %d°" % [roundi(avion.commandes.gaz * 100), roundi(avion.commandes.volets * 30)], 20, VERT)
+	var ligne := "GAZ %d %% · VOLETS %d°" % [roundi(avion.commandes.gaz * 100), roundi(avion.commandes.volets * 30)]
+	var couleur := VERT
+	if avion.bimoteur:  # état du train : vert sorti, orange en mouvement, rentré
+		var t: float = m.train
+		ligne += " · TRAIN " + ("SORTI" if t > 0.99 else "RENTRÉ" if t < 0.01 else "…")
+		couleur = VERT if t > 0.99 else ORANGE if t > 0.01 else PALE
+	_texte(Vector2(x + 14 * phase.length() + 24, y + 30), ligne, 20, couleur)
 	var champs := [["%d" % roundi(m.vitesse_kt), "KT"], [_milliers(roundi(m.altitude_ft)), "FT"],
 		["%s%d" % ["▲" if m.vario_ftmin >= 0 else "▼", absi(roundi(m.vario_ftmin / 10.0) * 10)], "FT/MIN"], ["%03d°" % roundi(m.cap_deg), "CAP"]]
 	var pas := (r.end.x - x - 10) / champs.size()
@@ -56,7 +62,7 @@ func _draw() -> void:
 	var regime := clampf(m.regime / 2700.0, 0.0, 1.0)
 	for k in 10:
 		draw_rect(Rect2(x + k * 11, y + 102, 8, 10), ORANGE if k < roundi(regime * 10) else Color(0.25, 0.25, 0.28))
-	_texte(Vector2(x + 122, y + 113), "%s TR/MIN · SOL %d FT" % [_milliers(roundi(m.regime)), maxi(roundi(m.hauteur_sol_ft - 4.6), 0)], 16, PALE)
+	_texte(Vector2(x + 122, y + 113), "%s TR/MIN · SOL %d FT" % [_milliers(roundi(m.regime)) + (" / " + _milliers(roundi(m.regime2)) if avion.bimoteur else ""), maxi(roundi(m.hauteur_sol_ft - 4.6), 0)], 16, PALE)
 
 
 func _texte(p: Vector2, t: String, taille: int, couleur: Color) -> void:

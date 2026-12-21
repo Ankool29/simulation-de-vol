@@ -8,8 +8,15 @@ const PIEDS := 0.3048
 signal message(texte: String)
 signal touche(vario_ftmin: float)  # toucher des roues en vol (pas au roulage)
 
-var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0}
-var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "au_sol": true}
+var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0, "train": 1.0}
+var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "regime2": 0.0,
+	"au_sol": true, "train": 1.0}
+const TYPES := {"c172x": "Cessna 172", "c310": "Cessna 310"}
+const FICHIER_TYPE := "user://avion.txt"
+var type_avion := "c172x"
+var bimoteur := false
+var _base := {}  # réglages communs (reglages.avion), complétés par reglages.avions[type]
+var _avions := {}
 var gele := false  # vrai en caméra libre : la simulation est en pause
 var vent := {"dir": 0.0, "kt": 0.0, "rafales": 0.0}  # d'où vient le vent (degrés vrais), force, rafales
 var _temps := 0.0
@@ -21,6 +28,8 @@ var _terrain: Carte
 var _reglages: Dictionary
 var _convergence := 0.0
 var _modele: ModeleAvion
+var _feux_avion: Array[Node3D] = []
+var _demarreur := false
 var _phare: SpotLight3D
 var _attente_crash := 0.0
 var _cap_tenu := 0.0  # aide au roulage : cap à tenir au sol quand le palonnier est relâché
@@ -35,16 +44,45 @@ static func disponible() -> bool:
 	return ClassDB.class_exists("JSBSimFDM")
 
 
-func preparer(terrain: Carte, reglages: Dictionary) -> bool:
+func preparer(terrain: Carte, reglages: Dictionary, avions := {}) -> bool:
 	_terrain = terrain
-	_reglages = reglages
+	_base = reglages
+	_avions = avions
+	var t := FileAccess.get_file_as_string(FICHIER_TYPE).strip_edges() if FileAccess.file_exists(FICHIER_TYPE) else ""
+	return _charger_type(t if TYPES.has(t) else String(reglages.modele))
+
+
+## Charge le modèle de vol et le modèle 3D d'un type d'avion, puis repart au seuil de piste.
+func _charger_type(t: String) -> bool:
+	var depart := {"depart_lat": _base.depart_lat, "depart_lon": _base.depart_lon, "depart_cap": _base.depart_cap}
+	if not _reglages.is_empty():
+		depart = {"depart_lat": _reglages.depart_lat, "depart_lon": _reglages.depart_lon, "depart_cap": _reglages.depart_cap}
+	_reglages = _base.duplicate(true)
+	_reglages.merge(_avions.get(t, {}), true)
+	_reglages.merge(depart, true)
+	type_avion = t
+	bimoteur = t == "c310"
+	if _modele:
+		_modele.queue_free()
 	_construire_modele()
 	var racine := _copier_donnees_jsbsim()
 	_fdm = ClassDB.instantiate("JSBSimFDM")
-	if not _fdm.charger(racine, reglages.modele, 1.0 / float(reglages.frequence)):
+	if not _fdm.charger(racine, t, 1.0 / float(_reglages.frequence)):
 		return false
+	commandes.train = 1.0
 	recommencer()
 	return true
+
+
+## Avion suivant (menu, au sol) ; renvoie son nom.
+func avion_suivant() -> String:
+	var liste := TYPES.keys()
+	var t: String = liste[(liste.find(type_avion) + 1) % liste.size()]
+	var f := FileAccess.open(FICHIER_TYPE, FileAccess.WRITE)
+	if f:
+		f.store_string(t)
+	_charger_type(t)
+	return TYPES[t]
 
 
 ## Nouveau point de départ (seuil de piste, cap vrai) ; prend effet au prochain `recommencer()`.
@@ -86,7 +124,12 @@ func restaurer(e: Dictionary) -> void:
 		_fdm.ecrire(k, float(e[c[k]]))
 	_fdm.initialiser()
 	_fdm.ecrire("propulsion/set-running", -1)
+	if bimoteur:  # c310 : magnétos et démarreur, coupé dès que les moteurs tournent (voir _physics_process)
+		_fdm.ecrire("propulsion/magneto_cmd", 3)
+		_fdm.ecrire("propulsion/starter_cmd", 1)
+		_demarreur = true
 	_fdm.ecrire("fcs/mixture-cmd-norm", 1.0)
+	_fdm.ecrire("fcs/mixture-cmd-norm[1]", 1.0)
 	for k in e.commandes:
 		commandes[k] = e.commandes[k]
 	_integrale = 0.0
@@ -114,7 +157,12 @@ func recommencer() -> void:
 	_fdm.ecrire("ic/vg-kts", 0.0)  # vitesse sol nulle (vc nulle = reculer à la vitesse du vent)
 	_fdm.initialiser()
 	_fdm.ecrire("propulsion/set-running", -1)
+	if bimoteur:  # c310 : magnétos et démarreur, coupé dès que les moteurs tournent (voir _physics_process)
+		_fdm.ecrire("propulsion/magneto_cmd", 3)
+		_fdm.ecrire("propulsion/starter_cmd", 1)
+		_demarreur = true
 	_fdm.ecrire("fcs/mixture-cmd-norm", 1.0)
+	_fdm.ecrire("fcs/mixture-cmd-norm[1]", 1.0)
 	commandes.gaz = 0.0
 	commandes.volets = 0.0
 	commandes.trim = 0.0
@@ -182,6 +230,14 @@ func _physics_process(delta: float) -> void:
 	_fdm.ecrire("ap/attitude_hold", 0.0)
 	_fdm.ecrire("fcs/throttle-cmd-norm", commandes.gaz)
 	_fdm.ecrire("fcs/flap-cmd-norm", commandes.volets)
+	if bimoteur:
+		if _demarreur and mesures.regime > 600.0 and mesures.regime2 > 600.0:
+			_fdm.ecrire("propulsion/starter_cmd", 0)
+			_demarreur = false
+		_fdm.ecrire("fcs/throttle-cmd-norm[1]", commandes.gaz)
+		_fdm.ecrire("fcs/advance-cmd-norm", 1.0)
+		_fdm.ecrire("fcs/advance-cmd-norm[1]", 1.0)
+		_fdm.ecrire("gear/gear-cmd-norm", 1.0 if mesures.au_sol else commandes.train)  # pas de rentrée au sol
 	_fdm.ecrire("fcs/pitch-trim-cmd-norm", commandes.trim)
 	_fdm.ecrire("fcs/left-brake-cmd-norm", freins_g)
 	_fdm.ecrire("fcs/right-brake-cmd-norm", freins_d)
@@ -224,7 +280,7 @@ func _courbe(v: float, zone: float, autorite: float) -> float:
 func _process(delta: float) -> void:
 	if _modele and _fdm:
 		_modele.animer(_fdm.lire("fcs/left-aileron-pos-rad"), _fdm.lire("fcs/right-aileron-pos-rad"), _fdm.lire("fcs/elevator-pos-rad"),
-				_fdm.lire("fcs/rudder-pos-rad"), _fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta)
+				_fdm.lire("fcs/rudder-pos-rad"), _fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta, mesures.regime2, mesures.train)
 
 
 const LIVREE := "user://livree.txt"
@@ -258,6 +314,8 @@ func _lire_etat() -> void:
 	mesures.vario_ftmin = _fdm.lire("velocities/h-dot-fps") * 60.0
 	mesures.hauteur_sol_ft = _fdm.lire("position/h-agl-ft")
 	mesures.regime = _fdm.lire("propulsion/engine/engine-rpm")
+	mesures.regime2 = _fdm.lire("propulsion/engine[1]/engine-rpm") if bimoteur else mesures.regime
+	mesures.train = _fdm.lire("gear/gear-pos-norm") if bimoteur else 1.0
 	roulis = _fdm.lire("attitude/phi-rad")
 	tangage = _fdm.lire("attitude/theta-rad")
 	var etait_au_sol: bool = mesures.au_sol
@@ -303,13 +361,19 @@ func _copier_dossier(source: String, cible: String) -> void:
 ## Cessna simplifié généré en code (dimensions approchées du C172, en mètres, origine au centre de gravité).
 func _construire_modele() -> void:
 	_modele = ModeleAvion.new()
+	_modele.type_avion = type_avion
 	add_child(_modele)
 	_modele.construire(livree_sauvee())
-	_feu(Vector3(-5.55, 0.88, -0.4), Color(1, 0.15, 0.1), 0.0)  # feux de navigation (saumons, dérive)
-	_feu(Vector3(5.55, 0.88, -0.4), Color(0.2, 1, 0.3), 0.0)
-	_feu(Vector3(0, 1.98, 4.95), Color(1, 1, 1), 0.0)
-	_feu(Vector3(-5.55, 0.92, -0.3), Color(1, 1, 1), 1.2)  # flashs
-	_feu(Vector3(5.55, 0.92, -0.3), Color(1, 1, 1), 1.2)
+	var bout := Vector3(5.75, -0.1, -0.9) if bimoteur else Vector3(5.55, 0.88, -0.4)  # bouts d'aile
+	var derive := Vector3(0, 2.35, 5.2) if bimoteur else Vector3(0, 1.98, 4.95)
+	for f in _feux_avion:
+		f.queue_free()
+	_feux_avion.clear()
+	_feu(Vector3(-bout.x, bout.y, bout.z), Color(1, 0.15, 0.1), 0.0)  # feux de navigation (saumons, dérive)
+	_feu(bout, Color(0.2, 1, 0.3), 0.0)
+	_feu(derive, Color(1, 1, 1), 0.0)
+	_feu(Vector3(-bout.x, bout.y + 0.04, bout.z + 0.1), Color(1, 1, 1), 1.2)  # flashs
+	_feu(Vector3(bout.x, bout.y + 0.04, bout.z + 0.1), Color(1, 1, 1), 1.2)
 	var phare := SpotLight3D.new()  # phare d'atterrissage
 	phare.position = Vector3(-1.6, 0.75, -1.2)
 	phare.rotation_degrees = Vector3(-6, 0, 0)
@@ -334,8 +398,9 @@ func _feu(pos: Vector3, couleur: Color, periode: float) -> void:
 	mat.set_shader_parameter("clignote", periode)
 	mat.set_shader_parameter("taille_px", 2.5)
 	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	_feux_avion.append(mi)
 
 
 func _piece(mesh: Mesh, pos: Vector3, mat: Material, rot_deg := Vector3.ZERO) -> void:
