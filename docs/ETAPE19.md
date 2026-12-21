@@ -1,4 +1,4 @@
-# Étape 19 — Sauvegarde en vol et liste des départs (à valider)
+# Étape 19 — Sauvegarde en vol et liste des départs (validée)
 
 ## Contenu
 - **Sauvegarder** (menu) : enregistre le vol en cours — position, altitude, cap, vitesse, attitude, gaz, volets, trim, mission en cours (temps écoulé, charge), destination, heure et météo choisies. Trois emplacements, avec le lieu et l'heure de la sauvegarde.

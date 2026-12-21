@@ -63,6 +63,40 @@ func charger(lbs := [140.0, 130.0, 106.0, 120.0]) -> void:
 		_fdm.ecrire("inertia/pointmass-weight-lbs[%d]" % (i + 1), float(lbs[i]))
 
 
+## État complet pour une sauvegarde en vol (position, attitude, vitesses du corps, commandes).
+func etat_sauvegarde() -> Dictionary:
+	var e := {}
+	for k in ["position/lat-geod-deg", "position/long-gc-deg", "position/h-sl-ft", "attitude/psi-deg", "attitude/theta-deg", "attitude/phi-deg",
+			"velocities/u-fps", "velocities/v-fps", "velocities/w-fps", "velocities/p-rad_sec", "velocities/q-rad_sec", "velocities/r-rad_sec"]:
+		e[k] = _fdm.lire(k)
+	e.commandes = commandes.duplicate()
+	e.au_sol = mesures.au_sol
+	return e
+
+
+## Remet l'avion dans un état sauvegardé (moteur en marche, commandes restituées).
+func restaurer(e: Dictionary) -> void:
+	var c := {"ic/lat-geod-deg": "position/lat-geod-deg", "ic/long-gc-deg": "position/long-gc-deg", "ic/h-sl-ft": "position/h-sl-ft",
+		"ic/psi-true-deg": "attitude/psi-deg", "ic/theta-deg": "attitude/theta-deg", "ic/phi-deg": "attitude/phi-deg",
+		"ic/u-fps": "velocities/u-fps", "ic/v-fps": "velocities/v-fps", "ic/w-fps": "velocities/w-fps",
+		"ic/p-rad_sec": "velocities/p-rad_sec", "ic/q-rad_sec": "velocities/q-rad_sec", "ic/r-rad_sec": "velocities/r-rad_sec"}
+	var p := Geo.vers_jeu(e["position/lat-geod-deg"], e["position/long-gc-deg"], _terrain.centre_x, _terrain.centre_y)
+	_fdm.ecrire("ic/terrain-elevation-ft", _terrain.hauteur_lisse(Vector3(p.x, 0, p.y)) / PIEDS)
+	for k in c:
+		_fdm.ecrire(k, float(e[c[k]]))
+	_fdm.initialiser()
+	_fdm.ecrire("propulsion/set-running", -1)
+	_fdm.ecrire("fcs/mixture-cmd-norm", 1.0)
+	for k in e.commandes:
+		commandes[k] = e.commandes[k]
+	_integrale = 0.0
+	_integrale_roulis = 0.0
+	_integrale_lacet = 0.0
+	_attente_crash = 0.0
+	_lire_etat()
+	_cap_tenu = mesures.cap_deg
+
+
 func recommencer() -> void:
 	var r := _reglages
 	var p := Geo.vers_jeu(r.depart_lat, r.depart_lon, _terrain.centre_x, _terrain.centre_y)

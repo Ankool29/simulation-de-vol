@@ -285,3 +285,35 @@ func _cadre(r: Rect2) -> void:
 
 func _texte(p: Vector2, t: String, taille: int, c: Color) -> void:
 	draw_string(_police, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, c)
+
+
+## Mission en cours pour une sauvegarde (aérodrome par son code, repère en tableau).
+func etat() -> Dictionary:
+	if en_cours.is_empty():
+		return {}
+	var m := en_cours.duplicate()
+	m.dest = en_cours.dest.oaci
+	if m.has("repere"):
+		m.repere = [m.repere.x, m.repere.y]
+	return {"mission": m, "temps": _temps, "photo": _photo_faite}
+
+
+func restaurer(d: Dictionary) -> void:
+	en_cours = {}
+	carte.destination = {}
+	if d.is_empty():
+		return
+	var m: Dictionary = d.mission.duplicate()
+	for ad in aerodromes:
+		if ad.oaci == m.dest:
+			m.dest = ad
+	if not m.dest is Dictionary:
+		return
+	if m.has("repere"):
+		m.repere = Vector2(m.repere[0], m.repere[1])
+	en_cours = m
+	_temps = float(d.temps)
+	_photo_faite = bool(d.photo)
+	_toucher = {}
+	_rebond = false
+	carte.destination = m.dest

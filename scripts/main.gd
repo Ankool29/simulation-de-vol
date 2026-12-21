@@ -29,6 +29,9 @@ var _commandes: Commandes
 var _carte_nav: CarteNav
 var _missions: Missions
 var _bandeau: Bandeau
+var _liste: Liste
+var _reprise := {}  # sauvegarde à appliquer quand le bloc est chargé
+const SAUVEGARDES := "user://sauvegardes.json"
 var _cadre: SubViewportContainer
 var _lent := 0.0  # secondes sous 50 images/s (qualité automatique)
 var _rapide := 0.0  # secondes au-dessus de 58
@@ -108,7 +111,7 @@ func _process(delta: float) -> void:
 				dest += " · " + mission
 			if dest != "":
 				_info.text += "\n" + dest
-			_commandes.bloque = _carte_nav.plein or (_missions != null and _missions.ouvert)
+			_commandes.bloque = _carte_nav.plein or (_missions != null and _missions.ouvert) or (_liste != null and _liste.ouvert)
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -195,8 +198,8 @@ func _archive(nom: String, dossier: String) -> void:
 
 
 ## Départ : seuil « a » de la plus longue piste revêtue de l'aérodrome, 30 m dans l'axe.
-func _choisir_depart(oaci: String) -> void:
-	_fixer_depart(oaci)
+func _choisir_depart(oaci: String, piste := 0, inverse := false) -> void:
+	_fixer_depart(oaci, piste, inverse)
 	_camera.global_position = _depart_pos + Vector3(0, 400, 900)
 	_camera._appliquer()
 	_attente_depart = true
@@ -205,15 +208,17 @@ func _choisir_depart(oaci: String) -> void:
 
 
 ## Aérodrome de départ (seuil de la piste principale) sans déplacer l'avion : pris en compte au prochain « Recommencer ».
-func _fixer_depart(oaci: String) -> void:
+func _fixer_depart(oaci: String, piste := 0, inverse := false) -> void:
 	for ad in _aerodromes:
 		if ad.oaci == oaci:
 			_depart = ad
-	var p: Dictionary = _depart.pistes[0]
+	var p: Dictionary = _depart.pistes[clampi(piste, 0, _depart.pistes.size() - 1)]
+	var a: Array = p.b if inverse else p.a
+	var b: Array = p.a if inverse else p.b
 	var t := 30.0 / float(p.longueur_m)
-	_depart_lat = lerpf(p.a[0], p.b[0], t)
-	_depart_lon = lerpf(p.a[1], p.b[1], t)
-	_depart_cap = float(p.cap)
+	_depart_lat = lerpf(a[0], b[0], t)
+	_depart_lon = lerpf(a[1], b[1], t)
+	_depart_cap = fposmod(float(p.cap) + (180.0 if inverse else 0.0), 360.0)
 	var pos := Geo.vers_jeu(_depart_lat, _depart_lon, _terrain.centre_x, _terrain.centre_y)
 	_depart_pos = Vector3(pos.x, 0, pos.y)
 	if _avion:
@@ -283,6 +288,14 @@ func _preparer_avion() -> void:
 				_cadre.stretch_shrink, _terrain._blocs.size()]
 	_calque.add_child(_bandeau)
 	_calque.move_child(_bandeau, _commandes.get_index())  # sous les commandes, la carte et les missions
+	_liste = Liste.new()
+	_calque.add_child(_liste)
+	var auto: Dictionary = _sauvegardes().get("auto", {})
+	if not auto.is_empty():
+		_liste.ouvrir("Reprendre ?", [["Reprendre le dernier vol", auto.titre], ["Nouveau vol", "Départ de " + _depart.nom]],
+				func(i: int) -> void:
+					if i == 0:
+						_reprendre(auto))
 	_mode_libre(false)
 	_orientation()
 
@@ -297,15 +310,11 @@ func _action(nom: String) -> void:
 			_avion.recommencer()
 			_camera_avion.placer()
 		"depart":
-			var liste := _aerodromes.filter(func(a): return a.pistes.size() > 0 and a.pistes[0].longueur_m >= 600)
-			var i := 0
-			for k in liste.size():
-				if liste[k].oaci == _depart.oaci:
-					i = (k + 1) % liste.size()
-			_choisir_depart(liste[i].oaci)
-			_commandes.depart = _depart.nom
-			_message = "Chargement de %s…" % _depart.nom
-			_annoncer("Départ : %s" % _depart.nom, 2.5)
+			_liste_departs()
+		"sauver":
+			_liste_sauvegardes(true)
+		"reprendre":
+			_liste_sauvegardes(false)
 		"heure":
 			_commandes.heure = _ambiance.mode_suivant()
 			_annoncer("Heure : %s (%s)" % [_commandes.heure, _ambiance.heure_texte()], 2.0)
@@ -339,7 +348,16 @@ func _depart_pret() -> void:
 		_preparer_avion()
 		return
 	_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
-	_avion.recommencer()
+	if _reprise.is_empty():
+		_avion.recommencer()
+	else:
+		_avion.restaurer(_reprise.avion)
+		_missions.restaurer(_reprise.get("mission", {}))
+		if _reprise.get("destination", "") != "" and _missions.en_cours.is_empty():
+			for ad in _aerodromes:
+				if ad.oaci == _reprise.destination:
+					_carte_nav.destination = ad
+		_reprise = {}
 	_camera_avion.placer()
 	_mode_libre(_commandes.mode_libre)
 
@@ -436,3 +454,90 @@ func _qualite(delta: float) -> void:
 		_cadre.stretch_shrink -= 1
 		_rapide = 0.0
 	_bandeau.reduction = _cadre.stretch_shrink  # étiquette de destination : pixels du monde 3D
+
+
+## Départ : liste des aérodromes (du plus proche), puis choix du seuil de piste.
+func _liste_departs() -> void:
+	var ici := _avion.global_position if _avion else _camera.global_position
+	var liste := _aerodromes.filter(func(a): return a.pistes.size() > 0)
+	var dist := func(a) -> float: return Geo.vers_jeu(a.lat, a.lon, _terrain.centre_x, _terrain.centre_y).distance_to(Vector2(ici.x, ici.z))
+	liste.sort_custom(func(a, b): return dist.call(a) < dist.call(b))
+	var lignes := liste.map(func(a): return ["%s %s" % [a.oaci, a.nom], "%d km · %s" % [roundi(dist.call(a) / 1000.0),
+			" · ".join(a.pistes.map(func(p): return "%s/%s %d m" % [p.noms[0], p.noms[1], p.longueur_m]))]])
+	_liste.ouvrir("Choisir le départ", lignes, func(i: int) -> void:
+		var ad: Dictionary = liste[i]
+		var seuils := []
+		for k in ad.pistes.size():
+			for inverse in [false, true]:
+				seuils.append([k, inverse])
+		_liste.ouvrir("%s : piste" % ad.nom, seuils.map(func(s): return ["Piste " + ad.pistes[s[0]].noms[1 if s[1] else 0],
+				"cap %03d° · %d m" % [roundi(fposmod(float(ad.pistes[s[0]].cap) + (180.0 if s[1] else 0.0), 360.0)), ad.pistes[s[0]].longueur_m]]),
+			func(j: int) -> void:
+				_choisir_depart(ad.oaci, seuils[j][0], seuils[j][1])
+				_commandes.depart = _depart.nom
+				_message = "Chargement de %s…" % _depart.nom
+				_annoncer("Départ : %s, piste %s" % [_depart.nom, ad.pistes[seuils[j][0]].noms[1 if seuils[j][1] else 0]], 2.5)))
+
+
+func _sauvegardes() -> Dictionary:
+	var t := FileAccess.get_file_as_string(SAUVEGARDES)
+	var d = JSON.parse_string(t) if t != "" else null
+	return d if d is Dictionary else {}
+
+
+## Sauvegarde du vol en cours dans l'emplacement `cle` (« 1 »..« 3 », « auto »).
+func _sauver(cle: String) -> void:
+	if _avion == null or _avion.gele:
+		return
+	var p := _avion.global_position
+	var lieu := ""
+	var dmin := INF
+	for v in _carte_nav._villes:
+		var d := Vector2(v.x, v.z).distance_to(Vector2(p.x, p.z))
+		if d < dmin:
+			dmin = d
+			lieu = v.n
+	var e := {"avion": _avion.etat_sauvegarde(), "mission": _missions.etat(),
+		"destination": _carte_nav.destination.get("oaci", ""), "heure": _ambiance.mode, "meteo": _meteo.mode,
+		"titre": "%s · %d ft · %s" % [lieu if dmin < 8000 else "en vol", roundi(_avion.mesures.altitude_ft), Time.get_datetime_string_from_system(false, true).substr(5, 11).replace("T", " ")]}
+	var tout := _sauvegardes()
+	tout[cle] = e
+	var f := FileAccess.open(SAUVEGARDES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(tout))
+
+
+func _liste_sauvegardes(ecrire: bool) -> void:
+	var tout := _sauvegardes()
+	var cles := ["1", "2", "3"] if ecrire else (["auto"] if tout.has("auto") else []) + ["1", "2", "3"].filter(func(c): return tout.has(c))
+	if cles.is_empty():
+		_annoncer("Aucune sauvegarde", 2.0)
+		return
+	var lignes := cles.map(func(c): return [("Dernier vol (automatique)" if c == "auto" else "Emplacement " + c),
+			tout[c].titre if tout.has(c) else "vide"])
+	_liste.ouvrir("Sauvegarder le vol" if ecrire else "Reprendre un vol", lignes, func(i: int) -> void:
+		if ecrire:
+			_sauver(cles[i])
+			_annoncer("Vol sauvegardé (emplacement %s)" % cles[i], 2.0)
+		else:
+			_reprendre(tout[cles[i]]))
+
+
+## Reprise : les blocs autour de la position sont chargés, puis l'avion est remis en vol (voir _depart_pret).
+func _reprendre(e: Dictionary) -> void:
+	_reprise = e
+	var a: Dictionary = e.avion
+	var p := Geo.vers_jeu(a["position/lat-geod-deg"], a["position/long-gc-deg"], _terrain.centre_x, _terrain.centre_y)
+	_depart_pos = Vector3(p.x, 0, p.y)
+	while _ambiance.mode != int(e.get("heure", 0)):
+		_commandes.heure = _ambiance.mode_suivant()
+	while _meteo.mode != int(e.get("meteo", 0)):
+		_commandes.meteo = _meteo.mode_suivant()
+	_attente_depart = true
+	_avion.gele = true
+	_message = "Reprise du vol…"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		_sauver("auto")
