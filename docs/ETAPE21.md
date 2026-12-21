@@ -1,4 +1,4 @@
-# Étape 21 — Bimoteur Cessna 310 (validée)
+# Étape 21 — Bimoteur Cessna 310 (terminée)
 
 ## Contenu
 - **Modèle de vol** : Cessna 310 de JSBSim (bimoteur à pistons, train rentrant, ~180 kt en croisière), fichiers de l'avion, des moteurs et des hélices ajoutés au dépôt (licence LGPL de JSBSim).
