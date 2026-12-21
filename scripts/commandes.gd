@@ -29,7 +29,10 @@ var masque := false  # « Masquer » : seulement instruments et commandes de vol
 var fps := false
 var qualite_auto := true
 var etiquette := FileAccess.get_file_as_string("user://etiquette.txt") != "0"  # étiquette de l'étape dans le décor
-const MENU := ["missions", "carnet", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "avion", "mini", "livree", "etiquette", "fps", "qualite", "fermer_menu"]
+var son := FileAccess.get_file_as_string("user://son.txt") != "0"
+var vibration := FileAccess.get_file_as_string("user://vibration.txt") != "0"
+var pilotage := ""  # nom du niveau d'aide (affiché dans le menu)
+const MENU := ["missions", "carnet", "depart", "heure", "meteo", "recommencer", "sauver", "reprendre", "avion", "mini", "livree", "pilotage", "etiquette", "son", "vibration", "fps", "qualite", "fermer_menu"]
 const VOL := ["manche", "trim_haut", "trim_bas", "gaz", "volets", "train", "pal_g", "freins", "pal_d"]
 var _trim_texte := Vector2.ZERO
 
@@ -164,14 +167,15 @@ func _appuyer(nom: String, p: Vector2) -> void:
 		"qualite":
 			qualite_auto = not qualite_auto
 			action.emit(nom)
-		"etiquette":
-			etiquette = not etiquette
-			var f := FileAccess.open("user://etiquette.txt", FileAccess.WRITE)
+		"etiquette", "son", "vibration":
+			set(nom, not get(nom))
+			var f := FileAccess.open("user://%s.txt" % nom, FileAccess.WRITE)
 			if f:
-				f.store_string("1" if etiquette else "0")
+				f.store_string("1" if get(nom) else "0")
+			action.emit(nom)
 		"train":
 			avion.commandes.train = 0.0 if avion.commandes.train > 0.5 else 1.0
-		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre", "avion", "carnet":
+		"vue", "libre", "recommencer", "heure", "meteo", "depart", "carte", "mini", "missions", "livree", "sauver", "reprendre", "avion", "carnet", "pilotage":
 			if nom == "recommencer":
 				_cran_volets = 0
 			menu_ouvert = false
@@ -224,7 +228,8 @@ func _draw() -> void:
 			"carte": "Carte", "missions": "Missions", "mini": "Mini-carte " + ("oui" if mini else "non"),
 			"menu": "Menu", "masquer": "Afficher" if masque else "Masquer", "fps": "Images/s " + ("oui" if fps else "non"),
 			"qualite": "Qualité auto " + ("oui" if qualite_auto else "non"),
-			"fermer_menu": "Fermer", "carnet": "Carnet de route", "etiquette": "Étiquette dans le décor " + ("oui" if etiquette else "non"), "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
+			"fermer_menu": "Fermer", "carnet": "Carnet de route", "etiquette": "Étiquette décor " + ("oui" if etiquette else "non"),
+			"pilotage": "Pilotage " + pilotage, "son": "Son " + ("oui" if son else "non"), "vibration": "Vibrations " + ("oui" if vibration else "non"), "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
 			"train": "Train " + ("sorti" if avion and avion.commandes.train > 0.5 else "rentré")}[nom]
 		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
 	if mode_libre or menu_ouvert:

@@ -44,8 +44,14 @@ func _draw() -> void:
 	var x := r.position.x + 128
 	var y := r.position.y
 	var phase := "AU SOL" if m.au_sol else ("MONTÉE" if m.vario_ftmin > 300 else ("DESCENTE" if m.vario_ftmin < -300 else "PALIER"))
-	draw_rect(Rect2(x - 4, y + 8, 14 * phase.length() + 10, 28), Color(0.12, 0.25, 0.12))
-	_texte(Vector2(x, y + 30), phase, 22, VERT)
+	var alerte: bool = m.decrochage or m.survitesse
+	if m.decrochage:
+		phase = "DÉCROCHAGE"
+	elif m.survitesse:
+		phase = "SURVITESSE"
+	var clignote := alerte and int(Time.get_ticks_msec() / 250) % 2 == 0
+	draw_rect(Rect2(x - 4, y + 8, 14 * phase.length() + 10, 28), Color(0.6, 0.1, 0.08) if clignote else (Color(0.35, 0.08, 0.06) if alerte else Color(0.12, 0.25, 0.12)))
+	_texte(Vector2(x, y + 30), phase, 22, Color.WHITE if alerte else VERT)
 	var ligne := "GAZ %d %% · VOLETS %d°" % [roundi(avion.commandes.gaz * 100), roundi(avion.commandes.volets * 30)]
 	var couleur := VERT
 	if avion.bimoteur:  # état du train : vert sorti, orange en mouvement, rentré
@@ -56,6 +62,8 @@ func _draw() -> void:
 	var champs := [["%d" % roundi(m.vitesse_kt), "KT"], [_milliers(roundi(m.altitude_ft)), "FT"],
 		["%s%d" % ["▲" if m.vario_ftmin >= 0 else "▼", absi(roundi(m.vario_ftmin / 10.0) * 10)], "FT/MIN"], ["%03d°" % roundi(m.cap_deg), "CAP"]]
 	var pas := (r.end.x - x - 10) / champs.size()
+	_bande_vitesse(Vector2(x, y + 40), pas - 24, m.vitesse_kt, m.au_sol)
+	champs[0][1] = "KT · VAPP %d" % int(avion._reglages.vapp)
 	for i in champs.size():
 		_texte(Vector2(x + i * pas, y + 74), champs[i][0], 36, TEXTE)
 		_texte(Vector2(x + i * pas, y + 94), champs[i][1], 16, PALE)
@@ -63,6 +71,23 @@ func _draw() -> void:
 	for k in 10:
 		draw_rect(Rect2(x + k * 11, y + 102, 8, 10), ORANGE if k < roundi(regime * 10) else Color(0.25, 0.25, 0.28))
 	_texte(Vector2(x + 122, y + 113), "%s TR/MIN · SOL %d FT" % [_milliers(roundi(m.regime)) + (" / " + _milliers(roundi(m.regime2)) if avion.bimoteur else ""), maxi(roundi(m.hauteur_sol_ft - 4.6), 0)], 16, PALE)
+
+
+## Bande de vitesse (comme l'anémomètre) : arc blanc (volets), vert, jaune, trait rouge (Vne), Vapp en orange, curseur.
+func _bande_vitesse(p: Vector2, l: float, v: float, au_sol: bool) -> void:
+	var r: Dictionary = avion._reglages
+	var vmax := float(r.vne) * 1.1
+	var px := func(kt: float) -> float: return p.x + clampf(kt / vmax, 0.0, 1.0) * l
+	draw_rect(Rect2(p.x, p.y, l, 4), Color(0.25, 0.25, 0.28))
+	draw_rect(Rect2(px.call(float(r.vs0)), p.y + 3, px.call(float(r.vfe)) - px.call(float(r.vs0)), 3), Color(0.92, 0.92, 0.92))
+	draw_rect(Rect2(px.call(float(r.vs1)), p.y, px.call(float(r.vno)) - px.call(float(r.vs1)), 3), VERT)
+	draw_rect(Rect2(px.call(float(r.vno)), p.y, px.call(float(r.vne)) - px.call(float(r.vno)), 3), Color(0.95, 0.85, 0.2))
+	draw_rect(Rect2(px.call(float(r.vne)) - 1, p.y - 3, 3, 10), Color(1, 0.2, 0.15))
+	draw_rect(Rect2(px.call(float(r.vapp)) - 1, p.y - 3, 2, 10), ORANGE)
+	var c: float = px.call(v)
+	var trop_lent := not au_sol and v < float(r.vs1)
+	draw_colored_polygon(PackedVector2Array([Vector2(c, p.y + 2), Vector2(c - 5, p.y - 6), Vector2(c + 5, p.y - 6)]),
+		Color(1, 0.3, 0.2) if trop_lent or v > float(r.vne) else Color.WHITE)
 
 
 func _texte(p: Vector2, t: String, taille: int, couleur: Color) -> void:

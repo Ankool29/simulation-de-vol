@@ -24,6 +24,9 @@ var _attente_depart := false
 var _attente_temps := 0.0
 var _ecran_chargement: Control
 var _carnet: Carnet
+var _sons: Sons
+var _toucher: Toucher
+var _decrochage_prec := false
 var _minuteur_station := 0.0
 var _camera: CameraLibre
 var _avion: Avion
@@ -98,6 +101,10 @@ func _process(delta: float) -> void:
 	_qualite(delta)
 	if _avion and not _avion.gele:
 		_verifier_train(delta)
+		_avion.thermique = (1.0 - Ambiance.nuit_globale) * clampf(_ambiance.elevation / 40.0, 0.0, 1.0) * (1.0 - _ambiance.couverture * 0.7)
+		if _avion.mesures.decrochage and not _decrochage_prec:
+			_vibrer(0.8)
+		_decrochage_prec = _avion.mesures.decrochage
 	var cam := _monde.get_camera_3d()
 	if _camera and cam:
 		var foyer := _depart_pos if _attente_depart else cam.global_position
@@ -274,6 +281,9 @@ func _preparer_avion() -> void:
 		_avion = null
 		return
 	_avion.message.connect(func(t: String) -> void: _annoncer(t, 2.5))
+	_sons = Sons.new()
+	_sons.avion = _avion
+	add_child(_sons)
 	_camera_avion = CameraAvion.new()
 	_camera_avion.avion = _avion
 	_camera_avion.reglages = _reglages.camera_avion
@@ -303,6 +313,15 @@ func _preparer_avion() -> void:
 	_calque.add_child(_missions)
 	_missions.annonce.connect(_annoncer)
 	_missions.arrivee.connect(_fixer_depart)
+	_toucher = Toucher.new()
+	_toucher.avion = _avion
+	_toucher.aerodromes = _aerodromes
+	_toucher.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
+	add_child(_toucher)
+	_toucher.annonce.connect(_annoncer)
+	_toucher.secousse.connect(_vibrer)
+	_commandes.pilotage = Avion.NIVEAUX[_avion.niveau]
+	_sons.actif = _commandes.son
 	_carte_nav.route.croisiere_ft = float(_reglages.get("navigation", {}).get("croisiere_ft", 2500))
 	_carnet = Carnet.new()
 	_carnet.route = _carte_nav.route
@@ -368,6 +387,11 @@ func _action(nom: String) -> void:
 			_carte_nav.visible = not _commandes.masque
 		"missions":
 			_missions.ouvrir(true)
+		"pilotage":
+			_commandes.pilotage = _avion.niveau_suivant()
+			_annoncer("Pilotage : %s" % _commandes.pilotage, 2.0)
+		"son":
+			_sons.actif = _commandes.son
 		"carnet":
 			_carnet.vitesse_kt = 150.0 if _avion.bimoteur else 95.0
 			_carnet.ouvrir(true)
@@ -439,6 +463,11 @@ func _creer_ecran_chargement() -> Control:
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.reparent(pile)
 	return ecran
+
+
+func _vibrer(force: float) -> void:
+	if _commandes and _commandes.vibration:
+		Input.vibrate_handheld(int(40.0 + 200.0 * force))
 
 
 func _depart_pret() -> void:

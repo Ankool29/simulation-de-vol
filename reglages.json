@@ -18,7 +18,8 @@
     "altitude_max": 8000
   },
   "avions": {
-    "c310": {"hauteur_roues_ft": 3.4, "vitesse_mini_kt": 75, "taux_tangage": 6, "roulis_kp": 1.6, "regime_max": 2625, "passagers_max": 5}
+    "c310": {"hauteur_roues_ft": 3.4, "vitesse_mini_kt": 75, "taux_tangage": 6, "roulis_kp": 1.6, "regime_max": 2625,
+      "vs0": 70, "vs1": 80, "vfe": 140, "vno": 180, "vne": 223, "vapp": 95, "vr": 85, "queue_deg": 12, "calage_l": 260, "calage_n": 344, "passagers_max": 5}
   },
   "avion": {
     "modele": "c172x",
@@ -47,7 +48,11 @@
     "roulis_kd": 0.35,
     "taux_tangage": 8,
     "freinage_diff_kt": 25,
-    "expo": 0.4
+    "expo": 0.4,
+    "vs0": 40, "vs1": 48, "vfe": 85, "vno": 129, "vne": 163, "vapp": 65, "vr": 55,
+    "queue_deg": 14, "decrochage_alpha": 15, "calage_l": 190, "calage_n": 73,
+    "air": {"vent_par_niveau_kt": 12, "rafales_par_niveau_kt": 8, "thermique": 1.0, "niveau_max": 4},
+    "stabilite_normal": 0.35
   },
   "camera_avion": {
     "distance": 14.0,

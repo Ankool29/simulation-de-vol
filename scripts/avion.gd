@@ -10,7 +10,13 @@ signal touche(vario_ftmin: float)  # toucher des roues en vol (pas au roulage)
 
 var commandes := {"manche_x": 0.0, "manche_y": 0.0, "gaz": 0.0, "palonnier": 0.0, "freins": 0.0, "volets": 0.0, "trim": 0.0, "train": 1.0}
 var mesures := {"vitesse_kt": 0.0, "altitude_ft": 0.0, "cap_deg": 0.0, "vario_ftmin": 0.0, "hauteur_sol_ft": 0.0, "regime": 0.0, "regime2": 0.0,
-	"au_sol": true, "train": 1.0}
+	"au_sol": true, "train": 1.0, "decrochage": false, "survitesse": false}
+const NIVEAUX := ["Facile", "Normal", "Réaliste"]  # aides : tout / compensation à faire / palonnier en plus
+const FICHIER_NIVEAU := "user://pilotage.txt"
+var niveau := clampi(int(FileAccess.get_file_as_string(FICHIER_NIVEAU)) if FileAccess.file_exists(FICHIER_NIVEAU) else 1, 0, 2)
+var thermique := 0.0  # 0..1 : soleil haut, ciel dégagé (réglé par main) ; turbulence de convection
+var volets_bloques := false  # volets sortis au-delà de Vfe : bloqués jusqu'au prochain départ
+var _chute_aile := 0.0  # décrochage insistant : aile qui tombe (commande d'ailerons ajoutée)
 const TYPES := {"c172x": "Cessna 172", "c310": "Cessna 310"}
 const FICHIER_TYPE := "user://avion.txt"
 var type_avion := "c172x"
@@ -72,6 +78,15 @@ func _charger_type(t: String) -> bool:
 	commandes.train = 1.0
 	recommencer()
 	return true
+
+
+## Niveau d'aide suivant (menu), gardé d'une partie à l'autre ; renvoie son nom.
+func niveau_suivant() -> String:
+	niveau = (niveau + 1) % NIVEAUX.size()
+	var f := FileAccess.open(FICHIER_NIVEAU, FileAccess.WRITE)
+	if f:
+		f.store_string(str(niveau))
+	return NIVEAUX[niveau]
 
 
 ## Avion suivant (menu, au sol) ; renvoie son nom.
@@ -165,6 +180,7 @@ func recommencer() -> void:
 	_fdm.ecrire("fcs/mixture-cmd-norm[1]", 1.0)
 	commandes.gaz = 0.0
 	commandes.volets = 0.0
+	volets_bloques = false
 	commandes.trim = 0.0
 	_integrale = 0.0
 	_integrale_roulis = 0.0
@@ -188,7 +204,7 @@ func _physics_process(delta: float) -> void:
 	var tang := _courbe(commandes.manche_y, r.zone_morte, 1.0)
 	var theta: float = _fdm.lire("attitude/theta-rad")
 	var ailerons := lat * float(r.autorite_ailerons)
-	if r.aide_pilotage and not mesures.au_sol:
+	if r.aide_pilotage and niveau == 0 and not mesures.au_sol:
 		# roulis : le manche commande une inclinaison (lâché = ailes à plat) ; PID sur l'inclinaison
 		var e_phi := lat * deg_to_rad(float(r.inclinaison_max)) - roulis
 		_integrale_roulis = clampf(_integrale_roulis + e_phi * delta * float(r.roulis_ki), -0.6, 0.6)
@@ -203,33 +219,63 @@ func _physics_process(delta: float) -> void:
 	else:
 		_assiette_tenue = theta
 		_profondeur = tang * float(r.autorite_profondeur)
+		if not mesures.au_sol:  # légère tendance à remettre les ailes à plat (dièdre exagéré) : nette en Normal, faible en Réaliste
+			var k := float(r.get("stabilite_normal", 0.35)) * (1.0 if niveau == 1 else 0.45)
+			ailerons -= (roulis + _fdm.lire("velocities/p-rad_sec") * 0.3) * k
 		_integrale = _profondeur
 		_integrale_roulis = 0.0
-	var lat_sortie := ailerons
+	# décrochage : alarme un peu avant ; en Normal et Réaliste, une aile tombe si on insiste
+	var alpha: float = _fdm.lire("aero/alpha-deg")
+	var a_dec := float(r.decrochage_alpha)
+	mesures.decrochage = not mesures.au_sol and mesures.vitesse_kt > 25.0 and alpha > a_dec - 2.5
+	if niveau > 0 and not mesures.au_sol and alpha > a_dec + 1.0:
+		if _chute_aile == 0.0:
+			_chute_aile = 0.45 if randf() < 0.5 else -0.45
+	else:
+		_chute_aile = 0.0
+	# calage de l'avion (comme les volets de compensation fixes d'un vrai avion) : annule le couple et l'effet de souffle
+	# de l'hélice, qui sinon font rouler et lacer l'avion ; en Réaliste il en reste 20 % (palonnier à doser)
+	var qbar: float = _fdm.lire("aero/qbar-psf")
+	var calage_ail := 0.0
+	var calage_dir := 0.0
+	if qbar > 3.0:
+		var part := 0.8 if niveau == 2 else 1.0
+		calage_ail = clampf(-_fdm.lire("moments/l-prop-lbsft") * part / (float(r.calage_l) * qbar), -0.5, 0.5)
+		calage_dir = clampf(_fdm.lire("moments/n-prop-lbsft") * part / (float(r.calage_n) * qbar), -0.5, 0.5)
+	var lat_sortie := clampf(ailerons + _chute_aile + calage_ail, -1.0, 1.0)
 	_fdm.ecrire("fcs/aileron-cmd-norm", lat_sortie)
 	_fdm.ecrire("fcs/elevator-cmd-norm", _profondeur)
 	var palonnier: float = commandes.palonnier
 	if commandes.palonnier != 0.0 or not mesures.au_sol:
 		_cap_tenu = mesures.cap_deg
-	elif _reglages.aide_roulage:
+	elif _reglages.aide_roulage and niveau == 0:
 		palonnier = clampf(wrapf(_cap_tenu - mesures.cap_deg, -180.0, 180.0) * float(_reglages.aide_roulage_gain), -1.0, 1.0)
 	var freins_g: float = commandes.freins
 	var freins_d: float = commandes.freins
 	if mesures.au_sol and mesures.vitesse_kt < float(_reglages.freinage_diff_kt):  # freinage différentiel au palonnier
 		freins_g = maxf(freins_g, maxf(-palonnier, 0.0) * 0.5)  # aussi pour la tenue d'axe automatique
 		freins_d = maxf(freins_d, maxf(palonnier, 0.0) * 0.5)
-	if commandes.palonnier == 0.0 and not mesures.au_sol and _reglages.aide_conjugaison:
+	if commandes.palonnier == 0.0 and not mesures.au_sol and _reglages.aide_conjugaison and niveau <= 1:
 		# conjugaison automatique : le gouvernail annule le dérapage (PI sur l'angle de dérapage, en degrés)
 		var beta := rad_to_deg(_fdm.lire("aero/beta-rad"))
 		_integrale_lacet = clampf(_integrale_lacet + beta * delta * float(_reglages.conjugaison_ki), -0.6, 0.6)
 		palonnier = clampf(beta * float(_reglages.conjugaison_kp) + _integrale_lacet, -1.0, 1.0)
 	else:
 		_integrale_lacet = palonnier  # reprise sans à-coup au décollage
-	_fdm.ecrire("fcs/rudder-cmd-norm", -palonnier)  # dans ce modèle JSBSim, positif = nez à gauche
+	_fdm.ecrire("fcs/rudder-cmd-norm", clampf(-palonnier + calage_dir, -1.0, 1.0))  # dans ce modèle JSBSim, positif = nez à gauche
 	_fdm.ecrire("fcs/steer-cmd-norm", -palonnier)
 	_fdm.ecrire("ap/attitude_hold", 0.0)
 	_fdm.ecrire("fcs/throttle-cmd-norm", commandes.gaz)
+	if not volets_bloques and commandes.volets > 0.05 and mesures.vitesse_kt > float(r.vfe) + 5.0:
+		volets_bloques = true
+		message.emit("Volets sortis trop vite (Vfe %d kt) : bloqués" % int(r.vfe))
+	if volets_bloques:
+		commandes.volets = _fdm.lire("fcs/flap-cmd-norm")
 	_fdm.ecrire("fcs/flap-cmd-norm", commandes.volets)
+	var survitesse: bool = mesures.vitesse_kt > float(r.vne)
+	if survitesse and not mesures.survitesse:
+		message.emit("Survitesse : %d kt maximum !" % int(r.vne))
+	mesures.survitesse = survitesse
 	if bimoteur:
 		if _demarreur and mesures.regime > 600.0 and mesures.regime2 > 600.0:
 			_fdm.ecrire("propulsion/starter_cmd", 0)
@@ -262,6 +308,13 @@ func _physics_process(delta: float) -> void:
 			ve -= (arriere - sol) * fe
 	_fdm.ecrire("atmosphere/wind-north-fps", vn)
 	_fdm.ecrire("atmosphere/wind-east-fps", ve)
+	# turbulence (modèle Dryden de JSBSim) : vent et rafales, convection l'après-midi près du sol ; moitié moins en Facile
+	var air: Dictionary = r.get("air", {})
+	var conv := thermique * float(air.get("thermique", 2.0)) * (1.0 if mesures.hauteur_sol_ft < 4000.0 else 0.3)
+	var gravite := float(vent.kt) / float(air.get("vent_par_niveau_kt", 8.0)) + maxf(float(vent.rafales) - float(vent.kt), 0.0) / float(air.get("rafales_par_niveau_kt", 8.0)) + conv
+	gravite *= 0.5 if niveau == 0 else 1.0
+	_fdm.ecrire("atmosphere/turbulence/milspec/windspeed_at_20ft_fps", maxf(float(vent.kt), 6.0 * thermique) * 1.68781)
+	_fdm.ecrire("atmosphere/turbulence/milspec/severity", float(clampi(roundi(gravite), 0, int(air.get("niveau_max", 6)))))
 	_fdm.avancer(delta)
 	_lire_etat()
 	_verifier_crash()
@@ -336,6 +389,11 @@ func _lire_etat() -> void:
 		message.emit("Décollage" if not mesures.au_sol else "Toucher des roues, %d ft/min" % roundi(mesures.vario_ftmin))
 		if mesures.au_sol:
 			touche.emit(mesures.vario_ftmin)
+			if bimoteur and mesures.train < 0.9:
+				_attente_crash = 2.0
+				message.emit("Crash : atterrissage train rentré ! Retour au départ…")
+			elif rad_to_deg(tangage) > float(_reglages.queue_deg):
+				message.emit("Toucher de queue !")
 	if _phare:
 		_phare.visible = Ambiance.nuit_globale > 0.3
 
@@ -345,7 +403,7 @@ func _verifier_crash() -> void:
 	var phi := absf(rad_to_deg(_fdm.lire("attitude/phi-rad")))
 	var theta := absf(rad_to_deg(_fdm.lire("attitude/theta-rad")))
 	var trop_bas: bool = agl < float(_reglages.hauteur_roues_ft) + 1.0
-	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < -1100.0)):
+	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < (-1100.0 if niveau == 0 else -700.0))):
 		_attente_crash = 2.0
 		message.emit("Crash ! Retour au départ…")
 

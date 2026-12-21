@@ -48,6 +48,9 @@ func _process(delta: float) -> void:
 	var k := 1.0 - exp(-float(reglages.lissage) * delta)
 	global_position = global_position.lerp(cible, k)
 	look_at(avion.global_position + Vector3.UP * 1.0, Vector3.UP)
+	if avion.mesures.decrochage:  # tremblement (buffeting)
+		rotate_object_local(Vector3.RIGHT, randf_range(-0.006, 0.006))
+		rotate_object_local(Vector3.UP, randf_range(-0.006, 0.006))
 
 
 ## Touchers hors des commandes, transmis par Commandes.
