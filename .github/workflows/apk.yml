@@ -55,14 +55,15 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=$CODE/; s/^version\/name=.*/version\/name=\"1.$CODE\"/" export_presets.cfg
           if [ -n "$CLE" ]; then
             echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.keystore"
-            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/cle.keystore"
-            export GODOT_ANDROID_KEYSTORE_RELEASE_USER=volbretagne
-            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${MDP:-volbretagne}"
-            ./godot --headless --path . --export-release "Android" build/simulation-de-vol.apk 2>&1 | grep -vE "^\s*$" | tail -30
           else
-            echo "Secret ANDROID_KEYSTORE_B64 absent : APK de débogage"
-            ./godot --headless --path . --export-debug "Android" build/simulation-de-vol.apk 2>&1 | grep -vE "^\s*$" | tail -30
+            echo "Secret ANDROID_KEYSTORE_B64 absent : clé temporaire (désinstaller avant chaque mise à jour)"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/cle.keystore" -alias volbretagne -keyalg RSA -keysize 2048 -validity 20000 \
+              -storepass volbretagne -keypass volbretagne -dname "CN=Vol Bretagne" > /dev/null
           fi
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/cle.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER=volbretagne
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${MDP:-volbretagne}"
+          ./godot --headless --path . --export-release "Android" build/simulation-de-vol.apk 2>&1 | grep -vE "^\s*$" | tail -30
           ls -la build/simulation-de-vol.apk
       - uses: actions/upload-artifact@v4
         with:
