@@ -29,9 +29,9 @@ func vue_suivante() -> void:
 func _process(delta: float) -> void:
 	if avion == null:
 		return
+	avion.vue_cockpit(mode == COCKPIT and current)
 	if mode == COCKPIT:
-		var oeil: Array = reglages.oeil_cockpit
-		global_transform = avion.global_transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-6.0)), Vector3(oeil[0], oeil[1], oeil[2]))
+		global_transform = avion.global_transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-10.0)), avion.oeil_cockpit())
 		return
 	var arriere := avion.global_basis.z
 	arriere.y = 0.0

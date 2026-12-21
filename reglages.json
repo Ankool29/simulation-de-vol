@@ -52,12 +52,7 @@
   "camera_avion": {
     "distance": 14.0,
     "hauteur": 4.0,
-    "lissage": 4.0,
-    "oeil_cockpit": [
-      -0.3,
-      0.66,
-      -0.45
-    ]
+    "lissage": 4.0
   },
   "rendu": {
     "reduction": 2,

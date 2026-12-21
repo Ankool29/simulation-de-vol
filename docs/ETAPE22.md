@@ -1,4 +1,4 @@
-# Étape 22 — Avions plus détaillés et vue cockpit (à valider)
+# Étape 22 — Avions plus détaillés et vue cockpit (validée)
 
 ## Contenu
 - **Détails de forme** (172 et 310, toujours générés en code, sans texture) :

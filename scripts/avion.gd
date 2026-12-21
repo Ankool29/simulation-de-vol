@@ -281,6 +281,18 @@ func _process(delta: float) -> void:
 	if _modele and _fdm:
 		_modele.animer(_fdm.lire("fcs/left-aileron-pos-rad"), _fdm.lire("fcs/right-aileron-pos-rad"), _fdm.lire("fcs/elevator-pos-rad"),
 				_fdm.lire("fcs/rudder-pos-rad"), _fdm.lire("fcs/flap-pos-norm"), mesures.regime, delta, mesures.regime2, mesures.train)
+		if _modele.vue_interieure:
+			_modele.tableau(mesures, commandes, _fdm.lire("attitude/phi-rad"), _fdm.lire("attitude/theta-rad"),
+					_fdm.lire("velocities/psidot-rad_sec"), _fdm.lire("accelerations/Ny"))
+
+
+func vue_cockpit(v: bool) -> void:
+	if _modele:
+		_modele.vue_cockpit(v)
+
+
+func oeil_cockpit() -> Vector3:
+	return _modele.oeil() if _modele else Vector3(-0.3, 0.66, -0.45)
 
 
 const LIVREE := "user://livree.txt"
