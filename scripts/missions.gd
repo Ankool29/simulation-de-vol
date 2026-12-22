@@ -44,6 +44,7 @@ var _vu := 0.0  # recherche : secondes passées au-dessus du bateau
 var _notes := []  # école : vario de chaque toucher sur la piste
 var _bavard := 0.0  # baptême : pause entre deux remarques des passagers
 var _bateau: Node3D
+var _appui_ici := false
 var _au_sol_prec := true
 var _pos_prec := Vector2.ZERO
 var _boutons := {}  # nom -> Rect2
@@ -72,6 +73,7 @@ func _ready() -> void:
 
 func ouvrir(oui: bool) -> void:
 	ouvert = oui
+	_appui_ici = false
 	if oui:
 		_ici = _aerodrome_proche()
 		if en_cours.is_empty() and not _ici.is_empty():
@@ -515,7 +517,11 @@ func _input(e: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if e.pressed:
+		_appui_ici = true
 		return
+	if not _appui_ici:  # doigt posé avant l'ouverture (bouton Missions) : pas de choix au relâcher
+		return
+	_appui_ici = false
 	for nom in _boutons:
 		if _boutons[nom].has_point(e.position):
 			if nom == "fermer":

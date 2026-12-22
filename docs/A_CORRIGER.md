@@ -47,3 +47,4 @@
 - En Réaliste, sans palonnier, l'avion dérive d'environ 30° au roulage et s'incline à ~35° à droite après le décollage : à doser au palonnier (couple de l'hélice du modèle JSBSim, qui tire à droite).
 - Réglages de turbulence et de stabilité choisis sans essai sur le téléphone : à ajuster.
 - Baisses d'images la nuit à l'arrivée des blocs lointains : le trafic (voitures, phares) et les routes (taches de lumière) étaient ajoutés d'un coup ; maintenant par morceaux comme le décor. À confirmer sur le téléphone.
+- Corrigé : le doigt qui ouvrait la liste des missions ou des départs choisissait l'élément sous lui en se relevant.

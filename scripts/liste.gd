@@ -21,6 +21,8 @@ var _glisse := false
 var _police: Font
 
 
+var _appui_ici := false  # le doigt s'est posé alors que la liste était ouverte
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,6 +35,7 @@ func ouvrir(titre: String, lignes: Array, rappel: Callable) -> void:
 	_rappel = rappel
 	_defile = 0.0
 	ouvert = true
+	_appui_ici = false
 	queue_redraw()
 
 
@@ -49,9 +52,11 @@ func _input(e: InputEvent) -> void:
 		if e.pressed:
 			_appui = e.position
 			_glisse = false
+			_appui_ici = true
 			return
-		if _glisse:
+		if _glisse or not _appui_ici:  # doigt posé avant l'ouverture (bouton qui a ouvert la liste)
 			return
+		_appui_ici = false
 		if _fermer.has_point(e.position):
 			fermer()
 			return
