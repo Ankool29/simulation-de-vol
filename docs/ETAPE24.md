@@ -1,4 +1,4 @@
-# Étape 24 — Navigation : carnet de route, plan de vol et approche (validée)
+# Étape 24 — Navigation : carnet de route, plan de vol et approche (terminée)
 
 ## Contenu
 - **Route** : une suite d'étapes (aérodromes ou points libres) de départ à arrivée.
