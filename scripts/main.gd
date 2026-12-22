@@ -39,6 +39,13 @@ var _bandeau: Bandeau
 var _liste: Liste
 var _reprise := {}  # sauvegarde à appliquer quand le bloc est chargé
 const SAUVEGARDES := "user://sauvegardes.json"
+const CENTRE := "user://centre.json"  # origine du jeu (Lambert 93), gardée tant que le départ est à moins de 150 km
+const RELANCE := "user://relance.json"  # {depart: [oaci, piste, inverse]} ou {reprise: sauvegarde} : à appliquer après rechargement
+const CENTRE_BRETAGNE := [250880.0, 6784000.0]  # origine des sauvegardes d'avant l'étape 29
+var _cx := 0.0
+var _cy := 0.0
+var _relance := {}
+var _oaci_depart := ""
 var _cadre: SubViewportContainer
 var _lent := 0.0  # secondes sous 50 images/s (qualité automatique)
 var _rapide := 0.0  # secondes au-dessus de 58
@@ -49,6 +56,7 @@ var _annonce_temps := 0.0
 
 func _ready() -> void:
 	_reglages = JSON.parse_string(FileAccess.get_file_as_string("res://reglages.json"))
+	_origine()
 	Engine.max_fps = int(_reglages.rendu.get("ips_max", 0))  # rythme constant (0 = sans limite)
 	var fond := CanvasLayer.new()
 	fond.layer = 0
@@ -84,7 +92,55 @@ func _ready() -> void:
 	_donnees.version_apercu = int(_reglages.donnees.get("version_apercu", 0))
 	_donnees.pret.connect(_archive)
 	_donnees.erreur.connect(func(m: String) -> void: _annoncer(m, 4.0))
-	_donnees.demander("apercu")
+	_donnees.demander("france", "donnees-france")
+
+
+## Aérodromes, aérodrome de départ et origine du jeu (avant tout le reste : soleil et météo du lieu).
+func _origine() -> void:
+	var fichier_ad := "res://donnees/aerodromes_france.json"
+	if not FileAccess.file_exists(fichier_ad):
+		fichier_ad = "res://donnees/aerodromes_bretagne.json"
+	_aerodromes = JSON.parse_string(FileAccess.get_file_as_string(fichier_ad))
+	if FileAccess.file_exists(RELANCE):
+		var r = JSON.parse_string(FileAccess.get_file_as_string(RELANCE))
+		_relance = r if r is Dictionary else {}
+		DirAccess.remove_absolute(RELANCE)
+	_oaci_depart = _relance.depart[0] if _relance.has("depart") else str(Missions.partie().get("aerodrome", _reglages.depart))
+	var ad := _ad(_oaci_depart)
+	if ad.is_empty():
+		_oaci_depart = _reglages.depart
+		ad = _ad(_oaci_depart)
+	_reglages.avion.depart_lat = ad.lat
+	_reglages.avion.depart_lon = ad.lon
+	if ad.metar:
+		_reglages.meteo.oaci = ad.oaci
+	var p := Geo.l93(ad.lat, ad.lon)
+	var c = _relance.get("centre", JSON.parse_string(FileAccess.get_file_as_string(CENTRE)) if FileAccess.file_exists(CENTRE) else null)
+	if c is Array and (_relance.has("centre") or Vector2(p[0] - c[0], p[1] - c[1]).length() < 150000.0):
+		_cx = float(c[0])
+		_cy = float(c[1])
+	else:
+		_cx = roundf(p[0])
+		_cy = roundf(p[1])
+	var f := FileAccess.open(CENTRE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify([_cx, _cy]))
+
+
+func _ad(oaci: String) -> Dictionary:
+	for a in _aerodromes:
+		if a.oaci == oaci:
+			return a
+	return {}
+
+
+## Relance de la scène avec une autre origine (départ lointain, sauvegarde faite ailleurs).
+func _relancer(r: Dictionary) -> void:
+	var f := FileAccess.open(RELANCE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(r))
+		f.close()
+	get_tree().reload_current_scene()
 
 
 func _etiquette(police: Font, taille: int) -> Label:
@@ -211,25 +267,29 @@ func _decor() -> void:
 
 
 func _archive(nom: String, dossier: String) -> void:
-	if nom != "apercu" or _terrain != null:
+	if nom != "france" or _terrain != null:
 		return
-	_message = "Construction de l'aperçu du Finistère…"
+	_message = "Préparation de la carte…"
 	await get_tree().process_frame
-	var fichier_ad := "res://donnees/aerodromes_bretagne.json"
-	if not FileAccess.file_exists(fichier_ad):
-		fichier_ad = "res://donnees/aerodromes_finistere.json"
-	_aerodromes = JSON.parse_string(FileAccess.get_file_as_string(fichier_ad))
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json"))
 	_terrain = Carte.new()
 	_terrain.donnees = _donnees
 	_terrain.reglages = _reglages.carte
-	_terrain.aerodromes = _aerodromes
+	_terrain.centre_x = _cx
+	_terrain.centre_y = _cy
 	_monde.add_child(_terrain)
-	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/index.json"))
-	_terrain.preparer(index, dossier)
+	var tous := _aerodromes
+	_aerodromes = []
+	_terrain.preparer(index, _cx, _cy)  # grille d'abord, puis seulement les aérodromes des régions préparées
+	_aerodromes = tous.filter(func(a): return _terrain.connu(a.lat, a.lon))
+	_terrain.aerodromes = _aerodromes
+	_terrain.indexer_aerodromes()
 	_carte_nav = CarteNav.new()
 	_carte_nav.aerodromes = _aerodromes
 	_calque.add_child(_carte_nav)
-	_carte_nav.preparer(dossier, index, _terrain.centre_x, _terrain.centre_y)
+	_carte_nav.preparer(dossier, index, _cx, _cy)
+	_terrain.tuile_chargee.connect(_carte_nav.ajouter_tuile)
+	_terrain.tuile_liberee.connect(_carte_nav.retirer_tuile)
 	var mer := Mer.new()
 	_mer = mer
 	_terrain.get_parent().add_child(mer)
@@ -241,7 +301,10 @@ func _archive(nom: String, dossier: String) -> void:
 	_monde.add_child(cam)
 	cam.current = true
 	_camera = cam
-	_choisir_depart(Missions.partie().get("aerodrome", _reglages.depart))
+	if _ad(_oaci_depart).is_empty():
+		_oaci_depart = _reglages.depart
+	var d: Array = _relance.get("depart", [_oaci_depart, 0, false])
+	_choisir_depart(_oaci_depart, int(d[1]), bool(d[2]))
 	_message = "Chargement de %s…" % _depart.nom
 
 
@@ -361,7 +424,9 @@ func _preparer_avion() -> void:
 	_liste = Liste.new()
 	_calque.add_child(_liste)
 	var auto: Dictionary = _sauvegardes().get("auto", {})
-	if not auto.is_empty():
+	if _relance.has("reprise"):
+		_reprendre(_relance.reprise)
+	elif not auto.is_empty() and not _relance.has("depart"):
 		_liste.ouvrir("Reprendre ?", [["Reprendre le dernier vol", auto.titre], ["Nouveau vol", "Départ de " + _depart.nom]],
 				func(i: int) -> void:
 					if i == 0:
@@ -463,7 +528,7 @@ func _creer_ecran_chargement() -> Control:
 	pile.add_theme_constant_override("separation", 28)
 	centre.add_child(pile)
 	var titre := _etiquette(Instruments.police_fixe(), 48)
-	titre.text = "VOL BRETAGNE"
+	titre.text = "SIMULATION DE VOL"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titre.reparent(pile)
 	var fond := ColorRect.new()
@@ -624,8 +689,24 @@ func _qualite(delta: float) -> void:
 ## Départ : liste des aérodromes (du plus proche), puis choix du seuil de piste.
 func _liste_departs() -> void:
 	var ici := _avion.global_position if _avion else _camera.global_position
-	var liste := _aerodromes.filter(func(a): return a.pistes.size() > 0)
 	var dist := func(a) -> float: return Geo.vers_jeu(a.lat, a.lon, _terrain.centre_x, _terrain.centre_y).distance_to(Vector2(ici.x, ici.z))
+	var regions := {}  # nom -> distance de son aérodrome le plus proche
+	for a in _aerodromes:
+		if a.pistes.size() > 0:
+			var r: String = a.get("region", "Bretagne")
+			regions[r] = minf(regions.get(r, INF), dist.call(a))
+	var noms := regions.keys()
+	noms.sort_custom(func(a, b): return regions[a] < regions[b])
+	if noms.size() == 1:
+		_departs_region(noms[0], dist)
+		return
+	_liste.ouvrir("Choisir la région", noms.map(func(r): return [r, "%d aérodromes · %d km" % [
+			_aerodromes.filter(func(a): return a.get("region", "Bretagne") == r and a.pistes.size() > 0).size(), roundi(regions[r] / 1000.0)]]),
+		func(i: int) -> void: _departs_region(noms[i], dist))
+
+
+func _departs_region(region: String, dist: Callable) -> void:
+	var liste := _aerodromes.filter(func(a): return a.pistes.size() > 0 and a.get("region", "Bretagne") == region)
 	liste.sort_custom(func(a, b): return dist.call(a) < dist.call(b))
 	var lignes := liste.map(func(a): return ["%s %s" % [a.oaci, a.nom], "%d km · %s" % [roundi(dist.call(a) / 1000.0),
 			" · ".join(a.pistes.map(func(p): return "%s/%s %d m" % [p.noms[0], p.noms[1], p.longueur_m]))]])
@@ -638,6 +719,11 @@ func _liste_departs() -> void:
 		_liste.ouvrir("%s : piste" % ad.nom, seuils.map(func(s): return ["Piste " + ad.pistes[s[0]].noms[1 if s[1] else 0],
 				"cap %03d° · %d m" % [roundi(fposmod(float(ad.pistes[s[0]].cap) + (180.0 if s[1] else 0.0), 360.0)), ad.pistes[s[0]].longueur_m]]),
 			func(j: int) -> void:
+				var q := Geo.l93(ad.lat, ad.lon)
+				if Vector2(q[0] - _cx, q[1] - _cy).length() > 150000.0:  # loin de l'origine : relance centrée sur ce départ
+					Missions.ecrire_partie({"aerodrome": ad.oaci})
+					_relancer({"depart": [ad.oaci, seuils[j][0], seuils[j][1]]})
+					return
 				_choisir_depart(ad.oaci, seuils[j][0], seuils[j][1])
 				_commandes.depart = _depart.nom
 				_message = "Chargement de %s…" % _depart.nom
@@ -662,7 +748,7 @@ func _sauver(cle: String) -> void:
 		if d < dmin:
 			dmin = d
 			lieu = v.n
-	var e := {"avion": _avion.etat_sauvegarde(), "mission": _missions.etat(),
+	var e := {"avion": _avion.etat_sauvegarde(), "mission": _missions.etat(), "centre": [_cx, _cy],
 		"destination": _carte_nav.destination.get("oaci", ""), "route": _carte_nav.route.etat(), "heure": _ambiance.mode, "meteo": _meteo.mode,
 		"titre": "%s · %d ft · %s" % [lieu if dmin < 8000 else "en vol", roundi(_avion.mesures.altitude_ft), Time.get_datetime_string_from_system(false, true).substr(5, 11).replace("T", " ")]}
 	var tout := _sauvegardes()
@@ -690,6 +776,10 @@ func _liste_sauvegardes(ecrire: bool) -> void:
 
 ## Reprise : les blocs autour de la position sont chargés, puis l'avion est remis en vol (voir _depart_pret).
 func _reprendre(e: Dictionary) -> void:
+	var c: Array = e.get("centre", CENTRE_BRETAGNE)
+	if absf(float(c[0]) - _cx) > 1.0 or absf(float(c[1]) - _cy) > 1.0:  # positions de la sauvegarde comptées depuis une autre origine
+		_relancer({"reprise": e, "centre": c})
+		return
 	_reprise = e
 	var a: Dictionary = e.avion
 	var p := Geo.vers_jeu(a["position/lat-geod-deg"], a["position/long-gc-deg"], _terrain.centre_x, _terrain.centre_y)

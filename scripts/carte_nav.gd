@@ -1,6 +1,7 @@
 class_name CarteNav
 extends Control
-## Carte de navigation du Finistère : fond = carte du sol de l'aperçu, aérodromes, villes, repères VFR, avion, destination.
+## Carte de navigation : fond national léger (fond.png de « france »), carte du sol détaillée des tuiles d'aperçu chargées par-dessus,
+## aérodromes, villes, repères VFR (carte.json des tuiles, en Lambert 93), avion, destination.
 ## Deux modes : plein écran (zoom au pincement, déplacement au doigt, toucher un aérodrome = destination,
 ## « Créer un vol » : chaque toucher ajoute une étape) et mini-carte (coin de l'écran, avion au centre, nord en haut).
 ## La route (Route) part de l'avion ; le tour de piste de l'arrivée y est ajouté.
@@ -36,9 +37,16 @@ var plein := false
 var mini := false
 
 var _fond: ImageTexture
-var _image: Image  # même image, gardée pour Mer (zones d'eau)
+var _image: Image  # même image (zones d'eau là où aucune tuile n'est chargée)
 var _coin := Vector2.ZERO  # coin nord-ouest de la grille, coordonnées du jeu (x, z)
 var _taille := Vector2.ZERO  # taille de la grille en m
+var _b := 10240.0
+var _tb := 4
+var _px := 128
+var _by_min := 0
+var _tuiles := {}  # Vector2i -> [ImageTexture, Image, coin Vector2] (tuiles d'aperçu chargées)
+var _lues := {}  # Vector2i -> true : villes, repères et axes de la tuile déjà ajoutés (gardés ensuite)
+var _cles_villes := {}
 var _villes := []
 var _reperes := []
 var _ads := []  # [aérodrome, position Vector2, pistes [[a, b]...]]
@@ -51,35 +59,24 @@ var _bouge := false
 var _boutons := {}  # nom -> Rect2
 
 
-func preparer(dossier_apercu: String, index: Dictionary, centre_x: float, centre_y: float) -> void:
+func preparer(dossier: String, index: Dictionary, centre_x: float, centre_y: float) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_police = Instruments.police_fixe()
 	route.carte = self
 	self.centre_x = centre_x
 	self.centre_y = centre_y
-	var b := float(index.bloc_m)
-	var cols := int(index.colonnes)
-	var lignes := int(index.lignes)
-	var px := int(index.px)
-	_taille = Vector2(cols * b, lignes * b)
-	_coin = -_taille / 2
-	var img := Image.create(cols * px, lignes * px, false, Image.FORMAT_RGB8)
-	img.fill(Color8(44, 64, 86))
-	for by in lignes:
-		for bx in cols:
-			var s := Image.load_from_file("%s/s_%d_%d.png" % [dossier_apercu, bx, by])
-			if s:
-				s.convert(Image.FORMAT_RGB8)
-				img.blit_rect(s, Rect2i(0, 0, px, px), Vector2i(bx * px, by * px))
-	_fond = ImageTexture.create_from_image(img)
-	_image = img
-	var texte := FileAccess.get_file_as_string(dossier_apercu + "/carte.json")
-	if texte != "":
-		var c: Dictionary = JSON.parse_string(texte)
-		_villes = c.get("villes", [])
-		_reperes = c.get("reperes", [])
-		_axes = c.get("axes", [])
+	_b = float(index.bloc_m)
+	_tb = int(index.tuile_blocs)
+	_px = int(index.px)
+	_by_min = int(index.by_min)
+	_taille = Vector2(float(index.bx_max) * _b, (float(index.by_max) - _by_min) * _b)
+	_coin = Vector2(float(index.x0) - centre_x, centre_y - (float(index.y0) - _by_min * _b))
+	_image = Image.load_from_file(dossier + "/fond.png")
+	_image.convert(Image.FORMAT_RGB8)
+	_fond = ImageTexture.create_from_image(_image)
+	var v = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/villes.json"))
+	_ajouter_lieux({"villes": v if v is Array else []})
 	for ad in aerodromes:
 		var pistes := []
 		for p in ad.pistes:
@@ -151,8 +148,80 @@ func _process(delta: float) -> void:
 
 func _tout_voir() -> void:
 	var ecran := get_viewport_rect().size
-	_echelle = minf(ecran.x / _taille.x, ecran.y / _taille.y) * 0.95
-	_centre = _coin + _taille / 2
+	_echelle = minf(ecran.x, ecran.y) / 250000.0  # 250 km
+	_centre = _pos_avion()
+
+
+## Tuile d'aperçu chargée (Carte) : image détaillée du sol, villes, repères et axes.
+func ajouter_tuile(t: Vector2i, dossier: String) -> void:
+	var n := _tb * _px
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	img.fill(Color8(44, 64, 86))
+	for j in _tb:
+		for i in _tb:
+			var chemin := "%s/s_%d_%d.png" % [dossier, t.x * _tb + i, t.y * _tb + j]
+			if FileAccess.file_exists(chemin):
+				var s := Image.load_from_file(chemin)
+				s.convert(Image.FORMAT_RGB8)
+				img.blit_rect(s, Rect2i(0, 0, _px, _px), Vector2i(i * _px, j * _px))
+	var coin := _coin + Vector2(t.x * _tb, t.y * _tb - _by_min) * _b
+	_tuiles[t] = [ImageTexture.create_from_image(img), img, coin]
+	if not _lues.has(t):
+		_lues[t] = true
+		var c = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/carte.json"))
+		if c is Dictionary:
+			_ajouter_lieux(c)
+	queue_redraw()
+
+
+func retirer_tuile(t: Vector2i) -> void:
+	_tuiles.erase(t)
+
+
+## Villes, repères, axes en Lambert 93 -> coordonnées du jeu, ajoutés aux tableaux existants (partagés avec Missions).
+func _ajouter_lieux(c: Dictionary) -> void:
+	for v in c.get("villes", []):
+		var cle := "%s|%d|%d" % [v.n, v.x, v.y]
+		if not _cles_villes.has(cle):
+			_cles_villes[cle] = true
+			_villes.append({"n": v.n, "p": v.p, "x": float(v.x) - centre_x, "z": centre_y - float(v.y)})
+	_villes.sort_custom(func(a, b): return a.p > b.p)
+	for q in c.get("reperes", []):
+		_reperes.append({"t": q.t, "x": float(q.x) - centre_x, "z": centre_y - float(q.y)})
+	for ax in c.get("axes", []):
+		var p := []
+		for k in range(0, ax.p.size(), 2):
+			p.append_array([float(ax.p[k]) - centre_x, centre_y - float(ax.p[k + 1])])
+		_axes.append({"t": ax.t, "p": p})
+
+
+## Eau d'après la carte du sol (tuile chargée, sinon fond national) : couleurs mer/eau de la palette.
+func eau(p: Vector2) -> bool:
+	var img := _image
+	var coin := _coin
+	var taille := _taille
+	var bx := floori((p.x - _coin.x) / _b)
+	var by := floori((p.y - _coin.y) / _b) + _by_min
+	var t := Vector2i(floori(float(bx) / _tb), floori(float(by) / _tb))
+	if _tuiles.has(t):
+		img = _tuiles[t][1]
+		coin = _tuiles[t][2]
+		taille = Vector2.ONE * _b * _tb
+	var q := Vector2i(((p - coin) / taille) * Vector2(img.get_size()))
+	if q.x < 0 or q.y < 0 or q.x >= img.get_width() or q.y >= img.get_height():
+		return true
+	var c := img.get_pixel(q.x, q.y)
+	return c.b > c.r * 1.6 and c.b > c.g * 1.2 and c.b < 0.5
+
+
+## Seulement la partie visible de l'image (rognée au cadre r).
+func _image_rognee(tex: Texture2D, coin: Vector2, taille: Vector2, r: Rect2) -> void:
+	var haut_gauche := _vers_ecran(coin)
+	var cadre := Rect2(haut_gauche, taille * _echelle)
+	var visible := cadre.intersection(r)
+	if visible.has_area():
+		var px := Vector2(tex.get_width(), tex.get_height()) / cadre.size
+		draw_texture_rect_region(tex, visible, Rect2((visible.position - haut_gauche) * px, visible.size * px))
 
 
 func _pos_avion() -> Vector2:
@@ -187,7 +256,7 @@ func _input(e: InputEvent) -> void:
 			var f: float = e.position.distance_to(autre) / maxf(avant.distance_to(autre), 1.0)
 			var milieu: Vector2 = (e.position + autre) / 2
 			var point := _vers_jeu(milieu)
-			_echelle = clampf(_echelle * f, 0.002, 0.25)
+			_echelle = clampf(_echelle * f, 0.0008, 0.25)
 			_centre = point - (milieu - size / 2) / _echelle
 		elif _doigts.size() == 1:
 			_centre -= (e.position - avant) / _echelle
@@ -196,7 +265,7 @@ func _input(e: InputEvent) -> void:
 		_doigts[e.index] = e.position
 		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_echelle = clampf(_echelle * (1.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 0.002, 0.25)
+		_echelle = clampf(_echelle * (1.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 0.0008, 0.25)
 	queue_redraw()
 
 
@@ -270,12 +339,9 @@ func _draw() -> void:
 		draw_rect(r.grow(3), FOND)
 	else:
 		draw_rect(r, Color(0.04, 0.05, 0.07))
-	var haut_gauche := _vers_ecran(_coin)
-	var cadre_fond := Rect2(haut_gauche, _taille * _echelle)
-	var visible := cadre_fond.intersection(r)
-	if visible.has_area():  # seulement la partie visible de l'image (rognée au cadre)
-		var px := Vector2(_fond.get_width(), _fond.get_height()) / cadre_fond.size
-		draw_texture_rect_region(_fond, visible, Rect2((visible.position - haut_gauche) * px, visible.size * px))
+	_image_rognee(_fond, _coin, _taille, r)
+	for t in _tuiles.values():
+		_image_rognee(t[0], t[2], Vector2.ONE * _b * _tb, r)
 	var m_par_px := 1.0 / _echelle
 	# repères
 	if m_par_px < 30.0:

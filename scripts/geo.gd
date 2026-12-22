@@ -21,6 +21,11 @@ static func vers_l93(lat_deg: float, lon_deg: float) -> Vector2:
 	return Vector2(p[0], p[1])
 
 
+## [x, y] Lambert 93 en double précision.
+static func l93(lat_deg: float, lon_deg: float) -> Array:
+	return _l93(lat_deg, lon_deg)
+
+
 static func _l93(lat_deg: float, lon_deg: float) -> Array:
 	var lat := deg_to_rad(lat_deg)
 	var es := E * sin(lat)

@@ -1,7 +1,7 @@
 class_name Mer
 extends Node3D
 ## Phares (feux à éclats, pinceau tournant la nuit) et bateaux (ferries sur leurs lignes, voiliers et pêche près des côtes).
-## Données : donnees/mer.json ; zones d'eau lues sur l'image de l'aperçu (CarteNav).
+## Données : donnees/mer.json (Bretagne) ; zones d'eau lues sur la carte du sol (CarteNav.eau).
 
 const LUMIERE := preload("res://shaders/lumiere.gdshader")
 const BLANC := Color(1.0, 0.97, 0.85)
@@ -13,8 +13,8 @@ var _bateaux := []  # {pos Vector2, cap, v, ligne, s, sens, mm, k}
 var _mm := {}  # type -> MultiMeshInstance3D
 var _sillages: MultiMeshInstance3D
 var _feux_bateaux: MultiMeshInstance3D
-var _image: Image
-var _coin := Vector2.ZERO
+var _nav: CarteNav
+var _coin := Vector2.ZERO  # rectangle de la Bretagne (bateaux de pêche et voiliers)
 var _taille := Vector2.ONE
 var _rng := RandomNumberGenerator.new()
 
@@ -23,9 +23,9 @@ var _image_n := 0
 
 func construire(carte: Carte, nav: CarteNav) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/mer.json"))
-	_image = nav._image
-	_coin = nav._coin
-	_taille = nav._taille
+	_nav = nav
+	_coin = Vector2(92160.0 - carte.centre_x, carte.centre_y - 6881280.0)  # grille de la Bretagne : 31 x 19 blocs de 10 240 m
+	_taille = Vector2(31, 19) * 10240.0
 	_rng.seed = 29
 	var jeu := func(q: Array) -> Vector2: return Geo.vers_jeu(q[0], q[1], carte.centre_x, carte.centre_y)
 	# phares
@@ -158,13 +158,8 @@ func _sur_ligne(pts: Array, s: float) -> Array:
 	return [pts[0], Vector2.UP]
 
 
-## Eau d'après l'image de l'aperçu (couleurs mer/eau de la palette).
 func _eau(p: Vector2) -> bool:
-	var q := Vector2i(((p - _coin) / _taille) * Vector2(_image.get_size()))
-	if q.x < 0 or q.y < 0 or q.x >= _image.get_width() or q.y >= _image.get_height():
-		return true
-	var c := _image.get_pixel(q.x, q.y)
-	return c.b > c.r * 1.6 and c.b > c.g * 1.2 and c.b < 0.5
+	return _nav.eau(p)
 
 
 func _pres_cote(p: Vector2, r: float) -> bool:

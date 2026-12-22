@@ -505,6 +505,10 @@ func _terminer() -> void:
 
 
 func _sauver(champs: Dictionary) -> void:
+	ecrire_partie(champs)
+
+
+static func ecrire_partie(champs: Dictionary) -> void:
 	var d := partie()
 	d.merge(champs, true)
 	var f := FileAccess.open(PARTIE, FileAccess.WRITE)

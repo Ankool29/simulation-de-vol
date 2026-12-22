@@ -1,17 +1,18 @@
 class_name Donnees
 extends Node
-## Téléchargements (release GitHub « donnees-finistere ») : index, aperçu global, puis blocs à la demande.
+## Téléchargements (releases GitHub du dépôt : « donnees-france » pour l'index et les tuiles d'aperçu, une release par région pour les blocs).
 ## Un seul téléchargement à la fois (file d'attente) ; chaque archive est extraite dans user://finistere/<nom>/
 ## et gardée ; elle est retéléchargée seulement si sa version est inférieure à celle demandée.
 
 signal pret(nom: String, dossier: String)
 signal erreur(message: String)
 
-var base_url := ""
+var base_url := ""  # …/releases/download/ ; la release est donnée à chaque demande
 var version := 0
-var version_apercu := 0  # l'aperçu peut évoluer seul (carte de navigation) sans retélécharger les blocs
+var version_apercu := 0  # index « france » et tuiles « a_* » : évoluent sans retélécharger les blocs
 var _file: Array[String] = []  # noms d'archives à télécharger (sans .zip)
 var _en_cours := ""
+var _release := {}  # nom -> release
 var _http: HTTPRequest
 var cache_max_mo := 2048.0  # au-delà, les blocs utilisés il y a le plus longtemps sont supprimés
 const CACHE := "user://finistere/cache.json"
@@ -25,10 +26,15 @@ func _ready() -> void:
 	_http.timeout = 120.0
 	add_child(_http)
 	_http.request_completed.connect(_fini)
+	if DirAccess.dir_exists_absolute("user://finistere/apercu"):  # ancien aperçu de la Bretagne, remplacé par les tuiles
+		_supprimer("user://finistere/apercu")
+		_cache.erase("apercu")
 
 
-## Demande une archive (« apercu », « b_7_9 »…) ; émet `pret` quand elle est extraite.
-func demander(nom: String) -> void:
+## Demande une archive (« france », « a_3_2 », « b_7_9 »…) de la release donnée ; émet `pret` quand elle est extraite.
+## devant : passe en tête de la file (tuiles d'aperçu proches).
+func demander(nom: String, release: String, devant := false) -> void:
+	_release[nom] = release
 	var dossier := "user://finistere/" + nom
 	if _cache.has(nom):
 		_cache[nom].t = Time.get_unix_time_from_system()
@@ -38,7 +44,10 @@ func demander(nom: String) -> void:
 		pret.emit.call_deferred(nom, dossier)
 		return
 	if nom != _en_cours and not nom in _file:
-		_file.append(nom)
+		if devant:
+			_file.push_front(nom)
+		else:
+			_file.append(nom)
 		_suivant()
 
 
@@ -60,7 +69,8 @@ func _a_jour(dossier: String) -> bool:
 	if not FileAccess.file_exists(index):
 		return false
 	var infos = JSON.parse_string(FileAccess.get_file_as_string(index))
-	var requise := version_apercu if dossier.ends_with("/apercu") and version_apercu > 0 else version
+	var nom := dossier.get_file()
+	var requise := version_apercu if nom == "france" or nom.begins_with("a_") else version
 	return infos is Dictionary and int(infos.get("version", 0)) >= requise
 
 
@@ -69,7 +79,7 @@ func _suivant() -> void:
 		return
 	_en_cours = _file.pop_front()
 	_http.download_file = "user://%s.zip" % _en_cours
-	if _http.request(base_url + _en_cours + ".zip") != OK:
+	if _http.request(base_url + str(_release.get(_en_cours, "")) + "/" + _en_cours + ".zip") != OK:
 		erreur.emit("Requête impossible (%s)" % _en_cours)
 		_en_cours = ""
 
@@ -108,12 +118,12 @@ func _fini(resultat: int, code: int, _entetes: PackedStringArray, _corps: Packed
 	_suivant()
 
 
-## Plafond du cache : supprime les blocs demandés il y a le plus longtemps (jamais l'aperçu ni ceux de la dernière heure).
+## Plafond du cache : supprime les blocs demandés il y a le plus longtemps (jamais l'index national ni ceux de la dernière heure).
 func _nettoyer() -> void:
 	var total := 0.0
 	for n in _cache:
 		total += float(_cache[n].mo)
-	var noms := _cache.keys().filter(func(n): return n != "apercu" and Time.get_unix_time_from_system() - float(_cache[n].t) > 3600.0)
+	var noms := _cache.keys().filter(func(n): return n != "france" and Time.get_unix_time_from_system() - float(_cache[n].t) > 3600.0)
 	noms.sort_custom(func(a, b): return float(_cache[a].t) < float(_cache[b].t))
 	for n in noms:
 		if total <= cache_max_mo:

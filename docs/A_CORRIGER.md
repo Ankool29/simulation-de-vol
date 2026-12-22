@@ -48,3 +48,11 @@
 - Réglages de turbulence et de stabilité choisis sans essai sur le téléphone : à ajuster.
 - Baisses d'images la nuit à l'arrivée des blocs lointains : le trafic (voitures, phares) et les routes (taches de lumière) étaient ajoutés d'un coup ; maintenant par morceaux comme le décor. À confirmer sur le téléphone.
 - Corrigé : le doigt qui ouvrait la liste des missions ou des départs choisissait l'élément sous lui en se relevant.
+
+## Étape 29
+- Régions sans données (hors Bretagne, Normandie, Pays de la Loire) : vues comme de la mer en 3D et en gris sur la carte ; leurs aérodromes sont masqués.
+- `preparer_zone.decoder_bil` borne le relief à 1 500 m : à relever avant les Alpes et les Pyrénées (étape 30).
+- Une release GitHub est limitée à 1 000 fichiers : Nouvelle-Aquitaine (~850 blocs) et Occitanie (~730) seront à couper en deux releases.
+- Phares, ferries et bateaux : Bretagne seulement (donnees/mer.json).
+- Repères du carnet de route : seulement ceux des tuiles déjà chargées (une route longue vers une région pas encore survolée en a moins).
+- Voies de circulation OSM : Bretagne, Normandie et Pays de la Loire seulement.

@@ -71,9 +71,9 @@
     "altitude_aerodrome_m": 91
   },
   "donnees": {
-    "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/donnees-finistere/",
+    "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/",
     "version": 10,
-    "version_apercu": 11
+    "version_apercu": 12
   },
   "lumiere": {
     "ombres": true,
