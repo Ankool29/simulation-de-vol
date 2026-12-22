@@ -210,6 +210,7 @@ func _style_pixel(cadre: SubViewportContainer) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/paliers.gdshader")
 		m.set_shader_parameter("paliers", float(r.paliers))
+		m.set_shader_parameter("tramage", float(r.get("tramage", 1.0)))
 		cadre.material = m
 	if float(r.get("contour", 0)) > 0.0:
 		var q := QuadMesh.new()

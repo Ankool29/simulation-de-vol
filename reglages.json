@@ -63,6 +63,7 @@
     "reduction": 2,
     "ips_max": 30,
     "paliers": 28,
+    "tramage": 1.0,
     "contour": 0.55,
     "fov_portrait_largeur": 62
   },
