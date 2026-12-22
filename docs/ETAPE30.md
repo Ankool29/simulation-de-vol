@@ -1,18 +1,18 @@
-# Étape 30 — Générer toute la France (à valider)
+# Étape 30 — Pistes bien visibles (à valider)
 
-But : toute la France métropolitaine (Corse comprise) jouable, avec le système de l'étape 29.
+But : repérer une piste de loin et la lire de près, comme sur une vraie approche à vue.
 
 ## Contenu
-- **Régions** : les 10 régions restantes ajoutées à `tools/france.json`, chacune dans sa release ; Nouvelle-Aquitaine et Occitanie coupées en deux (une release est limitée à 1 000 fichiers). Environ 5 000 blocs de plus (~55 000 km² par heure de génération environ).
-- **Génération par vagues** : 2 ou 3 régions par lancement (un travail GitHub est limité à 6 h), dans cet ordre : Hauts-de-France, Île-de-France, Centre-Val de Loire, Grand Est, Bourgogne-Franche-Comté, Nouvelle-Aquitaine, Auvergne-Rhône-Alpes, Occitanie, Provence-Alpes-Côte d'Azur, Corse. Chaque vague est jouable dès qu'elle est publiée (tuiles et index refaits à chaque fois).
-- **Montagne** : relief jusqu'à 4 810 m (aujourd'hui borné à 1 500 m) ; neige au-dessus d'environ 2 500 m sur la carte du sol.
-- **Aérodromes** : voies de circulation OpenStreetMap pour toute la France ; altiports (Courchevel, Méribel…) gardés même avec une piste de moins de 500 m.
-- **Carte** : villes de plus de 5 000 habitants sur toute la France au zoom large.
+- **Marquages lisibles à toute distance** : bords, axe, bandes de seuil et points de visée gardent au moins un pixel du rendu réduit (aujourd'hui ils disparaissent de loin, trop fins) ; proportions réelles de près.
+- **Numéros de piste** (QFU, ex. « 28 », « 10L ») peints au seuil, d'après les noms OurAirports.
+- **Revêtement** : enrobé gris moyen un peu patiné (aujourd'hui presque noir), traces de pneus sombres dans les zones de toucher ; pistes en herbe (champ `revetue`) en herbe tondue plus claire, bordées de balises blanches.
+- **Abords** : bande dégagée tondue autour de la piste, plus claire que la campagne ; prolongements avec chevrons jaunes quand la piste en a la place.
+- **Voies de circulation** : ligne axiale jaune et marque d'arrêt avant la piste.
+- **Vue de loin** : sur la carte du sol de l'aperçu, piste dessinée en gris clair pour la voir avant que le bloc détaillé arrive.
 
 ## Hors étape
-- Phares, ferries et bateaux hors Bretagne ; missions propres aux nouvelles régions (montagne, Paris) ; zones aériennes réglementées.
+- Aérogares et hangars détaillés, panneaux de piste, nouvel éclairage.
 
 ## Critères de réussite
-- Chaque région générée sans bloc manquant (journaux de la release `donnees-france`).
-- Vol possible d'un bout à l'autre de la France sans trou ; même fluidité qu'en Bretagne.
-- Alpes et Pyrénées à la bonne altitude (mont Blanc, pic du Midi).
+- Piste repérable à 5 NM par beau temps ; numéro lisible en finale à 1 NM.
+- Pas de scintillement des marquages ; même fluidité.
