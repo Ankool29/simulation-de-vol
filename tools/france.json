@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 12,
+  "apercu_version": 13,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -19,6 +19,6 @@
     {"id": "normandie", "nom": "Normandie", "release": "donnees-normandie", "insee": ["14", "27", "50", "61", "76"]},
     {"id": "pays-de-la-loire", "nom": "Pays de la Loire", "release": "donnees-pays-de-la-loire", "insee": ["44", "49", "53", "72", "85"]}
   ],
-  "a_preparer": ["normandie", "pays-de-la-loire"],
+  "a_preparer": [],
   "revision": 1
 }

@@ -201,13 +201,11 @@ def apercu():
     tuiles = sorted({(bx // TB, by // TB) for bx, by in pieces})
     os.makedirs("data/france", exist_ok=True)
     W, H = CFG["bx_max"], CFG["by_max"] - CFG["by_min"]
-    fond = Image.new("RGB", (W * fp, H * fp), (34, 38, 44))
+    fond = Image.new("RGB", (W * fp, H * fp), MER)  # hors tuiles : mer (comme la mer plate du jeu)
     for tx, ty in tuiles:
         with zipfile.ZipFile(f"data/france/a_{tx}_{ty}.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
             for by in range(ty * TB, ty * TB + TB):
                 for bx in range(tx * TB, tx * TB + TB):
-                    if 0 <= bx < W and CFG["by_min"] <= by < CFG["by_max"]:
-                        fond.paste(MER, (bx * fp, (by - CFG["by_min"]) * fp, (bx + 1) * fp, (by - CFG["by_min"] + 1) * fp))
                     if (bx, by) not in pieces:
                         continue
                     z = pieces[(bx, by)]
