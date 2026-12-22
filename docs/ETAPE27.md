@@ -1,4 +1,4 @@
-# Étape 27 — Nouvelles missions (validée)
+# Étape 27 — Nouvelles missions (terminée)
 
 ## Contenu
 Chaque mission crée sa route dans le carnet (étapes, repères, consignes) et donne une note de 1 à 3 étoiles qui fait varier la paie.
