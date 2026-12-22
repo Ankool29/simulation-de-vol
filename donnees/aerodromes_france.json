@@ -1,0 +1,9700 @@
+[
+ {
+  "oaci": "LF50",
+  "nom": "Soucelles",
+  "lat": 47.580399,
+  "lon": -0.412269,
+  "altitude_m": 78,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.578399658203125,
+     -0.41802799701690674
+    ],
+    "b": [
+     47.58209991455078,
+     -0.40651100873947144
+    ],
+    "cap": 65.0,
+    "longueur_m": 960,
+    "largeur_m": 14.6,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LF51",
+  "nom": "Travaillan, Vaucluse",
+  "lat": 44.18,
+  "lon": 4.91889,
+  "altitude_m": 95,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     44.18880081176758,
+     4.914859771728516
+    ],
+    "b": [
+     44.17169952392578,
+     4.923079967498779
+    ],
+    "cap": 161.0,
+    "longueur_m": 2000,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAB",
+  "nom": "Saint-Aubin-sur-Scie",
+  "lat": 49.884662,
+  "lon": 1.08101,
+  "altitude_m": 105,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "13L",
+     "31R"
+    ],
+    "a": [
+     49.886706,
+     1.077808
+    ],
+    "b": [
+     49.883281,
+     1.085053
+    ],
+    "cap": 126.3,
+    "longueur_m": 650,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAC",
+  "nom": "Calais",
+  "lat": 50.962101,
+  "lon": 1.95476,
+  "altitude_m": 4,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     50.95880126953125,
+     1.9452099800109863
+    ],
+    "b": [
+     50.96540069580078,
+     1.9643100500106812
+    ],
+    "cap": 61.0,
+    "longueur_m": 1535,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAF",
+  "nom": "Laon, Aisne",
+  "lat": 49.595798,
+  "lon": 3.63167,
+  "altitude_m": 78,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     49.594161,
+     3.629014
+    ],
+    "b": [
+     49.597989,
+     3.636567
+    ],
+    "cap": 52.0,
+    "longueur_m": 692,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAG",
+  "nom": "Monchy-Lagache, Somme",
+  "lat": 49.868871,
+  "lon": 3.029566,
+  "altitude_m": 90,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     49.869034,
+     3.020107
+    ],
+    "b": [
+     49.868835,
+     3.038923
+    ],
+    "cap": 91.0,
+    "longueur_m": 1355,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAI",
+  "nom": "Clos-Fontaine",
+  "lat": 48.596199,
+  "lon": 3.00679,
+  "altitude_m": 130,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     48.59389877319336,
+     3.001919984817505
+    ],
+    "b": [
+     48.5989990234375,
+     3.012279987335205
+    ],
+    "cap": 53.0,
+    "longueur_m": 955,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAO",
+  "nom": "Rives-d'Andaine, Orne",
+  "lat": 48.545799,
+  "lon": -0.387444,
+  "altitude_m": 219,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     48.54819869995117,
+     -0.39366400241851807
+    ],
+    "b": [
+     48.543399810791016,
+     -0.38122498989105225
+    ],
+    "cap": 120.0,
+    "longueur_m": 1060,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAQ",
+  "nom": "Albert",
+  "lat": 49.970049,
+  "lon": 2.693939,
+  "altitude_m": 111,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     49.96933,
+     2.67867
+    ],
+    "b": [
+     49.971001,
+     2.70933
+    ],
+    "cap": 90.0,
+    "longueur_m": 2200,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "08R",
+     "26L"
+    ],
+    "a": [
+     49.967445,
+     2.678942
+    ],
+    "b": [
+     49.968185,
+     2.692833
+    ],
+    "cap": 85.3,
+    "longueur_m": 1000,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAR",
+  "nom": "Montdidier",
+  "lat": 49.672118,
+  "lon": 2.567811,
+  "altitude_m": 109,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     49.671925,
+     2.562581
+    ],
+    "b": [
+     49.672397,
+     2.572919
+    ],
+    "cap": 86.0,
+    "longueur_m": 750,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAT",
+  "nom": "Le Touquet-Paris-Plage",
+  "lat": 50.518284,
+  "lon": 1.621656,
+  "altitude_m": 11,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     50.52399826049805,
+     1.612470030784607
+    ],
+    "b": [
+     50.51250076293945,
+     1.6313899755477905
+    ],
+    "cap": 133.0,
+    "longueur_m": 1850,
+    "largeur_m": 39.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAU",
+  "nom": "La Hague",
+  "lat": 49.622775,
+  "lon": -1.830688,
+  "altitude_m": 139,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     49.625222,
+     -1.83305
+    ],
+    "b": [
+     49.620922,
+     -1.828842
+    ],
+    "cap": 147.6,
+    "longueur_m": 565,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAV",
+  "nom": "Prouvy",
+  "lat": 50.327823,
+  "lon": 3.461061,
+  "altitude_m": 50,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     50.328541,
+     3.45005
+    ],
+    "b": [
+     50.323074,
+     3.472504
+    ],
+    "cap": 110.0,
+    "longueur_m": 1708,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     50.327641,
+     3.455589
+    ],
+    "b": [
+     50.330322,
+     3.463281
+    ],
+    "cap": 61.4,
+    "longueur_m": 625,
+    "largeur_m": 50.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "11L",
+     "29R"
+    ],
+    "a": [
+     50.327705,
+     3.457589
+    ],
+    "b": [
+     50.325737,
+     3.465714
+    ],
+    "cap": 110.8,
+    "longueur_m": 620,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAW",
+  "nom": "Errouville, Meurthe-et-Moselle",
+  "lat": 49.410424,
+  "lon": 5.889301,
+  "altitude_m": 396,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     49.409236,
+     5.884947
+    ],
+    "b": [
+     49.411631,
+     5.893361
+    ],
+    "cap": 66.4,
+    "longueur_m": 666,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFAX",
+  "nom": "Saint-Hilaire-le-Châtel, Orne",
+  "lat": 48.539157,
+  "lon": 0.532043,
+  "altitude_m": 270,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     48.538039,
+     0.527828
+    ],
+    "b": [
+     48.540528,
+     0.536825
+    ],
+    "cap": 67.3,
+    "longueur_m": 720,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFAY",
+  "nom": "Amiens",
+  "lat": 49.873004,
+  "lon": 2.387074,
+  "altitude_m": 63,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     49.875753,
+     2.378594
+    ],
+    "b": [
+     49.870499,
+     2.39492
+    ],
+    "cap": 116.0,
+    "longueur_m": 1292,
+    "largeur_m": 25.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12R",
+     "30L"
+    ],
+    "a": [
+     49.873886,
+     2.382006
+    ],
+    "b": [
+     49.870325,
+     2.393256
+    ],
+    "cap": 116.2,
+    "longueur_m": 900,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBA",
+  "nom": "Agen",
+  "lat": 44.174171,
+  "lon": 0.59309,
+  "altitude_m": 62,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     44.17770004272461,
+     0.5804280042648315
+    ],
+    "b": [
+     44.1702995300293,
+     0.6054940223693848
+    ],
+    "cap": 112.0,
+    "longueur_m": 2165,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBC",
+  "nom": "Cazaux (La Teste-de-Buch)",
+  "lat": 44.533298,
+  "lon": -1.125,
+  "altitude_m": 26,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     44.52799987792969,
+     -1.138010025024414
+    ],
+    "b": [
+     44.540000915527344,
+     -1.1127300262451172
+    ],
+    "cap": 57.0,
+    "longueur_m": 2408,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBD",
+  "nom": "Bordeaux",
+  "lat": 44.82865,
+  "lon": -0.715356,
+  "altitude_m": 49,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     44.81909942626953,
+     -0.7289829850196838
+    ],
+    "b": [
+     44.83869934082031,
+     -0.7009999752044678
+    ],
+    "cap": 46.0,
+    "longueur_m": 3100,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     44.831600189208984,
+     -0.7292420268058777
+    ],
+    "b": [
+     44.825401306152344,
+     -0.6998969912528992
+    ],
+    "cap": 107.0,
+    "longueur_m": 2415,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBE",
+  "nom": "Bergerac",
+  "lat": 44.825298,
+  "lon": 0.518611,
+  "altitude_m": 52,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     44.825298,
+     0.50495
+    ],
+    "b": [
+     44.823799,
+     0.532603
+    ],
+    "cap": 94.0,
+    "longueur_m": 2205,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09R",
+     "27L"
+    ],
+    "a": [
+     44.824233,
+     0.508661
+    ],
+    "b": [
+     44.823711,
+     0.518367
+    ],
+    "cap": 94.3,
+    "longueur_m": 770,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBF",
+  "nom": "Toulouse/Francazal, Haute-Garonne",
+  "lat": 43.545601,
+  "lon": 1.3675,
+  "altitude_m": 163,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     43.549099,
+     1.3572
+    ],
+    "b": [
+     43.542301,
+     1.37741
+    ],
+    "cap": 115.0,
+    "longueur_m": 1800,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBG",
+  "nom": "Cognac/Châteaubernard",
+  "lat": 45.658298,
+  "lon": -0.3175,
+  "altitude_m": 31,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     45.64841079711914,
+     -0.3243809938430786
+    ],
+    "b": [
+     45.66251754760742,
+     -0.3006860017776489
+    ],
+    "cap": 50.0,
+    "longueur_m": 2423,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     45.661861419677734,
+     -0.3241580128669739
+    ],
+    "b": [
+     45.66366195678711,
+     -0.3010079860687256
+    ],
+    "cap": 84.0,
+    "longueur_m": 1814,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBH",
+  "nom": "La Rochelle",
+  "lat": 46.179199,
+  "lon": -1.19528,
+  "altitude_m": 23,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     46.1796989440918,
+     -1.2110099792480469
+    ],
+    "b": [
+     46.17879867553711,
+     -1.1818100214004517
+    ],
+    "cap": 93.0,
+    "longueur_m": 2255,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBI",
+  "nom": "Poitiers/Biard",
+  "lat": 46.5877,
+  "lon": 0.306666,
+  "altitude_m": 129,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     46.5796012878418,
+     0.30011698603630066
+    ],
+    "b": [
+     46.597900390625,
+     0.315760999917984
+    ],
+    "cap": 32.0,
+    "longueur_m": 2350,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "03L",
+     "21R"
+    ],
+    "a": [
+     46.582097,
+     0.299969
+    ],
+    "b": [
+     46.592467,
+     0.308858
+    ],
+    "cap": 30.5,
+    "longueur_m": 1339,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBJ",
+  "nom": "Poitiers, Vienne",
+  "lat": 45.902234,
+  "lon": 0.918225,
+  "altitude_m": 275,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     45.901144,
+     0.914694
+    ],
+    "b": [
+     45.903297,
+     0.921567
+    ],
+    "cap": 65.8,
+    "longueur_m": 585,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBK",
+  "nom": "Lépaud, Creuse",
+  "lat": 46.222599,
+  "lon": 2.36396,
+  "altitude_m": 456,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     46.23099899291992,
+     2.3612499237060547
+    ],
+    "b": [
+     46.214298248291016,
+     2.3666698932647705
+    ],
+    "cap": 167.0,
+    "longueur_m": 1900,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBL",
+  "nom": "Limoges/Bellegarde",
+  "lat": 45.862801,
+  "lon": 1.17944,
+  "altitude_m": 396,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     45.852500915527344,
+     1.1725399494171143
+    ],
+    "b": [
+     45.871299743652344,
+     1.1901999711990356
+    ],
+    "cap": 34.0,
+    "longueur_m": 2500,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "03R",
+     "21L"
+    ],
+    "a": [
+     45.852956,
+     1.175283
+    ],
+    "b": [
+     45.858969,
+     1.180931
+    ],
+    "cap": 33.2,
+    "longueur_m": 800,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBM",
+  "nom": "Mont-de-Marsan",
+  "lat": 43.911701,
+  "lon": -0.5075,
+  "altitude_m": 62,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.910701751708984,
+     -0.5317779779434204
+    ],
+    "b": [
+     43.91230010986328,
+     -0.48696398735046387
+    ],
+    "cap": 87.0,
+    "longueur_m": 3603,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBN",
+  "nom": "Niort/Souché",
+  "lat": 46.313477,
+  "lon": -0.394529,
+  "altitude_m": 62,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     46.3083,
+     -0.412097
+    ],
+    "b": [
+     46.314499,
+     -0.390731
+    ],
+    "cap": 68.0,
+    "longueur_m": 1760,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07L",
+     "25R"
+    ],
+    "a": [
+     46.312189,
+     -0.403772
+    ],
+    "b": [
+     46.314567,
+     -0.395597
+    ],
+    "cap": 67.2,
+    "longueur_m": 682,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBO",
+  "nom": "Toulouse/Blagnac",
+  "lat": 43.629101,
+  "lon": 1.36382,
+  "altitude_m": 152,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "14R",
+     "32L"
+    ],
+    "a": [
+     43.644100189208984,
+     1.3459299802780151
+    ],
+    "b": [
+     43.61899948120117,
+     1.3720999956130981
+    ],
+    "cap": 143.0,
+    "longueur_m": 3500,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "14L",
+     "32R"
+    ],
+    "a": [
+     43.63740158081055,
+     1.3576200008392334
+    ],
+    "b": [
+     43.6156005859375,
+     1.3802200555801392
+    ],
+    "cap": 143.0,
+    "longueur_m": 3000,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBP",
+  "nom": "Pau/Pyrénées (Uzein)",
+  "lat": 43.380001,
+  "lon": -0.418611,
+  "altitude_m": 188,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     43.387699127197266,
+     -0.4332610070705414
+    ],
+    "b": [
+     43.3745002746582,
+     -0.40824198722839355
+    ],
+    "cap": 125.0,
+    "longueur_m": 2500,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBR",
+  "nom": "Muret/Lherm, Haute-Garonne",
+  "lat": 43.448898,
+  "lon": 1.26333,
+  "altitude_m": 190,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     43.45140075683594,
+     1.2576199769973755
+    ],
+    "b": [
+     43.4468994140625,
+     1.269760012626648
+    ],
+    "cap": 117.0,
+    "longueur_m": 1100,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12R",
+     "30L"
+    ],
+    "a": [
+     43.450572,
+     1.258681
+    ],
+    "b": [
+     43.447233,
+     1.267783
+    ],
+    "cap": 116.8,
+    "longueur_m": 825,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBS",
+  "nom": "Biscarrosse, Landes",
+  "lat": 44.36756,
+  "lon": -1.133903,
+  "altitude_m": 30,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "09R",
+     "27L"
+    ],
+    "a": [
+     44.367761,
+     -1.142058
+    ],
+    "b": [
+     44.36755,
+     -1.125681
+    ],
+    "cap": 91.0,
+    "longueur_m": 1300,
+    "largeur_m": 60.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     44.366886,
+     -1.134197
+    ],
+    "b": [
+     44.362411,
+     -1.127914
+    ],
+    "cap": 134.9,
+    "longueur_m": 700,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBT",
+  "nom": "Tarbes/Lourdes/Pyrénées",
+  "lat": 43.178699,
+  "lon": -0.006439,
+  "altitude_m": 384,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     43.16600036621094,
+     -0.012749999761581421
+    ],
+    "b": [
+     43.19129943847656,
+     6.900000153109431e-05
+    ],
+    "cap": 20.0,
+    "longueur_m": 3000,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBU",
+  "nom": "Angoulême",
+  "lat": 45.729198,
+  "lon": 0.221456,
+  "altitude_m": 133,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     45.730553,
+     0.206472
+    ],
+    "b": [
+     45.7285,
+     0.230214
+    ],
+    "cap": 97.0,
+    "longueur_m": 1860,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFBX",
+  "nom": "Périgueux/Bassillac",
+  "lat": 45.198101,
+  "lon": 0.815556,
+  "altitude_m": 100,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     45.200401,
+     0.805769
+    ],
+    "b": [
+     45.194099,
+     0.826186
+    ],
+    "cap": 114.0,
+    "longueur_m": 1750,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "11L",
+     "29R"
+    ],
+    "a": [
+     45.199772,
+     0.809619
+    ],
+    "b": [
+     45.196717,
+     0.819472
+    ],
+    "cap": 113.8,
+    "longueur_m": 845,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFBZ",
+  "nom": "Biarritz",
+  "lat": 43.468372,
+  "lon": -1.523223,
+  "altitude_m": 75,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.46820068359375,
+     -1.5372300148010254
+    ],
+    "b": [
+     43.46849822998047,
+     -1.5094200372695923
+    ],
+    "cap": 89.0,
+    "longueur_m": 2250,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCC",
+  "nom": "Cahors",
+  "lat": 44.351398,
+  "lon": 1.47528,
+  "altitude_m": 278,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     44.356281,
+     1.468453
+    ],
+    "b": [
+     44.347889,
+     1.483281
+    ],
+    "cap": 129.0,
+    "longueur_m": 1500,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13L",
+     "31R"
+    ],
+    "a": [
+     44.354553,
+     1.472428
+    ],
+    "b": [
+     44.348508,
+     1.483067
+    ],
+    "cap": 128.5,
+    "longueur_m": 1080,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFCG",
+  "nom": "Saint-Girons/Antichan",
+  "lat": 43.007801,
+  "lon": 1.10315,
+  "altitude_m": 417,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     43.012199,
+     1.10007
+    ],
+    "b": [
+     43.0033,
+     1.10623
+    ],
+    "cap": 154.0,
+    "longueur_m": 1100,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCH",
+  "nom": "Arcachon/La Teste-de-Buch",
+  "lat": 44.596401,
+  "lon": -1.11083,
+  "altitude_m": 16,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "07L",
+     "25R"
+    ],
+    "a": [
+     44.595298767089844,
+     -1.1180599927902222
+    ],
+    "b": [
+     44.59939956665039,
+     -1.1011099815368652
+    ],
+    "cap": 74.0,
+    "longueur_m": 1346,
+    "largeur_m": 23.2,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     44.5941,
+     -1.119956
+    ],
+    "b": [
+     44.596401,
+     -1.10952
+    ],
+    "cap": 74.0,
+    "longueur_m": 1284,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFCI",
+  "nom": "Albi",
+  "lat": 43.913898,
+  "lon": 2.11306,
+  "altitude_m": 172,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.91310119628906,
+     2.100939989089966
+    ],
+    "b": [
+     43.913299560546875,
+     2.12037992477417
+    ],
+    "cap": 90.0,
+    "longueur_m": 1560,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCK",
+  "nom": "Castres",
+  "lat": 43.556301,
+  "lon": 2.28918,
+  "altitude_m": 240,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     43.56269836425781,
+     2.282099962234497
+    ],
+    "b": [
+     43.549800872802734,
+     2.296260118484497
+    ],
+    "cap": 141.0,
+    "longueur_m": 1825,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCL",
+  "nom": "Balma, Haute-Garonne",
+  "lat": 43.58677,
+  "lon": 1.49924,
+  "altitude_m": 140,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     43.591145,
+     1.49645
+    ],
+    "b": [
+     43.583382,
+     1.501358
+    ],
+    "cap": 155.0,
+    "longueur_m": 950,
+    "largeur_m": 22.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCM",
+  "nom": "Millau/Larzac",
+  "lat": 43.9893,
+  "lon": 3.183,
+  "altitude_m": 794,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     43.995399475097656,
+     3.176529884338379
+    ],
+    "b": [
+     43.983299255371094,
+     3.189460039138794
+    ],
+    "cap": 142.0,
+    "longueur_m": 1700,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCQ",
+  "nom": "Graulhet/Montdragon",
+  "lat": 43.771099,
+  "lon": 2.01083,
+  "altitude_m": 177,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.770301818847656,
+     2.0058000087738037
+    ],
+    "b": [
+     43.76919937133789,
+     2.017699956893921
+    ],
+    "cap": 97.0,
+    "longueur_m": 965,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCR",
+  "nom": "Rodez/Marcillac",
+  "lat": 44.407902,
+  "lon": 2.48267,
+  "altitude_m": 582,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     44.413700103759766,
+     2.4726600646972656
+    ],
+    "b": [
+     44.402099609375,
+     2.4926400184631348
+    ],
+    "cap": 130.0,
+    "longueur_m": 2040,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCS",
+  "nom": "Bordeaux-Saucats",
+  "lat": 44.700298,
+  "lon": -0.595556,
+  "altitude_m": 58,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "03R",
+     "21L"
+    ],
+    "a": [
+     44.694142,
+     -0.599386
+    ],
+    "b": [
+     44.700028,
+     -0.594167
+    ],
+    "cap": 32.2,
+    "longueur_m": 774,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFCU",
+  "nom": "Ussel, Corrèze",
+  "lat": 45.535738,
+  "lon": 2.424474,
+  "altitude_m": 740,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     45.53689956665039,
+     2.4162800312042236
+    ],
+    "b": [
+     45.5349006652832,
+     2.4332499504089355
+    ],
+    "cap": 100.0,
+    "longueur_m": 1350,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCW",
+  "nom": "Villeneuve-sur-Lot",
+  "lat": 44.3969,
+  "lon": 0.758889,
+  "altitude_m": 58,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     44.400206,
+     0.753194
+    ],
+    "b": [
+     44.397099,
+     0.766661
+    ],
+    "cap": 103.0,
+    "longueur_m": 1040,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCX",
+  "nom": "Moissac",
+  "lat": 44.086423,
+  "lon": 1.127191,
+  "altitude_m": 74,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "10L",
+     "28R"
+    ],
+    "a": [
+     44.087097,
+     1.122778
+    ],
+    "b": [
+     44.085481,
+     1.133386
+    ],
+    "cap": 102.0,
+    "longueur_m": 865,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFCY",
+  "nom": "Royan/Médis",
+  "lat": 45.628101,
+  "lon": -0.9725,
+  "altitude_m": 22,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     45.63180160522461,
+     -0.9800969958305359
+    ],
+    "b": [
+     45.629600524902344,
+     -0.9643279910087585
+    ],
+    "cap": 102.0,
+    "longueur_m": 1255,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFCZ",
+  "nom": "Mimizan",
+  "lat": 44.145928,
+  "lon": -1.16432,
+  "altitude_m": 50,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     44.145197,
+     -1.171242
+    ],
+    "b": [
+     44.146702,
+     -1.168
+    ],
+    "cap": 82.0,
+    "longueur_m": 1040,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDA",
+  "nom": "Aire-sur-Adour",
+  "lat": 43.7094,
+  "lon": -0.245278,
+  "altitude_m": 79,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     43.71189880371094,
+     -0.2522220015525818
+    ],
+    "b": [
+     43.70830154418945,
+     -0.24083299934864044
+    ],
+    "cap": 115.0,
+    "longueur_m": 1000,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDB",
+  "nom": "Montauban",
+  "lat": 44.0257,
+  "lon": 1.37804,
+  "altitude_m": 107,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     44.028801,
+     1.3737
+    ],
+    "b": [
+     44.022598,
+     1.38242
+    ],
+    "cap": 135.0,
+    "longueur_m": 980,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDE",
+  "nom": "Aérodrome d'Égletons",
+  "lat": 45.421398,
+  "lon": 2.06889,
+  "altitude_m": 566,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     45.419564,
+     2.064733
+    ],
+    "b": [
+     45.421467,
+     2.072253
+    ],
+    "cap": 70.2,
+    "longueur_m": 625,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDH",
+  "nom": "Auch",
+  "lat": 43.683606,
+  "lon": 0.599747,
+  "altitude_m": 125,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "36",
+     "18"
+    ],
+    "a": [
+     43.676998138427734,
+     0.5991969704627991
+    ],
+    "b": [
+     43.690399169921875,
+     0.6003580093383789
+    ],
+    "cap": 4.0,
+    "longueur_m": 1900,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDI",
+  "nom": "Libourne/Artigues-de-Lussac",
+  "lat": 44.98347,
+  "lon": -0.138359,
+  "altitude_m": 48,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     44.978599548339844,
+     -0.13877800107002258
+    ],
+    "b": [
+     44.98659896850586,
+     -0.13072200119495392
+    ],
+    "cap": 35.0,
+    "longueur_m": 1100,
+    "largeur_m": 20.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04R",
+     "22L"
+    ],
+    "a": [
+     44.980211,
+     -0.140406
+    ],
+    "b": [
+     44.986069,
+     -0.13455
+    ],
+    "cap": 35.3,
+    "longueur_m": 798,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDJ",
+  "nom": "Pamiers/Les Pujols",
+  "lat": 43.090599,
+  "lon": 1.69583,
+  "altitude_m": 340,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.09080123901367,
+     1.6899700164794922
+    ],
+    "b": [
+     43.09040069580078,
+     1.7059199810028076
+    ],
+    "cap": 92.0,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDL",
+  "nom": "Pamiers",
+  "lat": 47.035941,
+  "lon": 0.100619,
+  "altitude_m": 96,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.03555,
+     0.09574
+    ],
+    "b": [
+     47.03644,
+     0.10603
+    ],
+    "cap": 83.0,
+    "longueur_m": 790,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDM",
+  "nom": "Marmande",
+  "lat": 44.499049,
+  "lon": 0.200511,
+  "altitude_m": 34,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     44.5005989074707,
+     0.19332799315452576
+    ],
+    "b": [
+     44.49729919433594,
+     0.20769700407981873
+    ],
+    "cap": 107.0,
+    "longueur_m": 1200,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDN",
+  "nom": "Rochefort/Saint-Agnant",
+  "lat": 45.887798,
+  "lon": -0.983056,
+  "altitude_m": 18,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     45.89619827270508,
+     -0.9972609877586365
+    ],
+    "b": [
+     45.885101318359375,
+     -0.9725189805030823
+    ],
+    "cap": 123.0,
+    "longueur_m": 2280,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDQ",
+  "nom": "Castelnau Magnoac Airfield",
+  "lat": 43.2794,
+  "lon": 0.521667,
+  "altitude_m": 302,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     43.274731,
+     0.516628
+    ],
+    "b": [
+     43.280128,
+     0.522319
+    ],
+    "cap": 37.5,
+    "longueur_m": 757,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDS",
+  "nom": "Sarlat Domme Airfield",
+  "lat": 44.791707,
+  "lon": 1.247068,
+  "altitude_m": 298,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     44.792686,
+     1.241797
+    ],
+    "b": [
+     44.791017,
+     1.250911
+    ],
+    "cap": 104.5,
+    "longueur_m": 745,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFDV",
+  "nom": "Couhé Vérac Airfield",
+  "lat": 46.2728,
+  "lon": 0.190556,
+  "altitude_m": 152,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "02R",
+     "20L"
+    ],
+    "a": [
+     46.269667,
+     0.188694
+    ],
+    "b": [
+     46.273972,
+     0.190944
+    ],
+    "cap": 19.9,
+    "longueur_m": 507,
+    "largeur_m": 20.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDW",
+  "nom": "Chauvigny Airfield",
+  "lat": 46.583599,
+  "lon": 0.6425,
+  "altitude_m": 134,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     46.581142,
+     0.638736
+    ],
+    "b": [
+     46.585553,
+     0.645956
+    ],
+    "cap": 48.4,
+    "longueur_m": 740,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFDY",
+  "nom": "Bordeaux Yvrac Airfield",
+  "lat": 44.876049,
+  "lon": -0.480416,
+  "altitude_m": 73,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     44.877289,
+     -0.485761
+    ],
+    "b": [
+     44.875406,
+     -0.477489
+    ],
+    "cap": 107.8,
+    "longueur_m": 686,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFEA",
+  "nom": "Belle-Île",
+  "lat": 47.325256,
+  "lon": -3.201255,
+  "altitude_m": 52,
+  "metar": false,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     47.323829650878906,
+     -3.205018997192383
+    ],
+    "b": [
+     47.3267707824707,
+     -3.197413921356201
+    ],
+    "cap": 60.3,
+    "longueur_m": 660,
+    "largeur_m": 25.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFEC",
+  "nom": "Ouessant",
+  "lat": 48.4632,
+  "lon": -5.06358,
+  "altitude_m": 43,
+  "metar": false,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     48.46099853515625,
+     -5.0676398277282715
+    ],
+    "b": [
+     48.464698791503906,
+     -5.060830116271973
+    ],
+    "cap": 50.7,
+    "longueur_m": 833,
+    "largeur_m": 24.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFED",
+  "nom": "Pontivy",
+  "lat": 48.05674,
+  "lon": -2.920818,
+  "altitude_m": 124,
+  "metar": false,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.057103,
+     -2.928339
+    ],
+    "b": [
+     48.056469,
+     -2.91415
+    ],
+    "cap": 94.0,
+    "longueur_m": 1060,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFEH",
+  "nom": "Aubigny-sur-Nère, Cher",
+  "lat": 47.47993,
+  "lon": 2.393271,
+  "altitude_m": 192,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     47.47850036621094,
+     2.3889000415802
+    ],
+    "b": [
+     47.48310089111328,
+     2.400559902191162
+    ],
+    "cap": 60.0,
+    "longueur_m": 1015,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFEL",
+  "nom": "Le Blanc Airfield",
+  "lat": 46.6208,
+  "lon": 1.0875,
+  "altitude_m": 115,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "04R",
+     "22L"
+    ],
+    "a": [
+     46.616025,
+     1.081869
+    ],
+    "b": [
+     46.623072,
+     1.091064
+    ],
+    "cap": 41.9,
+    "longueur_m": 1050,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFES",
+  "nom": "Guiscriff",
+  "lat": 48.052502,
+  "lon": -3.66472,
+  "altitude_m": 175,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     48.046299,
+     -3.66865
+    ],
+    "b": [
+     48.0588,
+     -3.66091
+    ],
+    "cap": 23.0,
+    "longueur_m": 1500,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFEX",
+  "nom": "Azelot, Meurthe-et-Moselle",
+  "lat": 48.59347,
+  "lon": 6.241035,
+  "altitude_m": 293,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.591167,
+     6.238167
+    ],
+    "b": [
+     48.594147,
+     6.245408
+    ],
+    "cap": 58.1,
+    "longueur_m": 628,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFEY",
+  "nom": "Île d'Yeu",
+  "lat": 46.717641,
+  "lon": -2.392544,
+  "altitude_m": 24,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     46.721321,
+     -2.396814
+    ],
+    "b": [
+     46.712685,
+     -2.386903
+    ],
+    "cap": 143.0,
+    "longueur_m": 1220,
+    "largeur_m": 25.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     46.715225,
+     -2.394931
+    ],
+    "b": [
+     46.719498,
+     -2.390639
+    ],
+    "cap": 36.0,
+    "longueur_m": 575,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFB",
+  "nom": "Buno-Bonnevaux, Essonne",
+  "lat": 48.350074,
+  "lon": 2.424431,
+  "altitude_m": 128,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     48.346811,
+     2.4232
+    ],
+    "b": [
+     48.352267,
+     2.424975
+    ],
+    "cap": 12.2,
+    "longueur_m": 620,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFE",
+  "nom": "Attainville, Val-d'Oise",
+  "lat": 49.046016,
+  "lon": 2.353976,
+  "altitude_m": 102,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     49.0448,
+     2.349764
+    ],
+    "b": [
+     49.047419,
+     2.358906
+    ],
+    "cap": 66.4,
+    "longueur_m": 730,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFG",
+  "nom": "La Ferté-Gaucher, Seine-et-Marne",
+  "lat": 48.757019,
+  "lon": 3.278098,
+  "altitude_m": 164,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     48.754226,
+     3.273918
+    ],
+    "b": [
+     48.760097,
+     3.282562
+    ],
+    "cap": 44.1,
+    "longueur_m": 850,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFI",
+  "nom": "Ancenis",
+  "lat": 47.4081,
+  "lon": -1.1775,
+  "altitude_m": 34,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.405467,
+     -1.186333
+    ],
+    "b": [
+     47.408747,
+     -1.171186
+    ],
+    "cap": 73.0,
+    "longueur_m": 1200,
+    "largeur_m": 25.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFFK",
+  "nom": "Fontenay Le Comte",
+  "lat": 46.441399,
+  "lon": -0.792778,
+  "altitude_m": 26,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "08R",
+     "26L"
+    ],
+    "a": [
+     46.440061,
+     -0.800072
+    ],
+    "b": [
+     46.440883,
+     -0.787656
+    ],
+    "cap": 84.5,
+    "longueur_m": 960,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFL",
+  "nom": "Bailleau Armenonville Airfield",
+  "lat": 48.5158,
+  "lon": 1.64,
+  "altitude_m": 155,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     48.513153,
+     1.630136
+    ],
+    "b": [
+     48.515053,
+     1.640311
+    ],
+    "cap": 74.3,
+    "longueur_m": 780,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFN",
+  "nom": "Saint-Christophe-Dodinicourt",
+  "lat": 48.430396,
+  "lon": 4.472487,
+  "altitude_m": 116,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.431467,
+     4.465386
+    ],
+    "b": [
+     48.429631,
+     4.482794
+    ],
+    "cap": 99.0,
+    "longueur_m": 1305,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "10R",
+     "28L"
+    ],
+    "a": [
+     48.430958,
+     4.465733
+    ],
+    "b": [
+     48.429914,
+     4.475625
+    ],
+    "cap": 99.0,
+    "longueur_m": 742,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFQ",
+  "nom": "Cerny, Essonne",
+  "lat": 48.498571,
+  "lon": 2.336891,
+  "altitude_m": 138,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.499527,
+     2.329964
+    ],
+    "b": [
+     48.497787,
+     2.343697
+    ],
+    "cap": 100.8,
+    "longueur_m": 1033,
+    "largeur_m": 89.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFR",
+  "nom": "Celles-sur-Ource, Aube",
+  "lat": 48.065907,
+  "lon": 4.412368,
+  "altitude_m": 286,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     48.067492,
+     4.407525
+    ],
+    "b": [
+     48.064514,
+     4.417322
+    ],
+    "cap": 114.5,
+    "longueur_m": 800,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFX",
+  "nom": "Cuisery, Saône-et-Loire",
+  "lat": 46.56206,
+  "lon": 4.975629,
+  "altitude_m": 210,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     46.558869,
+     4.974608
+    ],
+    "b": [
+     46.565547,
+     4.976578
+    ],
+    "cap": 11.5,
+    "longueur_m": 755,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFFZ",
+  "nom": "Saint-Remy-sous-Broyes, Marne",
+  "lat": 48.70957,
+  "lon": 3.763304,
+  "altitude_m": 108,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "06R",
+     "24L"
+    ],
+    "a": [
+     48.707039,
+     3.758144
+    ],
+    "b": [
+     48.711556,
+     3.7691
+    ],
+    "cap": 58.0,
+    "longueur_m": 950,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGA",
+  "nom": "Colmar",
+  "lat": 48.109901,
+  "lon": 7.35901,
+  "altitude_m": 191,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     48.10260009765625,
+     7.3568902015686035
+    ],
+    "b": [
+     48.11669921875,
+     7.361020088195801
+    ],
+    "cap": 11.0,
+    "longueur_m": 1610,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "01L",
+     "19R"
+    ],
+    "a": [
+     48.106258,
+     7.357131
+    ],
+    "b": [
+     48.114644,
+     7.359572
+    ],
+    "cap": 11.0,
+    "longueur_m": 950,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGB",
+  "nom": "Mulhouse/Habsheim",
+  "lat": 47.741299,
+  "lon": 7.43221,
+  "altitude_m": 240,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.73720169067383,
+     7.429689884185791
+    ],
+    "b": [
+     47.74549865722656,
+     7.434730052947998
+    ],
+    "cap": 21.0,
+    "longueur_m": 1000,
+    "largeur_m": 20.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02R",
+     "20L"
+    ],
+    "a": [
+     47.736435,
+     7.430345
+    ],
+    "b": [
+     47.744872,
+     7.435503
+    ],
+    "cap": 21.0,
+    "longueur_m": 965,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGC",
+  "nom": "Strasbourg",
+  "lat": 48.553263,
+  "lon": 7.776604,
+  "altitude_m": 139,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "17L",
+     "35R"
+    ],
+    "a": [
+     48.557407,
+     7.777069
+    ],
+    "b": [
+     48.550053,
+     7.777832
+    ],
+    "cap": 176.1,
+    "longueur_m": 820,
+    "largeur_m": 60.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "17R",
+     "35L"
+    ],
+    "a": [
+     48.556867,
+     7.775658
+    ],
+    "b": [
+     48.550392,
+     7.776336
+    ],
+    "cap": 176.0,
+    "longueur_m": 700,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGE",
+  "nom": "Avallon, Yonne",
+  "lat": 47.50377,
+  "lon": 3.901034,
+  "altitude_m": 238,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     47.501408,
+     3.897433
+    ],
+    "b": [
+     47.506175,
+     3.904456
+    ],
+    "cap": 44.9,
+    "longueur_m": 750,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGF",
+  "nom": "Beaune/Challanges",
+  "lat": 47.006643,
+  "lon": 4.894132,
+  "altitude_m": 200,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.002869,
+     4.891103
+    ],
+    "b": [
+     47.010253,
+     4.896264
+    ],
+    "cap": 25.0,
+    "longueur_m": 910,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02R",
+     "20L"
+    ],
+    "a": [
+     47.003339,
+     4.892164
+    ],
+    "b": [
+     47.010303,
+     4.897025
+    ],
+    "cap": 25.5,
+    "longueur_m": 860,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGH",
+  "nom": "Cosne-Cours-sur-Loire, Nièvre",
+  "lat": 47.36092,
+  "lon": 2.915862,
+  "altitude_m": 177,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     47.362356,
+     2.911053
+    ],
+    "b": [
+     47.359461,
+     2.920797
+    ],
+    "cap": 113.7,
+    "longueur_m": 800,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGI",
+  "nom": "Darois, Côte-d'Or",
+  "lat": 47.385278,
+  "lon": 4.946944,
+  "altitude_m": 483,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "02R",
+     "20L"
+    ],
+    "a": [
+     47.381639,
+     4.94576
+    ],
+    "b": [
+     47.388289,
+     4.949053
+    ],
+    "cap": 17.0,
+    "longueur_m": 780,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.382206,
+     4.945345
+    ],
+    "b": [
+     47.388602,
+     4.948511
+    ],
+    "cap": 17.0,
+    "longueur_m": 750,
+    "largeur_m": 19.8,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFGJ",
+  "nom": "Dole",
+  "lat": 47.038955,
+  "lon": 5.427589,
+  "altitude_m": 197,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     47.03310012817383,
+     5.415339946746826
+    ],
+    "b": [
+     47.0447998046875,
+     5.439189910888672
+    ],
+    "cap": 55.0,
+    "longueur_m": 2231,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFGK",
+  "nom": "Joigny, Yonne",
+  "lat": 47.994462,
+  "lon": 3.392715,
+  "altitude_m": 223,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.991501,
+     3.38522
+    ],
+    "b": [
+     47.993198,
+     3.39961
+    ],
+    "cap": 79.0,
+    "longueur_m": 1054,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFGP",
+  "nom": "Jaulges, Yonne",
+  "lat": 47.98019,
+  "lon": 3.775583,
+  "altitude_m": 107,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     47.978122,
+     3.769111
+    ],
+    "b": [
+     47.980969,
+     3.782303
+    ],
+    "cap": 72.1,
+    "longueur_m": 1035,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFGT",
+  "nom": "Buhl-Lorraine",
+  "lat": 48.716875,
+  "lon": 7.074316,
+  "altitude_m": 266,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "04L",
+     "22R"
+    ],
+    "a": [
+     48.714703,
+     7.069956
+    ],
+    "b": [
+     48.719806,
+     7.077211
+    ],
+    "cap": 43.2,
+    "longueur_m": 779,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     48.714414,
+     7.070772
+    ],
+    "b": [
+     48.719283,
+     7.077692
+    ],
+    "cap": 43.2,
+    "longueur_m": 744,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFGW",
+  "nom": "Sommedieue, Meuse",
+  "lat": 49.122398,
+  "lon": 5.46905,
+  "altitude_m": 375,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     49.123199462890625,
+     5.461480140686035
+    ],
+    "b": [
+     49.121498107910156,
+     5.476570129394531
+    ],
+    "cap": 99.9,
+    "longueur_m": 1120,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFHC",
+  "nom": "Aérodrome de Pérouges - Meximieux",
+  "lat": 45.869701,
+  "lon": 5.18722,
+  "altitude_m": 214,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     45.87465,
+     5.184003
+    ],
+    "b": [
+     45.868642,
+     5.186236
+    ],
+    "cap": 165.5,
+    "longueur_m": 690,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHF",
+  "nom": "Ruoms",
+  "lat": 44.444611,
+  "lon": 4.332755,
+  "altitude_m": 110,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     44.44767379760742,
+     4.333136081695557
+    ],
+    "b": [
+     44.44203567504883,
+     4.332519054412842
+    ],
+    "cap": 181.0,
+    "longueur_m": 630,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHM",
+  "nom": "Megève",
+  "lat": 45.823005,
+  "lon": 6.649406,
+  "altitude_m": 1470,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     45.824501037597656,
+     6.6484198570251465
+    ],
+    "b": [
+     45.81999969482422,
+     6.651410102844238
+    ],
+    "cap": 153.0,
+    "longueur_m": 548,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFHO",
+  "nom": "Lanas, Ardèche",
+  "lat": 44.544367,
+  "lon": 4.372194,
+  "altitude_m": 281,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     44.550598,
+     4.3728
+    ],
+    "b": [
+     44.5378,
+     4.37158
+    ],
+    "cap": 184.0,
+    "longueur_m": 1425,
+    "largeur_m": 29.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHP",
+  "nom": "Chaspuzac, Haute-Loire",
+  "lat": 45.0807,
+  "lon": 3.76289,
+  "altitude_m": 832,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     45.086069,
+     3.758422
+    ],
+    "b": [
+     45.075103,
+     3.767006
+    ],
+    "cap": 151.0,
+    "longueur_m": 1393,
+    "largeur_m": 29.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "15R",
+     "33L"
+    ],
+    "a": [
+     45.08359909057617,
+     3.759089946746826
+    ],
+    "b": [
+     45.07749938964844,
+     3.7636799812316895
+    ],
+    "cap": 151.0,
+    "longueur_m": 940,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHQ",
+  "nom": "Saint-Flour/Coltines",
+  "lat": 45.076401,
+  "lon": 2.99361,
+  "altitude_m": 981,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     45.06990051269531,
+     2.991489887237549
+    ],
+    "b": [
+     45.08150100708008,
+     2.9941298961639404
+    ],
+    "cap": 9.0,
+    "longueur_m": 1310,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFHS",
+  "nom": "Bourg/Ceyzériat",
+  "lat": 46.200901,
+  "lon": 5.29203,
+  "altitude_m": 261,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     46.206897,
+     5.291789
+    ],
+    "b": [
+     46.196653,
+     5.291844
+    ],
+    "cap": 180.0,
+    "longueur_m": 1139,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFHV",
+  "nom": "Frontenas, Rhône",
+  "lat": 45.918314,
+  "lon": 4.635184,
+  "altitude_m": 328,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     45.923301696777344,
+     4.635000228881836
+    ],
+    "b": [
+     45.91389846801758,
+     4.634809970855713
+    ],
+    "cap": 181.0,
+    "longueur_m": 1040,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "18L",
+     "36R"
+    ],
+    "a": [
+     45.922361,
+     4.635797
+    ],
+    "b": [
+     45.914442,
+     4.635644
+    ],
+    "cap": 182.0,
+    "longueur_m": 880,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHW",
+  "nom": "Belleville-en-Beaujolais, Rhône",
+  "lat": 46.140843,
+  "lon": 4.713817,
+  "altitude_m": 215,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     46.143275,
+     4.712972
+    ],
+    "b": [
+     46.138881,
+     4.714739
+    ],
+    "cap": 164.4,
+    "longueur_m": 507,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFHY",
+  "nom": "Toulon-sur-Allier",
+  "lat": 46.534599,
+  "lon": 3.42372,
+  "altitude_m": 279,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     46.53379821777344,
+     3.415329933166504
+    ],
+    "b": [
+     46.535400390625,
+     3.4321200847625732
+    ],
+    "cap": 83.2,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFIF",
+  "nom": "Belmont-sur-Rance, Aveyron",
+  "lat": 43.824568,
+  "lon": 2.743979,
+  "altitude_m": 514,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     43.826969,
+     2.738044
+    ],
+    "b": [
+     43.8223,
+     2.75331
+    ],
+    "cap": 118.0,
+    "longueur_m": 1300,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFIG",
+  "nom": "Cassagnes-Bégonhès",
+  "lat": 44.177799,
+  "lon": 2.515,
+  "altitude_m": 617,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     44.179042,
+     2.504861
+    ],
+    "b": [
+     44.178311,
+     2.518011
+    ],
+    "cap": 93.0,
+    "longueur_m": 1050,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFIM",
+  "nom": "Clarac, Hautes-Pyrénées",
+  "lat": 43.107425,
+  "lon": 0.619132,
+  "altitude_m": 404,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     43.106292,
+     0.614839
+    ],
+    "b": [
+     43.1086,
+     0.623442
+    ],
+    "cap": 69.8,
+    "longueur_m": 750,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFIR",
+  "nom": "Revel Montgey Airfield",
+  "lat": 43.4814,
+  "lon": 1.98,
+  "altitude_m": 196,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     43.482269,
+     1.975028
+    ],
+    "b": [
+     43.478303,
+     1.982511
+    ],
+    "cap": 126.1,
+    "longueur_m": 750,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFIT",
+  "nom": "Bourg-Saint-Bernard, Haute-Garonne",
+  "lat": 43.612202,
+  "lon": 1.72528,
+  "altitude_m": 160,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12R",
+     "30L"
+    ],
+    "a": [
+     43.612794,
+     1.720356
+    ],
+    "b": [
+     43.609631,
+     1.727914
+    ],
+    "cap": 120.0,
+    "longueur_m": 700,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFIX",
+  "nom": "Itxassou Airfield",
+  "lat": 43.337502,
+  "lon": -1.42222,
+  "altitude_m": 185,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     43.336047,
+     -1.427036
+    ],
+    "b": [
+     43.336833,
+     -1.419717
+    ],
+    "cap": 81.6,
+    "longueur_m": 600,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFJA",
+  "nom": "Villiers-le-Sec, Haute-Marne",
+  "lat": 48.080719,
+  "lon": 5.047703,
+  "altitude_m": 305,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     48.0796012878418,
+     5.048099994659424
+    ],
+    "b": [
+     48.093101501464844,
+     5.050000190734863
+    ],
+    "cap": 5.0,
+    "longueur_m": 1500,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFJB",
+  "nom": "Mauléon",
+  "lat": 46.902802,
+  "lon": -0.697778,
+  "altitude_m": 176,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     46.898219,
+     -0.702403
+    ],
+    "b": [
+     46.907769,
+     -0.692564
+    ],
+    "cap": 36.0,
+    "longueur_m": 1300,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFJF",
+  "nom": "Aérodrome d'Aubenasson",
+  "lat": 44.6945,
+  "lon": 5.15111,
+  "altitude_m": 247,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     44.695075,
+     5.145936
+    ],
+    "b": [
+     44.695372,
+     5.155428
+    ],
+    "cap": 87.5,
+    "longueur_m": 750,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFJI",
+  "nom": "Aérodrome de Marennes - Le Bournet",
+  "lat": 45.825001,
+  "lon": -1.07667,
+  "altitude_m": 5,
+  "metar": false,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     45.821294,
+     -1.080586
+    ],
+    "b": [
+     45.826414,
+     -1.073925
+    ],
+    "cap": 42.2,
+    "longueur_m": 770,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFJL",
+  "nom": "Goin",
+  "lat": 48.982101,
+  "lon": 6.25132,
+  "altitude_m": 265,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     48.971,
+     6.237511
+    ],
+    "b": [
+     48.990799,
+     6.2621
+    ],
+    "cap": 39.0,
+    "longueur_m": 3050,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFJR",
+  "nom": "Angers",
+  "lat": 47.560299,
+  "lon": -0.312222,
+  "altitude_m": 59,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.55889892578125,
+     -0.3246749937534332
+    ],
+    "b": [
+     47.56159973144531,
+     -0.3009580075740814
+    ],
+    "cap": 80.4,
+    "longueur_m": 1800,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFJU",
+  "nom": "Lurcy-Lévis, Allier",
+  "lat": 46.712283,
+  "lon": 2.944768,
+  "altitude_m": 227,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     46.711193,
+     2.939159
+    ],
+    "b": [
+     46.718653,
+     2.95555
+    ],
+    "cap": 57.0,
+    "longueur_m": 1500,
+    "largeur_m": 16.8,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "06R",
+     "24L"
+    ],
+    "a": [
+     46.70940017700195,
+     2.9395298957824707
+    ],
+    "b": [
+     46.71260070800781,
+     2.946850061416626
+    ],
+    "cap": 57.9,
+    "longueur_m": 661,
+    "largeur_m": 38.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFJY",
+  "nom": "Chambley-Bussières",
+  "lat": 49.025501,
+  "lon": 5.87607,
+  "altitude_m": 264,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "05R",
+     "23L"
+    ],
+    "a": [
+     49.019453,
+     5.865028
+    ],
+    "b": [
+     49.031464,
+     5.887111
+    ],
+    "cap": 50.0,
+    "longueur_m": 2095,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "05C",
+     "23C"
+    ],
+    "a": [
+     49.02015,
+     5.861756
+    ],
+    "b": [
+     49.024497,
+     5.869753
+    ],
+    "cap": 50.3,
+    "longueur_m": 758,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "05L",
+     "23R"
+    ],
+    "a": [
+     49.021203,
+     5.861114
+    ],
+    "b": [
+     49.024975,
+     5.868056
+    ],
+    "cap": 50.4,
+    "longueur_m": 658,
+    "largeur_m": 18.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFKB",
+  "nom": "Bastia",
+  "lat": 42.5527,
+  "lon": 9.48373,
+  "altitude_m": 8,
+  "metar": true,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     42.563499450683594,
+     9.4791898727417
+    ],
+    "b": [
+     42.54180145263672,
+     9.488269805908203
+    ],
+    "cap": 163.0,
+    "longueur_m": 2519,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKC",
+  "nom": "Calvi",
+  "lat": 42.530422,
+  "lon": 8.792984,
+  "altitude_m": 64,
+  "metar": true,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     42.541099548339844,
+     8.792920112609863
+    ],
+    "b": [
+     42.520301818847656,
+     8.793339729309082
+    ],
+    "cap": 179.0,
+    "longueur_m": 2310,
+    "largeur_m": 39.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKD",
+  "nom": "Val-Cenis",
+  "lat": 45.253804,
+  "lon": 6.801138,
+  "altitude_m": 1297,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     45.250867,
+     6.799975
+    ],
+    "b": [
+     45.256953,
+     6.802506
+    ],
+    "cap": 16.3,
+    "longueur_m": 705,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFKE",
+  "nom": "Saint-Jean-en-Royans Airfield",
+  "lat": 45.027802,
+  "lon": 5.31,
+  "altitude_m": 264,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     45.028856,
+     5.306642
+    ],
+    "b": [
+     45.024017,
+     5.311653
+    ],
+    "cap": 143.8,
+    "longueur_m": 667,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFKF",
+  "nom": "Figari",
+  "lat": 41.50185,
+  "lon": 9.097092,
+  "altitude_m": 26,
+  "metar": true,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     41.494701,
+     9.08601
+    ],
+    "b": [
+     41.5098,
+     9.10793
+    ],
+    "cap": 44.0,
+    "longueur_m": 2480,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKJ",
+  "nom": "Ajaccio",
+  "lat": 41.923599,
+  "lon": 8.80292,
+  "altitude_m": 5,
+  "metar": true,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     41.912781,
+     8.795508
+    ],
+    "b": [
+     41.931301,
+     8.80769
+    ],
+    "cap": 25.0,
+    "longueur_m": 2407,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKO",
+  "nom": "Propriano",
+  "lat": 41.660599,
+  "lon": 8.88975,
+  "altitude_m": 4,
+  "metar": false,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     41.66119,
+     8.881392
+    ],
+    "b": [
+     41.659988,
+     8.898122
+    ],
+    "cap": 95.0,
+    "longueur_m": 1400,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKS",
+  "nom": "Solenzara",
+  "lat": 41.9244,
+  "lon": 9.406,
+  "altitude_m": 9,
+  "metar": true,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     41.93619918823242,
+     9.405059814453125
+    ],
+    "b": [
+     41.912601470947266,
+     9.4056396484375
+    ],
+    "cap": 179.0,
+    "longueur_m": 2627,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFKT",
+  "nom": "Corte",
+  "lat": 42.2919,
+  "lon": 9.189,
+  "altitude_m": 345,
+  "metar": false,
+  "region": "Corse",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     42.296101,
+     9.18861
+    ],
+    "b": [
+     42.289403,
+     9.194244
+    ],
+    "cap": 124.0,
+    "longueur_m": 940,
+    "largeur_m": 19.8,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLA",
+  "nom": "Auxerre",
+  "lat": 47.850201,
+  "lon": 3.49711,
+  "altitude_m": 159,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     47.85770034790039,
+     3.4982099533081055
+    ],
+    "b": [
+     47.84299850463867,
+     3.4960999488830566
+    ],
+    "cap": 184.0,
+    "longueur_m": 1650,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLB",
+  "nom": "Chambéry",
+  "lat": 45.6381,
+  "lon": 5.88023,
+  "altitude_m": 237,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     45.647098541259766,
+     5.879479885101318
+    ],
+    "b": [
+     45.62900161743164,
+     5.880959987640381
+    ],
+    "cap": 176.0,
+    "longueur_m": 2020,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "18L",
+     "36R"
+    ],
+    "a": [
+     45.63805,
+     5.881153
+    ],
+    "b": [
+     45.631778,
+     5.881658
+    ],
+    "cap": 176.8,
+    "longueur_m": 700,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLC",
+  "nom": "Clermont-Ferrand",
+  "lat": 45.786701,
+  "lon": 3.16917,
+  "altitude_m": 332,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     45.7848014831543,
+     3.150820016860962
+    ],
+    "b": [
+     45.78860092163086,
+     3.189160108566284
+    ],
+    "cap": 82.0,
+    "longueur_m": 3013,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLD",
+  "nom": "Bourges",
+  "lat": 47.060158,
+  "lon": 2.369633,
+  "altitude_m": 161,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     47.05659866333008,
+     2.359879970550537
+    ],
+    "b": [
+     47.06380081176758,
+     2.3773300647735596
+    ],
+    "cap": 59.0,
+    "longueur_m": 1550,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "06R",
+     "24L"
+    ],
+    "a": [
+     47.058081,
+     2.365458
+    ],
+    "b": [
+     47.062281,
+     2.375619
+    ],
+    "cap": 58.8,
+    "longueur_m": 915,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLE",
+  "nom": "Barby",
+  "lat": 45.5611,
+  "lon": 5.97576,
+  "altitude_m": 297,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     45.564344,
+     5.971917
+    ],
+    "b": [
+     45.557136,
+     5.979356
+    ],
+    "cap": 142.0,
+    "longueur_m": 990,
+    "largeur_m": 20.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "14L",
+     "32R"
+    ],
+    "a": [
+     45.563942,
+     5.973117
+    ],
+    "b": [
+     45.557464,
+     5.979819
+    ],
+    "cap": 144.1,
+    "longueur_m": 890,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLG",
+  "nom": "Le Versoud, Isère",
+  "lat": 45.218047,
+  "lon": 5.848317,
+  "altitude_m": 220,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "04L",
+     "22R"
+    ],
+    "a": [
+     45.215492,
+     5.842639
+    ],
+    "b": [
+     45.221311,
+     5.850494
+    ],
+    "cap": 43.6,
+    "longueur_m": 893,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLH",
+  "nom": "Châlon sur Saône",
+  "lat": 46.825813,
+  "lon": 4.817646,
+  "altitude_m": 190,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     46.8325,
+     4.81612
+    ],
+    "b": [
+     46.819698,
+     4.81916
+    ],
+    "cap": 171.0,
+    "longueur_m": 1440,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "17L",
+     "35R"
+    ],
+    "a": [
+     46.832556,
+     4.820667
+    ],
+    "b": [
+     46.825028,
+     4.822556
+    ],
+    "cap": 170.3,
+    "longueur_m": 849,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLI",
+  "nom": "Annemasse",
+  "lat": 46.192001,
+  "lon": 6.26839,
+  "altitude_m": 494,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     46.194698333740234,
+     6.260849952697754
+    ],
+    "b": [
+     46.189300537109375,
+     6.275929927825928
+    ],
+    "cap": 117.0,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLL",
+  "nom": "Colombier-Saugnieu, Rhône",
+  "lat": 45.725996,
+  "lon": 5.090139,
+  "altitude_m": 250,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "17R",
+     "35L"
+    ],
+    "a": [
+     45.74660110473633,
+     5.085939884185791
+    ],
+    "b": [
+     45.71070098876953,
+     5.0903000831604
+    ],
+    "cap": 175.0,
+    "longueur_m": 4000,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "17L",
+     "35R"
+    ],
+    "a": [
+     45.734901428222656,
+     5.091869831085205
+    ],
+    "b": [
+     45.71099853515625,
+     5.094779968261719
+    ],
+    "cap": 175.0,
+    "longueur_m": 2670,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLM",
+  "nom": "Charnay-lès-Mâcon, Saône-et-Loire",
+  "lat": 46.295131,
+  "lon": 4.795977,
+  "altitude_m": 222,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     46.299718,
+     4.795286
+    ],
+    "b": [
+     46.290011,
+     4.79678
+    ],
+    "cap": 174.0,
+    "longueur_m": 1230,
+    "largeur_m": 24.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLN",
+  "nom": "L'Hôpital-le-Mercier, Saône-et-Loire",
+  "lat": 46.414019,
+  "lon": 4.014177,
+  "altitude_m": 243,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "15L",
+     "33R"
+    ],
+    "a": [
+     46.422000885009766,
+     4.007120132446289
+    ],
+    "b": [
+     46.40650177001953,
+     4.021100044250488
+    ],
+    "cap": 148.2,
+    "longueur_m": 2030,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "15R",
+     "33L"
+    ],
+    "a": [
+     46.414864,
+     4.008708
+    ],
+    "b": [
+     46.405706,
+     4.016972
+    ],
+    "cap": 148.0,
+    "longueur_m": 1200,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     46.415847,
+     4.017906
+    ],
+    "b": [
+     46.410267,
+     4.022942
+    ],
+    "cap": 148.1,
+    "longueur_m": 720,
+    "largeur_m": 70.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLO",
+  "nom": "Saint-Léger-sur-Roanne",
+  "lat": 46.053818,
+  "lon": 3.999023,
+  "altitude_m": 337,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     46.0494,
+     3.99823
+    ],
+    "b": [
+     46.062099,
+     4.00356
+    ],
+    "cap": 15.0,
+    "longueur_m": 1475,
+    "largeur_m": 29.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "01L",
+     "19R"
+    ],
+    "a": [
+     46.049914,
+     3.996419
+    ],
+    "b": [
+     46.056322,
+     3.999114
+    ],
+    "cap": 16.3,
+    "longueur_m": 740,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLP",
+  "nom": "Annecy",
+  "lat": 45.928947,
+  "lon": 6.0987,
+  "altitude_m": 464,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     45.923500061035156,
+     6.092160224914551
+    ],
+    "b": [
+     45.935001373291016,
+     6.105340003967285
+    ],
+    "cap": 39.0,
+    "longueur_m": 1630,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04R",
+     "22L"
+    ],
+    "a": [
+     45.925535,
+     6.096976
+    ],
+    "b": [
+     45.931488,
+     6.103766
+    ],
+    "cap": 38.4,
+    "longueur_m": 845,
+    "largeur_m": 59.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLS",
+  "nom": "Grenoble",
+  "lat": 45.3629,
+  "lon": 5.32937,
+  "altitude_m": 397,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     45.362998962402344,
+     5.309909820556641
+    ],
+    "b": [
+     45.36289978027344,
+     5.348840236663818
+    ],
+    "cap": 90.0,
+    "longueur_m": 3050,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09R",
+     "27L"
+    ],
+    "a": [
+     45.362164,
+     5.318369
+    ],
+    "b": [
+     45.362136,
+     5.329858
+    ],
+    "cap": 90.2,
+    "longueur_m": 900,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLT",
+  "nom": "Domérat, Allier",
+  "lat": 46.352767,
+  "lon": 2.570479,
+  "altitude_m": 235,
+  "metar": false,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     46.354328,
+     2.564331
+    ],
+    "b": [
+     46.351222,
+     2.576531
+    ],
+    "cap": 110.0,
+    "longueur_m": 1000,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLU",
+  "nom": "Chabeuil, Drôme",
+  "lat": 44.9216,
+  "lon": 4.9699,
+  "altitude_m": 160,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     44.912200927734375,
+     4.968100070953369
+    ],
+    "b": [
+     44.930999755859375,
+     4.971700191497803
+    ],
+    "cap": 7.0,
+    "longueur_m": 2100,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "01L",
+     "19R"
+    ],
+    "a": [
+     44.9156,
+     4.96968
+    ],
+    "b": [
+     44.926201,
+     4.9717
+    ],
+    "cap": 8.0,
+    "longueur_m": 1193,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFLV",
+  "nom": "Charmeil, Allier",
+  "lat": 46.16969,
+  "lon": 3.403637,
+  "altitude_m": 249,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     46.1599006652832,
+     3.4017200469970703
+    ],
+    "b": [
+     46.179500579833984,
+     3.405750036239624
+    ],
+    "cap": 8.0,
+    "longueur_m": 2200,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLW",
+  "nom": "Aurillac",
+  "lat": 44.891399,
+  "lon": 2.42194,
+  "altitude_m": 639,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     44.897736,
+     2.416594
+    ],
+    "b": [
+     44.884508,
+     2.4274
+    ],
+    "cap": 150.0,
+    "longueur_m": 1700,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLX",
+  "nom": "Châteauroux",
+  "lat": 46.860221,
+  "lon": 1.728326,
+  "altitude_m": 161,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     46.849583,
+     1.718061
+    ],
+    "b": [
+     46.875922,
+     1.743211
+    ],
+    "cap": 33.0,
+    "longueur_m": 3500,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFLY",
+  "nom": "Chassieu, Lyon",
+  "lat": 45.727947,
+  "lon": 4.943991,
+  "altitude_m": 201,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     45.73500061035156,
+     4.940929889678955
+    ],
+    "b": [
+     45.71929931640625,
+     4.947609901428223
+    ],
+    "cap": 163.0,
+    "longueur_m": 1820,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMA",
+  "nom": "Aix en Provence",
+  "lat": 43.506294,
+  "lon": 5.366426,
+  "altitude_m": 112,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     43.511600494384766,
+     5.362360000610352
+    ],
+    "b": [
+     43.499698638916016,
+     5.373499870300293
+    ],
+    "cap": 146.0,
+    "longueur_m": 1504,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMC",
+  "nom": "Le Cannet-des-Maures, Var",
+  "lat": 43.384701,
+  "lon": 6.38714,
+  "altitude_m": 81,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     43.38859939575195,
+     6.380469799041748
+    ],
+    "b": [
+     43.38050079345703,
+     6.393670082092285
+    ],
+    "cap": 130.2,
+    "longueur_m": 1400,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.384498596191406,
+     6.378570079803467
+    ],
+    "b": [
+     43.384700775146484,
+     6.388490200042725
+    ],
+    "cap": 88.4,
+    "longueur_m": 800,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMD",
+  "nom": "Cannes",
+  "lat": 43.547998,
+  "lon": 6.955176,
+  "altitude_m": 4,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     43.554501,
+     6.95042
+    ],
+    "b": [
+     43.540298,
+     6.95294
+    ],
+    "cap": 170.0,
+    "longueur_m": 1540,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     43.5439,
+     6.95411
+    ],
+    "b": [
+     43.548103,
+     6.959872
+    ],
+    "cap": 43.0,
+    "longueur_m": 760,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMH",
+  "nom": "Andrézieux-Bouthéon, Loire",
+  "lat": 45.5406,
+  "lon": 4.29639,
+  "altitude_m": 404,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     45.55120086669922,
+     4.295139789581299
+    ],
+    "b": [
+     45.53049850463867,
+     4.297760009765625
+    ],
+    "cap": 175.0,
+    "longueur_m": 2300,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMI",
+  "nom": "Istres, Bouches-du-Rhône",
+  "lat": 43.522701,
+  "lon": 4.92384,
+  "altitude_m": 25,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     43.53779983520508,
+     4.913300037384033
+    ],
+    "b": [
+     43.5078010559082,
+     4.934619903564453
+    ],
+    "cap": 153.0,
+    "longueur_m": 3750,
+    "largeur_m": 60.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMK",
+  "nom": "Carcassonne",
+  "lat": 43.216,
+  "lon": 2.30632,
+  "altitude_m": 132,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.217098,
+     2.29317
+    ],
+    "b": [
+     43.215,
+     2.31823
+    ],
+    "cap": 97.0,
+    "longueur_m": 2050,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09L",
+     "27R"
+    ],
+    "a": [
+     43.217033,
+     2.305478
+    ],
+    "b": [
+     43.216247,
+     2.315189
+    ],
+    "cap": 96.3,
+    "longueur_m": 792,
+    "largeur_m": 29.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFML",
+  "nom": "Marignane, Bouches-du-Rhône",
+  "lat": 43.438088,
+  "lon": 5.2125,
+  "altitude_m": 23,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "13L",
+     "31R"
+    ],
+    "a": [
+     43.449100494384766,
+     5.197309970855713
+    ],
+    "b": [
+     43.42729949951172,
+     5.22845983505249
+    ],
+    "cap": 133.7,
+    "longueur_m": 3500,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13R",
+     "31L"
+    ],
+    "a": [
+     43.440922,
+     5.203547
+    ],
+    "b": [
+     43.4259,
+     5.22435
+    ],
+    "cap": 134.0,
+    "longueur_m": 2370,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMN",
+  "nom": "Nice, Alpes-Maritimes",
+  "lat": 43.658401,
+  "lon": 7.21587,
+  "altitude_m": 4,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "04R",
+     "22L"
+    ],
+    "a": [
+     43.64670181274414,
+     7.202489852905273
+    ],
+    "b": [
+     43.66559982299805,
+     7.228439807891846
+    ],
+    "cap": 45.0,
+    "longueur_m": 2963,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04L",
+     "22R"
+    ],
+    "a": [
+     43.651798,
+     7.20404
+    ],
+    "b": [
+     43.669498,
+     7.22851
+    ],
+    "cap": 45.0,
+    "longueur_m": 2628,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMO",
+  "nom": "Orange, Vaucluse",
+  "lat": 44.140499,
+  "lon": 4.86672,
+  "altitude_m": 60,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     44.14889907836914,
+     4.859739780426025
+    ],
+    "b": [
+     44.13130187988281,
+     4.877359867095947
+    ],
+    "cap": 144.0,
+    "longueur_m": 2411,
+    "largeur_m": 60.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMP",
+  "nom": "Perpignan/Rivesaltes",
+  "lat": 42.740398,
+  "lon": 2.87067,
+  "altitude_m": 44,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     42.75410079956055,
+     2.8617100715637207
+    ],
+    "b": [
+     42.73500061035156,
+     2.8777499198913574
+    ],
+    "cap": 148.0,
+    "longueur_m": 2500,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     42.739089,
+     2.866542
+    ],
+    "b": [
+     42.733147,
+     2.877061
+    ],
+    "cap": 128.0,
+    "longueur_m": 1085,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMQ",
+  "nom": "Le Castellet, Var",
+  "lat": 43.252499,
+  "lon": 5.78519,
+  "altitude_m": 424,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     43.256475,
+     5.778111
+    ],
+    "b": [
+     43.248466,
+     5.792753
+    ],
+    "cap": 127.0,
+    "longueur_m": 1485,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMS",
+  "nom": "Alès/Deaux",
+  "lat": 44.069698,
+  "lon": 4.14212,
+  "altitude_m": 204,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     44.063499,
+     4.14022
+    ],
+    "b": [
+     44.075802,
+     4.144
+    ],
+    "cap": 13.0,
+    "longueur_m": 1395,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMT",
+  "nom": "Montpellier/Méditerranée",
+  "lat": 43.576199,
+  "lon": 3.96301,
+  "altitude_m": 5,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12L",
+     "30R"
+    ],
+    "a": [
+     43.58610153198242,
+     3.9557299613952637
+    ],
+    "b": [
+     43.57279968261719,
+     3.982219934463501
+    ],
+    "cap": 124.0,
+    "longueur_m": 2600,
+    "largeur_m": 50.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12R",
+     "30L"
+    ],
+    "a": [
+     43.575801849365234,
+     3.951889991760254
+    ],
+    "b": [
+     43.5702018737793,
+     3.963089942932129
+    ],
+    "cap": 124.0,
+    "longueur_m": 1100,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMU",
+  "nom": "Béziers",
+  "lat": 43.323502,
+  "lon": 3.3539,
+  "altitude_m": 17,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.324039,
+     3.342392
+    ],
+    "b": [
+     43.322667,
+     3.366978
+    ],
+    "cap": 94.0,
+    "longueur_m": 2000,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFMV",
+  "nom": "Avignon",
+  "lat": 43.907299,
+  "lon": 4.90183,
+  "altitude_m": 38,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     43.91559982299805,
+     4.89955997467041
+    ],
+    "b": [
+     43.89899826049805,
+     4.904079914093018
+    ],
+    "cap": 169.0,
+    "longueur_m": 1880,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "17R",
+     "35L"
+    ],
+    "a": [
+     43.912906,
+     4.899433
+    ],
+    "b": [
+     43.906725,
+     4.901106
+    ],
+    "cap": 169.0,
+    "longueur_m": 700,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFMX",
+  "nom": "Château-Arnoux-Saint-Auban, Alpes-de-Haute-Provence",
+  "lat": 44.060001,
+  "lon": 5.99139,
+  "altitude_m": 460,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     44.054584,
+     5.989042
+    ],
+    "b": [
+     44.062289,
+     5.993594
+    ],
+    "cap": 23.0,
+    "longueur_m": 926,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFMY",
+  "nom": "Salon",
+  "lat": 43.6064,
+  "lon": 5.10925,
+  "altitude_m": 59,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     43.615699768066406,
+     5.104410171508789
+    ],
+    "b": [
+     43.59880065917969,
+     5.113039970397949
+    ],
+    "cap": 160.1,
+    "longueur_m": 2001,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "16R",
+     "34L"
+    ],
+    "a": [
+     43.612896,
+     5.114417
+    ],
+    "b": [
+     43.60334,
+     5.118142
+    ],
+    "cap": 164.0,
+    "longueur_m": 1103,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "16L",
+     "34R"
+    ],
+    "a": [
+     43.614723,
+     5.115922
+    ],
+    "b": [
+     43.606346,
+     5.119233
+    ],
+    "cap": 160.0,
+    "longueur_m": 968,
+    "largeur_m": 78.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     43.609116,
+     5.109264
+    ],
+    "b": [
+     43.608971,
+     5.118964
+    ],
+    "cap": 91.0,
+    "longueur_m": 783,
+    "largeur_m": 42.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFMZ",
+  "nom": "Lézignan-Corbières",
+  "lat": 43.1758,
+  "lon": 2.73417,
+  "altitude_m": 63,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     43.174017,
+     2.726656
+    ],
+    "b": [
+     43.175811,
+     2.738711
+    ],
+    "cap": 78.0,
+    "longueur_m": 1000,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "08L",
+     "26R"
+    ],
+    "a": [
+     43.175639,
+     2.728964
+    ],
+    "b": [
+     43.177072,
+     2.738625
+    ],
+    "cap": 78.5,
+    "longueur_m": 800,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFNA",
+  "nom": "Tallard, Hautes-Alpes",
+  "lat": 44.455002,
+  "lon": 6.03778,
+  "altitude_m": 605,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     44.449718,
+     6.03391
+    ],
+    "b": [
+     44.457359,
+     6.03914
+    ],
+    "cap": 26.0,
+    "longueur_m": 945,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02R",
+     "20L"
+    ],
+    "a": [
+     44.45130157470703,
+     6.035769939422607
+    ],
+    "b": [
+     44.457000732421875,
+     6.039639949798584
+    ],
+    "cap": 26.0,
+    "longueur_m": 700,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFNB",
+  "nom": "Mende/Brénoux",
+  "lat": 44.502102,
+  "lon": 3.53282,
+  "altitude_m": 1025,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     44.50550079345703,
+     3.5261900424957275
+    ],
+    "b": [
+     44.49869918823242,
+     3.539520025253296
+    ],
+    "cap": 125.0,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFNC",
+  "nom": "Saint-Crépin, Hautes-Alpes",
+  "lat": 44.701698,
+  "lon": 6.60028,
+  "altitude_m": 903,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "16",
+     "34"
+    ],
+    "a": [
+     44.704176,
+     6.597439
+    ],
+    "b": [
+     44.696984,
+     6.600945
+    ],
+    "cap": 160.9,
+    "longueur_m": 847,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "16L",
+     "34R"
+    ],
+    "a": [
+     44.704068,
+     6.598241
+    ],
+    "b": [
+     44.698714,
+     6.600829
+    ],
+    "cap": 161.0,
+    "longueur_m": 630,
+    "largeur_m": 79.2,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFNH",
+  "nom": "Carpentras, Vaucluse",
+  "lat": 44.027689,
+  "lon": 5.084255,
+  "altitude_m": 120,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     44.033501,
+     5.0725
+    ],
+    "b": [
+     44.024456,
+     5.0895
+    ],
+    "cap": 132.0,
+    "longueur_m": 1200,
+    "largeur_m": 20.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13R",
+     "31L"
+    ],
+    "a": [
+     44.028928,
+     5.081286
+    ],
+    "b": [
+     44.023806,
+     5.089197
+    ],
+    "cap": 132.0,
+    "longueur_m": 850,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFNJ",
+  "nom": "Aspres-sur-Buëch, Hautes-Alpes",
+  "lat": 44.517458,
+  "lon": 5.735743,
+  "altitude_m": 831,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     44.518175,
+     5.733742
+    ],
+    "b": [
+     44.516825,
+     5.74175
+    ],
+    "cap": 103.3,
+    "longueur_m": 650,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFNW",
+  "nom": "Puivert Airfield",
+  "lat": 42.9114,
+  "lon": 2.05611,
+  "altitude_m": 490,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     42.9128,
+     2.051844
+    ],
+    "b": [
+     42.907922,
+     2.057689
+    ],
+    "cap": 138.7,
+    "longueur_m": 720,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOA",
+  "nom": "Avord",
+  "lat": 47.053299,
+  "lon": 2.6325,
+  "altitude_m": 177,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     47.04790115356445,
+     2.611769914627075
+    ],
+    "b": [
+     47.063499450683594,
+     2.6518399715423584
+    ],
+    "cap": 60.0,
+    "longueur_m": 3503,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOB",
+  "nom": "Beauvais",
+  "lat": 49.454399,
+  "lon": 2.11278,
+  "altitude_m": 109,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     49.458302,
+     2.10385
+    ],
+    "b": [
+     49.446201,
+     2.13174
+    ],
+    "cap": 125.0,
+    "longueur_m": 2430,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     49.457369,
+     2.116814
+    ],
+    "b": [
+     49.462101,
+     2.12327
+    ],
+    "cap": 42.0,
+    "longueur_m": 708,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOC",
+  "nom": "Châteaudun, Eure-et-Loir",
+  "lat": 48.057907,
+  "lon": 1.379309,
+  "altitude_m": 132,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.059600830078125,
+     1.361340045928955
+    ],
+    "b": [
+     48.05670166015625,
+     1.3919099569320679
+    ],
+    "cap": 98.5,
+    "longueur_m": 2302,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOD",
+  "nom": "Saumur/Saint-Florent",
+  "lat": 47.256802,
+  "lon": -0.115142,
+  "altitude_m": 82,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     47.25740051269531,
+     -0.12458600103855133
+    ],
+    "b": [
+     47.25630187988281,
+     -0.10551399737596512
+    ],
+    "cap": 96.0,
+    "longueur_m": 1450,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOE",
+  "nom": "Fauville, Eure",
+  "lat": 49.028702,
+  "lon": 1.21986,
+  "altitude_m": 141,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     49.0182991027832,
+     1.2067099809646606
+    ],
+    "b": [
+     49.03900146484375,
+     1.2330199480056763
+    ],
+    "cap": 39.9,
+    "longueur_m": 2995,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOH",
+  "nom": "Le Havre",
+  "lat": 49.534038,
+  "lon": 0.088406,
+  "altitude_m": 95,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     49.526501,
+     0.077586
+    ],
+    "b": [
+     49.541599,
+     0.099325
+    ],
+    "cap": 44.0,
+    "longueur_m": 2300,
+    "largeur_m": 39.6,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOI",
+  "nom": "Buigny-Saint-Maclou",
+  "lat": 50.143501,
+  "lon": 1.831891,
+  "altitude_m": 67,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     50.138301849365234,
+     1.8286499977111816
+    ],
+    "b": [
+     50.14870071411133,
+     1.835129976272583
+    ],
+    "cap": 22.0,
+    "longueur_m": 1250,
+    "largeur_m": 22.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOJ",
+  "nom": "Boulay-les-Barres, Loiret",
+  "lat": 47.987801,
+  "lon": 1.76056,
+  "altitude_m": 126,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.9838981628418,
+     1.7455600500106812
+    ],
+    "b": [
+     47.99150085449219,
+     1.775689959526062
+    ],
+    "cap": 69.0,
+    "longueur_m": 2404,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOK",
+  "nom": "Chalons en Champagne",
+  "lat": 48.77333,
+  "lon": 4.20611,
+  "altitude_m": 179,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.779598236083984,
+     4.15841007232666
+    ],
+    "b": [
+     48.77280044555664,
+     4.209929943084717
+    ],
+    "cap": 102.0,
+    "longueur_m": 3860,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFON",
+  "nom": "Vernouillet, Yvelines",
+  "lat": 48.70543,
+  "lon": 1.361155,
+  "altitude_m": 135,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     48.703213,
+     1.358408
+    ],
+    "b": [
+     48.708477,
+     1.364105
+    ],
+    "cap": 35.5,
+    "longueur_m": 720,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOO",
+  "nom": "Les Sables-d'Olonne",
+  "lat": 46.476898,
+  "lon": -1.72278,
+  "altitude_m": 32,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "06L",
+     "24R"
+    ],
+    "a": [
+     46.474533,
+     -1.72925
+    ],
+    "b": [
+     46.477594,
+     -1.720875
+    ],
+    "cap": 62.0,
+    "longueur_m": 725,
+    "largeur_m": 60.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     46.474194,
+     -1.729031
+    ],
+    "b": [
+     46.477128,
+     -1.720992
+    ],
+    "cap": 62.1,
+    "longueur_m": 700,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOP",
+  "nom": "Boos",
+  "lat": 49.384887,
+  "lon": 1.179142,
+  "altitude_m": 156,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     49.37950134277344,
+     1.1684499979019165
+    ],
+    "b": [
+     49.39099884033203,
+     1.183940052986145
+    ],
+    "cap": 41.3,
+    "longueur_m": 1700,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOQ",
+  "nom": "Blois",
+  "lat": 47.678502,
+  "lon": 1.20884,
+  "altitude_m": 121,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     47.681406,
+     1.201978
+    ],
+    "b": [
+     47.675775,
+     1.215592
+    ],
+    "cap": 122.0,
+    "longueur_m": 1250,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12L",
+     "30R"
+    ],
+    "a": [
+     47.680811,
+     1.201917
+    ],
+    "b": [
+     47.6775,
+     1.210053
+    ],
+    "cap": 121.2,
+    "longueur_m": 720,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "12R",
+     "30L"
+    ],
+    "a": [
+     47.680478,
+     1.200672
+    ],
+    "b": [
+     47.677522,
+     1.20785
+    ],
+    "cap": 121.5,
+    "longueur_m": 630,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOR",
+  "nom": "Chartres, Eure-et-Loir",
+  "lat": 48.457502,
+  "lon": 1.519843,
+  "altitude_m": 155,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "09L",
+     "27R"
+    ],
+    "a": [
+     48.45825,
+     1.513833
+    ],
+    "b": [
+     48.457875,
+     1.525984
+    ],
+    "cap": 92.7,
+    "longueur_m": 900,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.457165,
+     1.514192
+    ],
+    "b": [
+     48.456787,
+     1.525586
+    ],
+    "cap": 92.9,
+    "longueur_m": 840,
+    "largeur_m": 25.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOT",
+  "nom": "Tours, Indre-et-Loire",
+  "lat": 47.432201,
+  "lon": 0.727606,
+  "altitude_m": 109,
+  "metar": true,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.42179870605469,
+     0.7234079837799072
+    ],
+    "b": [
+     47.44269943237305,
+     0.7318000197410583
+    ],
+    "cap": 15.0,
+    "longueur_m": 2404,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOU",
+  "nom": "Cholet",
+  "lat": 47.0821,
+  "lon": -0.877064,
+  "altitude_m": 135,
+  "metar": false,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.0765,
+     -0.880908
+    ],
+    "b": [
+     47.087799,
+     -0.873217
+    ],
+    "cap": 25.0,
+    "longueur_m": 1380,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFOV",
+  "nom": "Laval, Mayenne",
+  "lat": 48.032208,
+  "lon": -0.743999,
+  "altitude_m": 101,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     48.038356,
+     -0.750939
+    ],
+    "b": [
+     48.026672,
+     -0.737479
+    ],
+    "cap": 142.0,
+    "longueur_m": 1662,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "14L",
+     "32R"
+    ],
+    "a": [
+     48.038531,
+     -0.749961
+    ],
+    "b": [
+     48.028281,
+     -0.738153
+    ],
+    "cap": 142.4,
+    "longueur_m": 1440,
+    "largeur_m": 75.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOW",
+  "nom": "Fontaine-lès-Clercs, Aisne",
+  "lat": 49.816089,
+  "lon": 3.205734,
+  "altitude_m": 99,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     49.817561,
+     3.203703
+    ],
+    "b": [
+     49.8136,
+     3.209311
+    ],
+    "cap": 137.6,
+    "longueur_m": 598,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOX",
+  "nom": "Guillerval, Essonne",
+  "lat": 48.381901,
+  "lon": 2.07528,
+  "altitude_m": 151,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "06L",
+     "24R"
+    ],
+    "a": [
+     48.377964,
+     2.066833
+    ],
+    "b": [
+     48.384041,
+     2.080719
+    ],
+    "cap": 56.6,
+    "longueur_m": 1230,
+    "largeur_m": 50.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.379009,
+     2.072597
+    ],
+    "b": [
+     48.382477,
+     2.080508
+    ],
+    "cap": 56.6,
+    "longueur_m": 700,
+    "largeur_m": 22.6,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFOZ",
+  "nom": "Saint-Denis-de-l'Hôtel, Loiret",
+  "lat": 47.897758,
+  "lon": 2.164478,
+  "altitude_m": 121,
+  "metar": false,
+  "region": "Centre-Val de Loire",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     47.8941,
+     2.15734
+    ],
+    "b": [
+     47.902778,
+     2.174447
+    ],
+    "cap": 53.0,
+    "longueur_m": 1600,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "05R",
+     "23L"
+    ],
+    "a": [
+     47.894283,
+     2.159064
+    ],
+    "b": [
+     47.901033,
+     2.172478
+    ],
+    "cap": 53.1,
+    "longueur_m": 1252,
+    "largeur_m": 70.1,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFPB",
+  "nom": "Paris",
+  "lat": 48.962276,
+  "lon": 2.436539,
+  "altitude_m": 66,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     48.963799,
+     2.42029
+    ],
+    "b": [
+     48.973999,
+     2.45825
+    ],
+    "cap": 69.0,
+    "longueur_m": 3000,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     48.9487,
+     2.42686
+    ],
+    "b": [
+     48.968264,
+     2.440606
+    ],
+    "cap": 26.0,
+    "longueur_m": 2395,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.96369934082031,
+     2.4203999042510986
+    ],
+    "b": [
+     48.9650993347168,
+     2.4456300735473633
+    ],
+    "cap": 86.0,
+    "longueur_m": 1847,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPC",
+  "nom": "Creil",
+  "lat": 49.253502,
+  "lon": 2.51914,
+  "altitude_m": 89,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     49.249000549316406,
+     2.5041699409484863
+    ],
+    "b": [
+     49.25809860229492,
+     2.534090042114258
+    ],
+    "cap": 65.1,
+    "longueur_m": 2399,
+    "largeur_m": 50.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPD",
+  "nom": "Bernay, Eure",
+  "lat": 49.102351,
+  "lon": 0.565882,
+  "altitude_m": 169,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     49.103195,
+     0.557404
+    ],
+    "b": [
+     49.101715,
+     0.573708
+    ],
+    "cap": 97.9,
+    "longueur_m": 1200,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFPE",
+  "nom": "Isles-lès-Villenoy, Seine-et-Marne",
+  "lat": 48.927462,
+  "lon": 2.833457,
+  "altitude_m": 66,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07L",
+     "25R"
+    ],
+    "a": [
+     48.926392,
+     2.827178
+    ],
+    "b": [
+     48.930481,
+     2.841522
+    ],
+    "cap": 66.5,
+    "longueur_m": 1145,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     48.925407,
+     2.828867
+    ],
+    "b": [
+     48.929241,
+     2.842346
+    ],
+    "cap": 66.6,
+    "longueur_m": 1075,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "16L",
+     "34R"
+    ],
+    "a": [
+     48.930229,
+     2.832833
+    ],
+    "b": [
+     48.92181,
+     2.838348
+    ],
+    "cap": 156.7,
+    "longueur_m": 1020,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "16R",
+     "34L"
+    ],
+    "a": [
+     48.92897,
+     2.831451
+    ],
+    "b": [
+     48.920547,
+     2.836975
+    ],
+    "cap": 156.7,
+    "longueur_m": 1020,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFPG",
+  "nom": "Paris (Roissy-en-France, Val-d'Oise)",
+  "lat": 49.00896,
+  "lon": 2.554117,
+  "altitude_m": 119,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "08L",
+     "26R"
+    ],
+    "a": [
+     48.99570083618164,
+     2.5527400970458984
+    ],
+    "b": [
+     48.99879837036133,
+     2.610179901123047
+    ],
+    "cap": 85.0,
+    "longueur_m": 4215,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09R",
+     "27L"
+    ],
+    "a": [
+     49.020599365234375,
+     2.5130600929260254
+    ],
+    "b": [
+     49.02370071411133,
+     2.5702900886535645
+    ],
+    "cap": 86.0,
+    "longueur_m": 4200,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "08R",
+     "26L"
+    ],
+    "a": [
+     48.99290084838867,
+     2.565659999847412
+    ],
+    "b": [
+     48.99489974975586,
+     2.6024301052093506
+    ],
+    "cap": 85.1,
+    "longueur_m": 2700,
+    "largeur_m": 60.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09L",
+     "27R"
+    ],
+    "a": [
+     49.02470016479492,
+     2.5248899459838867
+    ],
+    "b": [
+     49.02669906616211,
+     2.561690092086792
+    ],
+    "cap": 85.3,
+    "longueur_m": 2700,
+    "largeur_m": 60.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPK",
+  "nom": "Pommeuse, Seine-et-Marne",
+  "lat": 48.839602,
+  "lon": 3.008653,
+  "altitude_m": 143,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "09C",
+     "27C"
+    ],
+    "a": [
+     48.837639,
+     3.003639
+    ],
+    "b": [
+     48.837502,
+     3.025306
+    ],
+    "cap": 90.6,
+    "longueur_m": 1590,
+    "largeur_m": 20.1,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.83760070800781,
+     3.006269931793213
+    ],
+    "b": [
+     48.837501525878906,
+     3.025330066680908
+    ],
+    "cap": 91.0,
+    "longueur_m": 1400,
+    "largeur_m": 20.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "09R",
+     "27L"
+    ],
+    "a": [
+     48.835201263427734,
+     3.0011401176452637
+    ],
+    "b": [
+     48.83509826660156,
+     3.010159969329834
+    ],
+    "cap": 91.0,
+    "longueur_m": 660,
+    "largeur_m": 79.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "09L",
+     "27R"
+    ],
+    "a": [
+     48.83869934082031,
+     3.0149500370025635
+    ],
+    "b": [
+     48.838600158691406,
+     3.023819923400879
+    ],
+    "cap": 91.0,
+    "longueur_m": 650,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFPL",
+  "nom": "Lognes, Seine-et-Marne",
+  "lat": 48.821028,
+  "lon": 2.625967,
+  "altitude_m": 109,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     48.820591,
+     2.62132
+    ],
+    "b": [
+     48.82151,
+     2.630755
+    ],
+    "cap": 82.0,
+    "longueur_m": 700,
+    "largeur_m": 19.8,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFPM",
+  "nom": "Moissy-Cramayel, Seine-et-Marne",
+  "lat": 48.604698,
+  "lon": 2.67112,
+  "altitude_m": 92,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.60649871826172,
+     2.663290023803711
+    ],
+    "b": [
+     48.602298736572266,
+     2.6892900466918945
+    ],
+    "cap": 103.0,
+    "longueur_m": 1975,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     48.60609817504883,
+     2.6709799766540527
+    ],
+    "b": [
+     48.61750030517578,
+     2.6748499870300293
+    ],
+    "cap": 13.0,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPN",
+  "nom": "Toussus-le-Noble, Yvelines",
+  "lat": 48.7519,
+  "lon": 2.10619,
+  "altitude_m": 164,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07L",
+     "25R"
+    ],
+    "a": [
+     48.75120162963867,
+     2.0987300872802734
+    ],
+    "b": [
+     48.754398345947266,
+     2.1129000186920166
+    ],
+    "cap": 70.0,
+    "longueur_m": 1100,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     48.7495,
+     2.09974
+    ],
+    "b": [
+     48.752602,
+     2.11318
+    ],
+    "cap": 70.0,
+    "longueur_m": 1050,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPO",
+  "nom": "Paris (Orly, Val-de-Marne)",
+  "lat": 48.729499,
+  "lon": 2.358963,
+  "altitude_m": 89,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.720001220703125,
+     2.316920042037964
+    ],
+    "b": [
+     48.73550033569336,
+     2.360680103302002
+    ],
+    "cap": 62.0,
+    "longueur_m": 3650,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     48.719398498535156,
+     2.3585898876190186
+    ],
+    "b": [
+     48.72740173339844,
+     2.4020700454711914
+    ],
+    "cap": 74.0,
+    "longueur_m": 3320,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     48.717498779296875,
+     2.376699924468994
+    ],
+    "b": [
+     48.737998962402344,
+     2.386970043182373
+    ],
+    "cap": 18.0,
+    "longueur_m": 2400,
+    "largeur_m": 60.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPP",
+  "nom": "Le Plessis-Belleville",
+  "lat": 49.108837,
+  "lon": 2.736138,
+  "altitude_m": 118,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     49.10617,
+     2.73217
+    ],
+    "b": [
+     49.10917,
+     2.74233
+    ],
+    "cap": 67.0,
+    "longueur_m": 823,
+    "largeur_m": 50.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     49.107574,
+     2.731686
+    ],
+    "b": [
+     49.110085,
+     2.740461
+    ],
+    "cap": 67.0,
+    "longueur_m": 698,
+    "largeur_m": 18.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPT",
+  "nom": "Cormeilles-en-Vexin, Val-d'Oise",
+  "lat": 49.096064,
+  "lon": 2.035543,
+  "altitude_m": 99,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     49.087799,
+     2.0274
+    ],
+    "b": [
+     49.098598,
+     2.04365
+    ],
+    "cap": 45.0,
+    "longueur_m": 1689,
+    "largeur_m": 46.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     49.10191,
+     2.025665
+    ],
+    "b": [
+     49.095348,
+     2.044373
+    ],
+    "cap": 118.0,
+    "longueur_m": 1548,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPV",
+  "nom": "Vélizy-Villacoublay, Yvelines",
+  "lat": 48.774406,
+  "lon": 2.203102,
+  "altitude_m": 178,
+  "metar": true,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.77410125732422,
+     2.1892800331115723
+    ],
+    "b": [
+     48.774600982666016,
+     2.2139298915863037
+    ],
+    "cap": 88.0,
+    "longueur_m": 1813,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFPZ",
+  "nom": "Saint-Cyr-l'École, Yvelines",
+  "lat": 48.812459,
+  "lon": 2.067533,
+  "altitude_m": 114,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "11L",
+     "29R"
+    ],
+    "a": [
+     48.81468200683594,
+     2.062061071395874
+    ],
+    "b": [
+     48.811561584472656,
+     2.0731019973754883
+    ],
+    "cap": 113.0,
+    "longueur_m": 890,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "11R",
+     "29L"
+    ],
+    "a": [
+     48.81340026855469,
+     2.0624020099639893
+    ],
+    "b": [
+     48.810386657714844,
+     2.0731730461120605
+    ],
+    "cap": 113.0,
+    "longueur_m": 865,
+    "largeur_m": 59.7,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFQA",
+  "nom": "Prunay, Marne",
+  "lat": 49.208698,
+  "lon": 4.15658,
+  "altitude_m": 95,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     49.20669937133789,
+     4.149809837341309
+    ],
+    "b": [
+     49.210899353027344,
+     4.164289951324463
+    ],
+    "cap": 66.0,
+    "longueur_m": 1150,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQB",
+  "nom": "Barberey-Saint-Sulpice, Aube",
+  "lat": 48.322102,
+  "lon": 4.0167,
+  "altitude_m": 118,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     48.329498291015625,
+     4.015329837799072
+    ],
+    "b": [
+     48.314701080322266,
+     4.017749786376953
+    ],
+    "cap": 174.0,
+    "longueur_m": 1650,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "17R",
+     "35L"
+    ],
+    "a": [
+     48.325599670410156,
+     4.0124897956848145
+    ],
+    "b": [
+     48.317501068115234,
+     4.013820171356201
+    ],
+    "cap": 173.7,
+    "longueur_m": 900,
+    "largeur_m": 100.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     48.31744384765625,
+     4.008743762969971
+    ],
+    "b": [
+     48.32109069824219,
+     4.015574932098389
+    ],
+    "cap": 52.0,
+    "longueur_m": 734,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFQC",
+  "nom": "Chanteheux",
+  "lat": 48.593262,
+  "lon": 6.545419,
+  "altitude_m": 241,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.593736,
+     6.536619
+    ],
+    "b": [
+     48.593414,
+     6.550703
+    ],
+    "cap": 92.0,
+    "longueur_m": 1039,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQE",
+  "nom": "Rouvres-en-Woëvre",
+  "lat": 49.226898,
+  "lon": 5.67222,
+  "altitude_m": 235,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     49.2164,
+     5.66834
+    ],
+    "b": [
+     49.231469,
+     5.673894
+    ],
+    "cap": 14.0,
+    "longueur_m": 1721,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQF",
+  "nom": "Autun, Saône-et-Loire",
+  "lat": 46.967277,
+  "lon": 4.260925,
+  "altitude_m": 304,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     46.972097,
+     4.260997
+    ],
+    "b": [
+     46.962897,
+     4.260886
+    ],
+    "cap": 180.0,
+    "longueur_m": 1021,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "18L",
+     "36R"
+    ],
+    "a": [
+     46.971806,
+     4.261522
+    ],
+    "b": [
+     46.965801,
+     4.26109
+    ],
+    "cap": 180.0,
+    "longueur_m": 636,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFQG",
+  "nom": "Marzy, Nièvre",
+  "lat": 47.002913,
+  "lon": 3.113114,
+  "altitude_m": 183,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     47.006500244140625,
+     3.104249954223633
+    ],
+    "b": [
+     46.99869918823242,
+     3.122420072555542
+    ],
+    "cap": 121.8,
+    "longueur_m": 1630,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12L",
+     "30R"
+    ],
+    "a": [
+     47.005428,
+     3.108386
+    ],
+    "b": [
+     47.000956,
+     3.118839
+    ],
+    "cap": 122.1,
+    "longueur_m": 930,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFQJ",
+  "nom": "Vieux-Reng, Nord",
+  "lat": 50.310501,
+  "lon": 4.03312,
+  "altitude_m": 138,
+  "metar": false,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     50.3064,
+     4.02658
+    ],
+    "b": [
+     50.314201,
+     4.04017
+    ],
+    "cap": 48.0,
+    "longueur_m": 1300,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQM",
+  "nom": "Besançon",
+  "lat": 47.206615,
+  "lon": 6.083168,
+  "altitude_m": 387,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     47.20280075073242,
+     6.076260089874268
+    ],
+    "b": [
+     47.21030044555664,
+     6.091100215911865
+    ],
+    "cap": 53.0,
+    "longueur_m": 1400,
+    "largeur_m": 22.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQP",
+  "nom": "Bourscheid",
+  "lat": 48.766203,
+  "lon": 7.200551,
+  "altitude_m": 310,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.76089859008789,
+     7.187990188598633
+    ],
+    "b": [
+     48.77149963378906,
+     7.213119983673096
+    ],
+    "cap": 57.0,
+    "longueur_m": 2196,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQQ",
+  "nom": "Lesquin",
+  "lat": 50.566564,
+  "lon": 3.102429,
+  "altitude_m": 48,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     50.56290054321289,
+     3.083009958267212
+    ],
+    "b": [
+     50.56850051879883,
+     3.122230052947998
+    ],
+    "cap": 78.0,
+    "longueur_m": 2825,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     50.56010055541992,
+     3.0854599475860596
+    ],
+    "b": [
+     50.57379913330078,
+     3.091140031814575
+    ],
+    "cap": 15.0,
+    "longueur_m": 1580,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQT",
+  "nom": "Merville, Nord",
+  "lat": 50.618401,
+  "lon": 2.64224,
+  "altitude_m": 19,
+  "metar": true,
+  "region": "Hauts-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     50.61180114746094,
+     2.6343400478363037
+    ],
+    "b": [
+     50.624900817871094,
+     2.6501500606536865
+    ],
+    "cap": 37.0,
+    "longueur_m": 1840,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04R",
+     "22L"
+    ],
+    "a": [
+     50.620906,
+     2.647961
+    ],
+    "b": [
+     50.627992,
+     2.6565
+    ],
+    "cap": 37.4,
+    "longueur_m": 1000,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFQV",
+  "nom": "Charleville-Mézières",
+  "lat": 49.783901,
+  "lon": 4.64708,
+  "altitude_m": 150,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     49.7864990234375,
+     4.637430191040039
+    ],
+    "b": [
+     49.78139877319336,
+     4.656710147857666
+    ],
+    "cap": 112.1,
+    "longueur_m": 1500,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQW",
+  "nom": "Frotey-lès-Vesoul, Haute-Saône",
+  "lat": 47.638588,
+  "lon": 6.204443,
+  "altitude_m": 381,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.63775,
+     6.195028
+    ],
+    "b": [
+     47.6395,
+     6.21377
+    ],
+    "cap": 82.0,
+    "longueur_m": 1408,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFQY",
+  "nom": "Saverne",
+  "lat": 48.753392,
+  "lon": 7.425402,
+  "altitude_m": 192,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     48.756306,
+     7.423567
+    ],
+    "b": [
+     48.750919,
+     7.427483
+    ],
+    "cap": 154.4,
+    "longueur_m": 665,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRB",
+  "nom": "Brest",
+  "lat": 48.447899,
+  "lon": -4.41854,
+  "altitude_m": 99,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "07R",
+     "25L"
+    ],
+    "a": [
+     48.44340133666992,
+     -4.438350200653076
+    ],
+    "b": [
+     48.452301025390625,
+     -4.398690223693848
+    ],
+    "cap": 71.0,
+    "longueur_m": 3100,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07L",
+     "25R"
+    ],
+    "a": [
+     48.449798583984375,
+     -4.422420024871826
+    ],
+    "b": [
+     48.451900482177734,
+     -4.413410186767578
+    ],
+    "cap": 71.0,
+    "longueur_m": 700,
+    "largeur_m": 18.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRC",
+  "nom": "Cherbourg",
+  "lat": 49.650101,
+  "lon": -1.47028,
+  "altitude_m": 140,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     49.652198791503906,
+     -1.4868600368499756
+    ],
+    "b": [
+     49.648101806640625,
+     -1.453660011291504
+    ],
+    "cap": 100.7,
+    "longueur_m": 2440,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRD",
+  "nom": "Dinard",
+  "lat": 48.5877,
+  "lon": -2.07996,
+  "altitude_m": 67,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     48.59809875488281,
+     -2.0826799869537354
+    ],
+    "b": [
+     48.5786018371582,
+     -2.0775599479675293
+    ],
+    "cap": 170.0,
+    "longueur_m": 2200,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     48.59049987792969,
+     -2.0888800621032715
+    ],
+    "b": [
+     48.584999084472656,
+     -2.0713000297546387
+    ],
+    "cap": 115.0,
+    "longueur_m": 1435,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRE",
+  "nom": "La Baule-Escoublac",
+  "lat": 47.289398,
+  "lon": -2.34639,
+  "altitude_m": 32,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     47.289547,
+     -2.352897
+    ],
+    "b": [
+     47.2871,
+     -2.340864
+    ],
+    "cap": 107.0,
+    "longueur_m": 950,
+    "largeur_m": 25.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRF",
+  "nom": "Bréville-sur-Mer, Manche",
+  "lat": 48.883099,
+  "lon": -1.56417,
+  "altitude_m": 14,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.880501,
+     -1.57149
+    ],
+    "b": [
+     48.884201,
+     -1.55965
+    ],
+    "cap": 65.0,
+    "longueur_m": 960,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRG",
+  "nom": "Deauville",
+  "lat": 49.365237,
+  "lon": 0.154481,
+  "altitude_m": 146,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     49.37049865722656,
+     0.138714000582695
+    ],
+    "b": [
+     49.36009979248047,
+     0.1699330061674118
+    ],
+    "cap": 117.0,
+    "longueur_m": 2550,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRH",
+  "nom": "Lorient",
+  "lat": 47.760601,
+  "lon": -3.44,
+  "altitude_m": 49,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.75630187988281,
+     -3.45917010307312
+    ],
+    "b": [
+     47.76300048828125,
+     -3.428730010986328
+    ],
+    "cap": 72.0,
+    "longueur_m": 2403,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.75619888305664,
+     -3.441809892654419
+    ],
+    "b": [
+     47.770599365234375,
+     -3.435610055923462
+    ],
+    "cap": 16.0,
+    "longueur_m": 1670,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRI",
+  "nom": "La Roche-sur-Yon",
+  "lat": 46.7019,
+  "lon": -1.37863,
+  "altitude_m": 91,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     46.70330047607422,
+     -1.3885600566864014
+    ],
+    "b": [
+     46.700599670410156,
+     -1.368690013885498
+    ],
+    "cap": 102.0,
+    "longueur_m": 1550,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "10L",
+     "28R"
+    ],
+    "a": [
+     46.70455,
+     -1.387494
+    ],
+    "b": [
+     46.702792,
+     -1.374781
+    ],
+    "cap": 101.4,
+    "longueur_m": 990,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRJ",
+  "nom": "Landivisiau",
+  "lat": 48.5303,
+  "lon": -4.15164,
+  "altitude_m": 106,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     48.52669906616211,
+     -4.169169902801514
+    ],
+    "b": [
+     48.533599853515625,
+     -4.134170055389404
+    ],
+    "cap": 73.0,
+    "longueur_m": 2700,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRK",
+  "nom": "Caen",
+  "lat": 49.17678,
+  "lon": -0.454883,
+  "altitude_m": 78,
+  "metar": true,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "12",
+     "30"
+    ],
+    "a": [
+     49.181,
+     -0.466417
+    ],
+    "b": [
+     49.171101,
+     -0.445169
+    ],
+    "cap": 124.0,
+    "longueur_m": 1900,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "12L",
+     "30R"
+    ],
+    "a": [
+     49.179722,
+     -0.457825
+    ],
+    "b": [
+     49.175571,
+     -0.448881
+    ],
+    "cap": 125.0,
+    "longueur_m": 800,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRL",
+  "nom": "Lanvéoc",
+  "lat": 48.2817,
+  "lon": -4.44502,
+  "altitude_m": 87,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     48.27859878540039,
+     -4.450960159301758
+    ],
+    "b": [
+     48.2849006652832,
+     -4.439209938049316
+    ],
+    "cap": 51.0,
+    "longueur_m": 1108,
+    "largeur_m": 39.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     48.28390121459961,
+     -4.446269989013672
+    ],
+    "b": [
+     48.28020095825195,
+     -4.439340114593506
+    ],
+    "cap": 128.0,
+    "longueur_m": 650,
+    "largeur_m": 53.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRM",
+  "nom": "Le Mans, Sarthe",
+  "lat": 47.948604,
+  "lon": 0.201702,
+  "altitude_m": 59,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     47.941898345947266,
+     0.19798900187015533
+    ],
+    "b": [
+     47.953800201416016,
+     0.2045920044183731
+    ],
+    "cap": 20.0,
+    "longueur_m": 1420,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRN",
+  "nom": "Rennes",
+  "lat": 48.0695,
+  "lon": -1.73479,
+  "altitude_m": 38,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "10",
+     "28"
+    ],
+    "a": [
+     48.073699951171875,
+     -1.7460999488830566
+    ],
+    "b": [
+     48.0702018737793,
+     -1.7183899879455566
+    ],
+    "cap": 101.0,
+    "longueur_m": 2100,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     48.06990051269531,
+     -1.7404999732971191
+    ],
+    "b": [
+     48.063899993896484,
+     -1.733530044555664
+    ],
+    "cap": 142.0,
+    "longueur_m": 850,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "14L",
+     "32R"
+    ],
+    "a": [
+     48.069267,
+     -1.738522
+    ],
+    "b": [
+     48.065372,
+     -1.733994
+    ],
+    "cap": 142.2,
+    "longueur_m": 549,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRO",
+  "nom": "Lannion",
+  "lat": 48.754398,
+  "lon": -3.47166,
+  "altitude_m": 88,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     48.75659942626953,
+     -3.4827098846435547
+    ],
+    "b": [
+     48.75199890136719,
+     -3.4607698917388916
+    ],
+    "cap": 107.1,
+    "longueur_m": 1700,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRP",
+  "nom": "Ploërmel",
+  "lat": 48.0028,
+  "lon": -2.37722,
+  "altitude_m": 72,
+  "metar": false,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     48.002186,
+     -2.384425
+    ],
+    "b": [
+     48.001542,
+     -2.374025
+    ],
+    "cap": 95.3,
+    "longueur_m": 800,
+    "largeur_m": 25.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRQ",
+  "nom": "Quimper",
+  "lat": 47.973031,
+  "lon": -4.169655,
+  "altitude_m": 91,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     47.97570037841797,
+     -4.18533992767334
+    ],
+    "b": [
+     47.9744987487793,
+     -4.156599998474121
+    ],
+    "cap": 94.0,
+    "longueur_m": 2150,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRS",
+  "nom": "Nantes",
+  "lat": 47.153198,
+  "lon": -1.61073,
+  "altitude_m": 27,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     47.1416015625,
+     -1.6195399761199951
+    ],
+    "b": [
+     47.164798736572266,
+     -1.6018999814987183
+    ],
+    "cap": 28.0,
+    "longueur_m": 2900,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRT",
+  "nom": "Saint-Brieuc",
+  "lat": 48.538628,
+  "lon": -2.853518,
+  "altitude_m": 138,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     48.53310012817383,
+     -2.867379903793335
+    ],
+    "b": [
+     48.543399810791016,
+     -2.8418400287628174
+    ],
+    "cap": 58.7,
+    "longueur_m": 2200,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRU",
+  "nom": "Morlaix",
+  "lat": 48.6031990051,
+  "lon": -3.81577992439,
+  "altitude_m": 83,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     48.59769821166992,
+     -3.8229401111602783
+    ],
+    "b": [
+     48.60879898071289,
+     -3.8088300228118896
+    ],
+    "cap": 41.0,
+    "longueur_m": 1617,
+    "largeur_m": 36.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFRV",
+  "nom": "Vannes",
+  "lat": 47.723301,
+  "lon": -2.71856,
+  "altitude_m": 136,
+  "metar": true,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     47.717899322509766,
+     -2.7249600887298584
+    ],
+    "b": [
+     47.728599548339844,
+     -2.7120800018310547
+    ],
+    "cap": 39.0,
+    "longueur_m": 1530,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.7239990234375,
+     -2.7313098907470703
+    ],
+    "b": [
+     47.72520065307617,
+     -2.717780113220215
+    ],
+    "cap": 82.0,
+    "longueur_m": 1025,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRW",
+  "nom": "Le Val-Saint-Père, Manche",
+  "lat": 48.662255,
+  "lon": -1.403685,
+  "altitude_m": 8,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     48.659356,
+     -1.407317
+    ],
+    "b": [
+     48.665942,
+     -1.400717
+    ],
+    "cap": 33.5,
+    "longueur_m": 880,
+    "largeur_m": 107.9,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "14",
+     "32"
+    ],
+    "a": [
+     48.662425,
+     -1.408144
+    ],
+    "b": [
+     48.658803,
+     -1.403011
+    ],
+    "cap": 136.9,
+    "longueur_m": 550,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFRZ",
+  "nom": "Saint-Nazaire/Montoir",
+  "lat": 47.31142,
+  "lon": -2.152634,
+  "altitude_m": 4,
+  "metar": true,
+  "region": "Pays de la Loire",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.30910110473633,
+     -2.1644299030303955
+    ],
+    "b": [
+     47.31529998779297,
+     -2.133929967880249
+    ],
+    "cap": 73.0,
+    "longueur_m": 2400,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSB",
+  "nom": "Bâle / Mulhouse",
+  "lat": 47.60068,
+  "lon": 7.521117,
+  "altitude_m": 270,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "15",
+     "33"
+    ],
+    "a": [
+     47.617699,
+     7.509862
+    ],
+    "b": [
+     47.585933,
+     7.531962
+    ],
+    "cap": 155.0,
+    "longueur_m": 3900,
+    "largeur_m": 60.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     47.587943,
+     7.516868
+    ],
+    "b": [
+     47.591429,
+     7.539109
+    ],
+    "cap": 77.0,
+    "longueur_m": 1715,
+    "largeur_m": 60.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSD",
+  "nom": "Dijon",
+  "lat": 47.268902,
+  "lon": 5.09,
+  "altitude_m": 221,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     47.2766,
+     5.09359
+    ],
+    "b": [
+     47.2551,
+     5.09637
+    ],
+    "cap": 175.0,
+    "longueur_m": 2400,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     47.266302,
+     5.082896
+    ],
+    "b": [
+     47.276722,
+     5.087014
+    ],
+    "cap": 15.0,
+    "longueur_m": 1200,
+    "largeur_m": 22.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSG",
+  "nom": "Épinal",
+  "lat": 48.325001,
+  "lon": 6.06998,
+  "altitude_m": 330,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     48.324100494384766,
+     6.051819801330566
+    ],
+    "b": [
+     48.32619857788086,
+     6.088099956512451
+    ],
+    "cap": 85.0,
+    "longueur_m": 2700,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSH",
+  "nom": "Haguenau",
+  "lat": 48.794821,
+  "lon": 7.816129,
+  "altitude_m": 150,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     48.790401458740234,
+     7.814320087432861
+    ],
+    "b": [
+     48.798301696777344,
+     7.820839881896973
+    ],
+    "cap": 29.0,
+    "longueur_m": 995,
+    "largeur_m": 18.0,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "03L",
+     "21R"
+    ],
+    "a": [
+     48.791,
+     7.81316
+    ],
+    "b": [
+     48.798061,
+     7.818342
+    ],
+    "cap": 29.0,
+    "longueur_m": 963,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFSI",
+  "nom": "Saint-Dizier",
+  "lat": 48.636002,
+  "lon": 4.89942,
+  "altitude_m": 140,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     48.64030075073242,
+     4.884359836578369
+    ],
+    "b": [
+     48.63180160522461,
+     4.914470195770264
+    ],
+    "cap": 113.0,
+    "longueur_m": 2412,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSL",
+  "nom": "Brive",
+  "lat": 45.039722,
+  "lon": 1.485556,
+  "altitude_m": 310,
+  "metar": true,
+  "region": "Nouvelle-Aquitaine",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     45.04399871826172,
+     1.4722399711608887
+    ],
+    "b": [
+     45.03620147705078,
+     1.4965200424194336
+    ],
+    "cap": 115.0,
+    "longueur_m": 2100,
+    "largeur_m": 44.8,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSM",
+  "nom": "Courcelles-lès-Montbéliard",
+  "lat": 47.487,
+  "lon": 6.79054,
+  "altitude_m": 317,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     47.485599517822266,
+     6.7794599533081055
+    ],
+    "b": [
+     47.488399505615234,
+     6.801609992980957
+    ],
+    "cap": 79.4,
+    "longueur_m": 1700,
+    "largeur_m": 20.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSN",
+  "nom": "Tomblaine, Meurthe-et-Moselle",
+  "lat": 48.692101,
+  "lon": 6.23046,
+  "altitude_m": 229,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "03",
+     "21"
+    ],
+    "a": [
+     48.686344146728516,
+     6.226664066314697
+    ],
+    "b": [
+     48.69902801513672,
+     6.236978054046631
+    ],
+    "cap": 29.0,
+    "longueur_m": 1600,
+    "largeur_m": 39.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "03R",
+     "21L"
+    ],
+    "a": [
+     48.68766,
+     6.229044
+    ],
+    "b": [
+     48.691952,
+     6.232567
+    ],
+    "cap": 28.0,
+    "longueur_m": 550,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFSO",
+  "nom": "Thuilley-aux-Groseilles",
+  "lat": 48.583099,
+  "lon": 5.955,
+  "altitude_m": 337,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     48.573001861572266,
+     5.949090003967285
+    ],
+    "b": [
+     48.59339904785156,
+     5.959949970245361
+    ],
+    "cap": 19.0,
+    "longueur_m": 2401,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSP",
+  "nom": "Pontarlier, Doubs",
+  "lat": 46.904032,
+  "lon": 6.326826,
+  "altitude_m": 818,
+  "metar": false,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     46.90010070800781,
+     6.324619770050049
+    ],
+    "b": [
+     46.90850067138672,
+     6.329269886016846
+    ],
+    "cap": 21.0,
+    "longueur_m": 1000,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02L",
+     "20R"
+    ],
+    "a": [
+     46.9002,
+     6.323911
+    ],
+    "b": [
+     46.907589,
+     6.328008
+    ],
+    "cap": 20.7,
+    "longueur_m": 875,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFSS",
+  "nom": "Saint-Sulpice-des-Landes",
+  "lat": 47.791667,
+  "lon": -1.643611,
+  "altitude_m": 95,
+  "metar": false,
+  "region": "Bretagne",
+  "pistes": [
+   {
+    "noms": [
+     "09",
+     "27"
+    ],
+    "a": [
+     47.791581,
+     -1.643503
+    ],
+    "b": [
+     47.791281,
+     -1.633206
+    ],
+    "cap": 92.5,
+    "longueur_m": 772,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFST",
+  "nom": "Strasbourg",
+  "lat": 48.5383,
+  "lon": 7.62823,
+  "altitude_m": 154,
+  "metar": true,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     48.53120040893555,
+     7.616030216217041
+    ],
+    "b": [
+     48.5453987121582,
+     7.640439987182617
+    ],
+    "cap": 48.7,
+    "longueur_m": 2400,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFSV",
+  "nom": "Pont-Saint-Vincent, Meurthe-et-Moselle",
+  "lat": 48.600127,
+  "lon": 6.056514,
+  "altitude_m": 408,
+  "metar": false,
+  "region": "Grand Est",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     48.603358,
+     6.056694
+    ],
+    "b": [
+     48.597125,
+     6.056336
+    ],
+    "cap": 182.2,
+    "longueur_m": 693,
+    "largeur_m": 79.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFSX",
+  "nom": "Saint-Sauveur",
+  "lat": 47.787747,
+  "lon": 6.353419,
+  "altitude_m": 278,
+  "metar": true,
+  "region": "Bourgogne-Franche-Comté",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     47.79159927368164,
+     6.334539890289307
+    ],
+    "b": [
+     47.78300094604492,
+     6.364409923553467
+    ],
+    "cap": 113.0,
+    "longueur_m": 2433,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "04",
+     "22"
+    ],
+    "a": [
+     47.777198791503906,
+     6.3571600914001465
+    ],
+    "b": [
+     47.793701171875,
+     6.376220226287842
+    ],
+    "cap": 38.0,
+    "longueur_m": 2315,
+    "largeur_m": 36.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFTF",
+  "nom": "Pierrefeu-du-Var, Var",
+  "lat": 43.247615,
+  "lon": 6.126654,
+  "altitude_m": 81,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "11",
+     "29"
+    ],
+    "a": [
+     43.25090026855469,
+     6.115300178527832
+    ],
+    "b": [
+     43.24470138549805,
+     6.138090133666992
+    ],
+    "cap": 110.0,
+    "longueur_m": 1972,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFTH",
+  "nom": "Hyères, Var",
+  "lat": 43.097301,
+  "lon": 6.14603,
+  "altitude_m": 2,
+  "metar": true,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "05",
+     "23"
+    ],
+    "a": [
+     43.09450149536133,
+     6.141119956970215
+    ],
+    "b": [
+     43.10639953613281,
+     6.16146993637085
+    ],
+    "cap": 51.0,
+    "longueur_m": 2120,
+    "largeur_m": 45.1,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "13",
+     "31"
+    ],
+    "a": [
+     43.10179901123047,
+     6.139939785003662
+    ],
+    "b": [
+     43.089698791503906,
+     6.156429767608643
+    ],
+    "cap": 135.0,
+    "longueur_m": 1902,
+    "largeur_m": 50.0,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFTM",
+  "nom": "Serres - La Bâtie-Montsaléon Airfield",
+  "lat": 44.458302,
+  "lon": 5.72833,
+  "altitude_m": 715,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     44.460189,
+     5.727342
+    ],
+    "b": [
+     44.45435,
+     5.726975
+    ],
+    "cap": 182.6,
+    "longueur_m": 650,
+    "largeur_m": 89.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFTN",
+  "nom": "La Grand'combe Airfield",
+  "lat": 44.2444,
+  "lon": 4.01222,
+  "altitude_m": 502,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "17",
+     "35"
+    ],
+    "a": [
+     44.246433,
+     4.010183
+    ],
+    "b": [
+     44.239558,
+     4.012164
+    ],
+    "cap": 168.3,
+    "longueur_m": 780,
+    "largeur_m": 60.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFTW",
+  "nom": "Nîmes/Garons",
+  "lat": 43.757401,
+  "lon": 4.41635,
+  "altitude_m": 94,
+  "metar": true,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "18",
+     "36"
+    ],
+    "a": [
+     43.76839828491211,
+     4.415559768676758
+    ],
+    "b": [
+     43.74639892578125,
+     4.417140007019043
+    ],
+    "cap": 177.0,
+    "longueur_m": 2440,
+    "largeur_m": 45.1,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFTZ",
+  "nom": "Saint-Tropez",
+  "lat": 43.205399,
+  "lon": 6.482,
+  "altitude_m": 18,
+  "metar": false,
+  "region": "Provence-Alpes-Côte d'Azur",
+  "pistes": [
+   {
+    "noms": [
+     "06",
+     "24"
+    ],
+    "a": [
+     43.20289993286133,
+     6.475590229034424
+    ],
+    "b": [
+     43.20790100097656,
+     6.488409996032715
+    ],
+    "cap": 62.0,
+    "longueur_m": 1071,
+    "largeur_m": 29.9,
+    "revetue": true
+   }
+  ]
+ },
+ {
+  "oaci": "LFXA",
+  "nom": "Ambérieu",
+  "lat": 45.987301,
+  "lon": 5.32844,
+  "altitude_m": 251,
+  "metar": true,
+  "region": "Auvergne-Rhône-Alpes",
+  "pistes": [
+   {
+    "noms": [
+     "01",
+     "19"
+    ],
+    "a": [
+     45.97840118408203,
+     5.326779842376709
+    ],
+    "b": [
+     45.996299743652344,
+     5.3301100730896
+    ],
+    "cap": 7.4,
+    "longueur_m": 2000,
+    "largeur_m": 29.9,
+    "revetue": true
+   },
+   {
+    "noms": [
+     "02",
+     "20"
+    ],
+    "a": [
+     45.97650146484375,
+     5.335350036621094
+    ],
+    "b": [
+     45.98350143432617,
+     5.337940216064453
+    ],
+    "cap": 15.0,
+    "longueur_m": 800,
+    "largeur_m": 100.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFXU",
+  "nom": "Les Mureaux, Yvelines",
+  "lat": 48.998299,
+  "lon": 1.94278,
+  "altitude_m": 27,
+  "metar": false,
+  "region": "Île-de-France",
+  "pistes": [
+   {
+    "noms": [
+     "10L",
+     "28R"
+    ],
+    "a": [
+     48.999928,
+     1.929596
+    ],
+    "b": [
+     48.996998,
+     1.955902
+    ],
+    "cap": 99.6,
+    "longueur_m": 1950,
+    "largeur_m": 50.0,
+    "revetue": false
+   },
+   {
+    "noms": [
+     "10R",
+     "28L"
+    ],
+    "a": [
+     48.999477,
+     1.929474
+    ],
+    "b": [
+     48.996536,
+     1.95578
+    ],
+    "cap": 99.7,
+    "longueur_m": 1950,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFYS",
+  "nom": "Ste Léocadie Airfield",
+  "lat": 42.447201,
+  "lon": 2.01083,
+  "altitude_m": 1320,
+  "metar": false,
+  "region": "Occitanie",
+  "pistes": [
+   {
+    "noms": [
+     "07",
+     "25"
+    ],
+    "a": [
+     42.444803,
+     2.001931
+    ],
+    "b": [
+     42.447094,
+     2.010647
+    ],
+    "cap": 70.4,
+    "longueur_m": 793,
+    "largeur_m": 89.9,
+    "revetue": false
+   }
+  ]
+ },
+ {
+  "oaci": "LFYV",
+  "nom": "Baons-le-Comte",
+  "lat": 49.638316,
+  "lon": 0.728467,
+  "altitude_m": 141,
+  "metar": false,
+  "region": "Normandie",
+  "pistes": [
+   {
+    "noms": [
+     "08",
+     "26"
+    ],
+    "a": [
+     49.637806,
+     0.723722
+    ],
+    "b": [
+     49.638725,
+     0.732757
+    ],
+    "cap": 81.1,
+    "longueur_m": 695,
+    "largeur_m": 50.0,
+    "revetue": false
+   }
+  ]
+ }
+]
