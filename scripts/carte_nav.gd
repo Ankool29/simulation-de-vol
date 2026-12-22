@@ -30,6 +30,7 @@ var centre_x := 0.0
 var centre_y := 0.0
 var _route_libre := false
 var _axes := []  # voies ferrées et routes principales (carte.json de l'aperçu)
+var zone := []  # zone de recherche [x, z, rayon] (missions), vide sinon
 var plein := false
 var mini := false
 
@@ -106,6 +107,19 @@ func texte_destination(vitesse_kt: float) -> String:
 	if vitesse_kt > 20.0:
 		t += " · %d min" % ceili(d / (vitesse_kt * 0.5144) / 60.0)
 	return t
+
+
+## Route d'une mission : de l'avion par les points donnés ([nom, Vector2]) jusqu'à l'aérodrome ad (tour de piste compris).
+func route_mission(points: Array, ad: Dictionary) -> void:
+	route.effacer()
+	route.ajouter(route._nom_lieu(_pos_avion(), "Départ"), _pos_avion(), route._ad_proche(_pos_avion(), 3000.0))
+	for q in points:
+		route.ajouter(q[0], q[1])
+	route.ajouter(ad.nom, _position_ad(ad), ad)
+	route.valider(vent_dir)
+	_route_libre = true
+	destination = ad
+	_route_libre = false
 
 
 ## Route faite à la main : étapes choisies sur la carte (le point de départ est l'avion).
@@ -318,6 +332,11 @@ func _draw() -> void:
 ## Route : étapes faites en gris, à venir en orange, tour de piste en bleu ; pointillés de l'avion à l'étape suivante.
 ## En création : étapes choisies, numérotées.
 func _dessiner_route(r: Rect2, pa: Vector2) -> void:
+	if zone.size() == 3:  # zone de recherche : cercle hachuré, sans la position exacte du bateau
+		var c := _vers_ecran(Vector2(zone[0], zone[1]))
+		var rr := _vers_ecran(Vector2(zone[0] + zone[2], zone[1])).x - c.x
+		draw_circle(c, rr, Color(1.0, 0.45, 0.1, 0.18))
+		draw_arc(c, rr, 0.0, TAU, 48, Color(1.0, 0.45, 0.1), 2.0)
 	var liste: Array = route.points if creation else route.etapes
 	var pts := []
 	for e in liste:

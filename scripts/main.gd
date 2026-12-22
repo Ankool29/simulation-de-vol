@@ -25,6 +25,7 @@ var _attente_temps := 0.0
 var _ecran_chargement: Control
 var _carnet: Carnet
 var _sons: Sons
+var _mer: Mer
 var _toucher: Toucher
 var _decrochage_prec := false
 var _minuteur_station := 0.0
@@ -224,6 +225,7 @@ func _archive(nom: String, dossier: String) -> void:
 	_calque.add_child(_carte_nav)
 	_carte_nav.preparer(dossier, index, _terrain.centre_x, _terrain.centre_y)
 	var mer := Mer.new()
+	_mer = mer
 	_terrain.get_parent().add_child(mer)
 	mer.construire(_terrain, _carte_nav)
 	var cam := CameraLibre.new()
@@ -310,6 +312,8 @@ func _preparer_avion() -> void:
 	_missions.aerodromes = _aerodromes
 	_missions.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
 	_missions.reperes = _carte_nav._reperes
+	_missions.mer = _mer
+	_missions.monde = _terrain.get_parent()
 	_calque.add_child(_missions)
 	_missions.annonce.connect(_annoncer)
 	_missions.arrivee.connect(_fixer_depart)
@@ -392,6 +396,9 @@ func _action(nom: String) -> void:
 			_annoncer("Pilotage : %s" % _commandes.pilotage, 2.0)
 		"son":
 			_sons.actif = _commandes.son
+		"carnet_vol":
+			_missions.historique = true
+			_missions.ouvrir(true)
 		"carnet":
 			_carnet.vitesse_kt = 150.0 if _avion.bimoteur else 95.0
 			_carnet.ouvrir(true)
