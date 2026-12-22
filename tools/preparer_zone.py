@@ -650,7 +650,7 @@ def sol(zone, z):
     def pts(coords, i, j):
         return [((x - zone.x0 - i * zone.tm) * k, (zone.y0 - y - j * zone.tm) * k) for x, y, *_ in coords]
 
-    def poly(geom, classe, nuance=0, sillons=None):
+    def poly(geom, classe, nuance=0, sillons=None, trous="prairie"):
         base = idx[classe] if sillons is None else idx[(classe, sillons)]
         for p in anneaux(geom or {"type": ""}):
             for (i, j), (im, d) in images.items():
@@ -662,7 +662,7 @@ def sol(zone, z):
                 for trou in p[1:]:
                     t = pts([(x, y) for x, y in trou], i, j)
                     if len(t) >= 3:
-                        d.polygon(t, fill=idx["prairie"])
+                        d.polygon(t, fill=idx[trous])
 
     echelle = px / 1024  # largeurs de traits prévues pour 1024 px par tuile
 
@@ -708,7 +708,8 @@ def sol(zone, z):
     for f in wfs("BDTOPO_V3:haie", zone.bbox):  # bocage : liseré sombre des haies (talus), visible de loin
         ligne(f.get("geometry"), "haie", 2)
     for f in wfs("BDTOPO_V3:surface_hydrographique", zone.bbox):
-        poly(f.get("geometry"), "eau")
+        glacier = "glacier" in ((f.get("properties") or {}).get("nature") or "").lower()
+        poly(f.get("geometry"), "neige" if glacier else "eau", trous="neige" if glacier else "prairie")
     for f in wfs("BDTOPO_V3:zone_d_estran", zone.bbox):
         poly(f.get("geometry"), "estran")
     for f in wfs("BDTOPO_V3:cimetiere", zone.bbox):
