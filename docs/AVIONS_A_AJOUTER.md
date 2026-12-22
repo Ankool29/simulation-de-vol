@@ -1,6 +1,6 @@
 # Avions à ajouter — étude (22 décembre 2026)
 
-Étude seulement : aucun code, aucune étape lancée. Complète `AVIONS.md` (cotes des avions déjà en jeu).
+Étude seulement : aucun code, aucune étape lancée. Complète `AVIONS.md` (cotes des avions déjà en jeu). Autres sources d'avions : `SOURCES_AVIONS.md`.
 
 ## En bref
 | Rang | Avion | Ce qu'il apporte | Modèle de vol JSBSim | Travail |
