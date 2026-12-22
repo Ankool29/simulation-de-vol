@@ -1,4 +1,4 @@
-# Aérodromes bretons (OurAirports) et leurs voies de circulation / aires (OpenStreetMap) -> donnees/, enregistrés dans le dépôt.
+# Aérodromes de France (OurAirports) et leurs voies de circulation / aires (OpenStreetMap) -> donnees/, enregistrés dans le dépôt.
 name: Aérodromes OSM
 on:
   workflow_dispatch:
@@ -18,6 +18,6 @@ jobs:
           python tools/aerodromes_osm.py
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add donnees/aerodromes_osm.json donnees/aerodromes_bretagne.json
+          git add donnees/aerodromes_osm.json donnees/aerodromes_france.json
           git commit -m "Aérodromes : voies de circulation et aires (OpenStreetMap)" || echo "rien de nouveau"
           git push

@@ -1,4 +1,4 @@
-"""Voies de circulation et aires de stationnement des aérodromes du Finistère (OpenStreetMap, Overpass).
+"""Voies de circulation et aires de stationnement des aérodromes de Bretagne, Normandie et Pays de la Loire (OpenStreetMap, Overpass).
 
 python tools/aerodromes_osm.py  ->  donnees/aerodromes_osm.json
 {"voies": [{"l": largeur_m, "p": [[lat, lon], ...]}], "aires": [[[lat, lon], ...]]}
@@ -11,7 +11,7 @@ import urllib.request
 elements = []
 
 REQUETE = """[out:json][timeout:120];
-(way["aeroway"="taxiway"](47.2,-5.3,48.95,-1.0);way["aeroway"="apron"](47.2,-5.3,48.95,-1.0););
+(way["aeroway"="taxiway"](46.2,-5.3,50.2,1.9);way["aeroway"="apron"](46.2,-5.3,50.2,1.9););
 out geom;"""
 
 import sys

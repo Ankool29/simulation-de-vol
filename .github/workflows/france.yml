@@ -1,0 +1,106 @@
+# France par régions (tools/france.json) : blocs des régions « a_preparer » (une release par région), aperçu de chaque bloc
+# (pieces.zip dans la release de la région), puis tuiles d'aperçu et index national dans la release « donnees-france ».
+name: Données France
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/france.json"
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.plan.outputs.matrice }}
+      pieces: ${{ steps.plan.outputs.pieces }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          mkdir -p data
+          python -c "import json;[print(r['id'],r['release'],r['nom'].replace(' ','_')) for r in json.load(open('tools/france.json'))['regions']]" > regions.txt
+          while read id rel nom; do
+            gh release view "$rel" >/dev/null 2>&1 || gh release create "$rel" --title "Données : ${nom//_/ }" --notes "Blocs de 10,24 km : relief et carte IGN (licence ouverte Etalab), BD TOPO, RPG."
+            gh release view "$rel" --json assets -q '.assets[].name' > "data/existants_$id.txt"
+            grep -qx "pieces.zip" "data/existants_$id.txt" && touch "data/pieces_ok_$id"
+            gh release download "$rel" -p plan.json -O "data/plan_$id.json" --clobber 2>/dev/null || gh release download "$rel" -p finistere.json -O "data/plan_$id.json" --clobber 2>/dev/null || echo "pas de plan pour $id"
+          done < regions.txt
+          python tools/france.py plan | tee plan.txt
+          echo "matrice=$(cat data/matrice.json)" >> "$GITHUB_OUTPUT"
+          echo "pieces=$(cat data/matrice_pieces.json)" >> "$GITHUB_OUTPUT"
+          gh release view donnees-france >/dev/null 2>&1 || gh release create donnees-france --title "Données : France" --notes "Index national, fond de carte et tuiles d'aperçu."
+          while read id rel nom; do mkdir -p "p_$id" && cp "data/plan_$id.json" "p_$id/plan.json" && gh release upload "$rel" "p_$id/plan.json" --clobber; done < regions.txt
+          gh release upload donnees-france data/plan.json plan.txt --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: data/*.json
+  blocs:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrice) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: data
+      - run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          python tools/france.py blocs ${{ matrix.lot }} > lot.txt 2>&1 || echo "ÉCHEC du lot" >> lot.txt
+          grep -vE "^tuile|réessai" lot.txt > "journal_lot_${{ matrix.lot }}.txt" || true
+          gh release upload donnees-france "journal_lot_${{ matrix.lot }}.txt" --clobber
+          for d in data/donnees-*/; do
+            [ -d "$d" ] || continue
+            for f in "$d"*.zip; do gh release upload "$(basename "$d")" "$f" --clobber; done
+          done
+  pieces:
+    needs: [plan, blocs]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.pieces) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: data
+      - if: matrix.region != 'aucune'
+        run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          rel=$(python -c "import json;print(next(r['release'] for r in json.load(open('tools/france.json'))['regions'] if r['id']=='${{ matrix.region }}'))")
+          python tools/france.py pieces ${{ matrix.region }} > pieces.txt 2>&1 || echo "ÉCHEC des pièces" >> pieces.txt
+          tail -5 pieces.txt
+          mkdir -p sortie && cp "data/pieces_${{ matrix.region }}.zip" sortie/pieces.zip && gh release upload "$rel" sortie/pieces.zip pieces.txt --clobber
+  apercu:
+    needs: pieces
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: data
+      - run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          python -c "import json;[print(r['id'],r['release']) for r in json.load(open('tools/france.json'))['regions']]" > regions.txt
+          while read id rel; do gh release download "$rel" -p pieces.zip -O "data/pieces_$id.zip" --clobber || echo "pièces absentes : $id"; done < regions.txt
+          python tools/france.py apercu > apercu.txt 2>&1 || echo "ÉCHEC de l'aperçu" >> apercu.txt
+          cat apercu.txt
+          gh release upload donnees-france apercu.txt --clobber
+          for f in data/france/*.zip; do gh release upload donnees-france "$f" --clobber; done

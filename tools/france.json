@@ -1,0 +1,24 @@
+{
+  "version": 10,
+  "apercu_version": 12,
+  "x0": 92160,
+  "y0": 6881280,
+  "bloc_m": 10240,
+  "bx_max": 113,
+  "by_min": -24,
+  "by_max": 83,
+  "tuile_blocs": 4,
+  "apercu_pts": 65,
+  "apercu_px": 128,
+  "fond_px": 16,
+  "villes_france_min": 5000,
+  "taches": 20,
+  "couche_departements": "ADMINEXPRESS-COG-CARTO.LATEST:departement",
+  "regions": [
+    {"id": "bretagne", "nom": "Bretagne", "release": "donnees-finistere", "insee": ["22", "29", "35", "56"]},
+    {"id": "normandie", "nom": "Normandie", "release": "donnees-normandie", "insee": ["14", "27", "50", "61", "76"]},
+    {"id": "pays-de-la-loire", "nom": "Pays de la Loire", "release": "donnees-pays-de-la-loire", "insee": ["44", "49", "53", "72", "85"]}
+  ],
+  "a_preparer": ["normandie", "pays-de-la-loire"],
+  "revision": 1
+}

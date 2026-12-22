@@ -1,5 +1,6 @@
-"""Aérodromes bretons avec piste (OurAirports) -> donnees/aerodromes_bretagne.json (même format que l'ancien fichier du Finistère).
-Lancé par .github/workflows/osm.yml. Codes OACI « LF.. » seulement, pistes d'au moins 500 m avec coordonnées d'extrémités."""
+"""Aérodromes de France métropolitaine avec piste (OurAirports) -> donnees/aerodromes_france.json (champ « region » en plus).
+Lancé par .github/workflows/osm.yml. Codes OACI « LF.. » seulement, pistes d'au moins 500 m avec coordonnées d'extrémités.
+METAR supposé pour les aéroports moyens et grands (le jeu se rabat sur Open-Meteo sinon)."""
 import csv
 import io
 import json
@@ -9,6 +10,9 @@ import urllib.request
 NOMS = {"LFRN": "Rennes", "LFRP": "Ploërmel", "LFRT": "Saint-Brieuc", "LFEC": "Ouessant", "LFRH": "Lorient", "LFRL": "Lanvéoc",
         "LFRQ": "Quimper", "LFRU": "Morlaix", "LFRV": "Vannes", "LFEA": "Belle-Île", "LFED": "Pontivy", "LFRB": "Brest", "LFRD": "Dinard",
         "LFRO": "Lannion", "LFRJ": "Landivisiau", "LFES": "Guiscriff", "LFSS": "Saint-Sulpice-des-Landes"}
+REGIONS = {"FR-ARA": "Auvergne-Rhône-Alpes", "FR-BFC": "Bourgogne-Franche-Comté", "FR-BRE": "Bretagne", "FR-CVL": "Centre-Val de Loire",
+           "FR-COR": "Corse", "FR-GES": "Grand Est", "FR-HDF": "Hauts-de-France", "FR-IDF": "Île-de-France", "FR-NOR": "Normandie",
+           "FR-NAQ": "Nouvelle-Aquitaine", "FR-OCC": "Occitanie", "FR-PDL": "Pays de la Loire", "FR-PAC": "Provence-Alpes-Côte d'Azur"}
 METAR = {"LFRB", "LFRQ", "LFRJ", "LFRL", "LFRN", "LFRD", "LFRT", "LFRO", "LFRH", "LFRV", "LFRM", "LFES"}
 
 
@@ -26,7 +30,7 @@ def nombre(v, defaut=0.0):
 
 
 ports = [a for a in lire("https://davidmegginson.github.io/ourairports-data/airports.csv")
-         if a["iso_region"] == "FR-BRE" and a["ident"].startswith("LF") and a["type"] in ("small_airport", "medium_airport", "large_airport")]
+         if a["iso_region"] in REGIONS and a["ident"].startswith("LF") and a["type"] in ("small_airport", "medium_airport", "large_airport")]
 pistes = {}
 for r in lire("https://davidmegginson.github.io/ourairports-data/runways.csv"):
     pistes.setdefault(r["airport_ident"], []).append(r)
@@ -47,7 +51,8 @@ for a in ports:
     if liste:
         liste.sort(key=lambda p: -p["longueur_m"])
         sortie.append({"oaci": a["ident"], "nom": NOMS.get(a["ident"], a["municipality"] or a["name"]), "lat": nombre(a["latitude_deg"]), "lon": nombre(a["longitude_deg"]),
-                       "altitude_m": round(nombre(a["elevation_ft"]) * 0.3048), "metar": a["ident"] in METAR, "pistes": liste})
+                       "altitude_m": round(nombre(a["elevation_ft"]) * 0.3048), "metar": a["ident"] in METAR or a["type"] != "small_airport",
+                       "region": REGIONS[a["iso_region"]], "pistes": liste})
 sortie.sort(key=lambda a: a["oaci"])
-json.dump(sortie, open("donnees/aerodromes_bretagne.json", "w"), ensure_ascii=False, indent=1)
-print(f"{len(sortie)} aérodromes : " + ", ".join(a["oaci"] + " " + a["nom"] for a in sortie))
+json.dump(sortie, open("donnees/aerodromes_france.json", "w"), ensure_ascii=False, indent=1)
+print(f"{len(sortie)} aérodromes")
