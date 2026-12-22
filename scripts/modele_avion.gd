@@ -15,8 +15,9 @@ const SOMBRE := Color(0.12, 0.12, 0.13)
 const METAL := Color(0.6, 0.62, 0.64)
 
 # sections du fuselage : z, largeur, hauteur, centre y
-const SECTIONS := [[-2.72, 0.18, 0.18, -0.12], [-2.6, 0.62, 0.62, -0.12], [-2.2, 0.98, 0.95, -0.06], [-1.45, 1.1, 1.22, 0.05],
-	[-0.9, 1.14, 1.42, 0.14], [0.3, 1.14, 1.42, 0.14], [1.1, 1.0, 1.15, 0.18], [2.2, 0.66, 0.8, 0.26], [3.6, 0.34, 0.48, 0.36], [4.95, 0.12, 0.24, 0.45]]
+# fuselage du 172 (z, largeur, hauteur, centre y) ; cotes : docs/AVIONS.md (CG à l'origine, sol à y = -1,40)
+const SECTIONS := [[-1.97, 0.18, 0.18, -0.2], [-1.85, 0.62, 0.56, -0.25], [-1.45, 0.98, 0.84, -0.35], [-1.0, 1.1, 0.95, -0.33],
+	[-0.55, 1.14, 1.33, -0.13], [0.6, 1.14, 1.36, -0.13], [1.4, 1.0, 1.1, -0.08], [2.5, 0.66, 0.78, 0.0], [4.0, 0.34, 0.48, 0.08], [5.6, 0.12, 0.26, 0.15]]
 
 var livree := 0
 var type_avion := "c172x"
@@ -42,13 +43,15 @@ static var _mat_instrument: ShaderMaterial
 
 const INTERIEUR := Color(0.3, 0.29, 0.27)
 # zones peintes du fuselage : pare-brise [z0, z1] (haut), vitres [z0, z1, h0, h1] (h : hauteur relative -0.5..0.5), liserés de porte
-const PEINTURE_172 := {"pare_brise": [-1.5, -0.95], "vitres": [[-0.92, 0.22, 0.1, 0.42], [0.36, 1.0, 0.1, 0.36]], "portes": [-0.95, 0.27]}
-const PEINTURE_310 := {"pare_brise": [-2.1, -1.55], "vitres": [[-1.5, -0.6, 0.1, 0.4], [-0.45, 0.35, 0.1, 0.38], [0.5, 1.2, 0.1, 0.34]],
-	"portes": [-1.55, -0.52]}
+# pare-brise [z0, z1, h mini] ; la lunette arrière du 172 est une « vitre » en haut du fuselage derrière l'aile
+const PEINTURE_172 := {"pare_brise": [-0.85, -0.38, 0.15], "vitres": [[-0.36, 0.82, 0.05, 0.42], [0.95, 1.55, 0.05, 0.34], [1.3, 2.05, 0.36, 0.6]],
+	"portes": [-0.38, 0.85]}
+const PEINTURE_310 := {"pare_brise": [-1.45, -0.95, 0.05], "vitres": [[-0.9, -0.05, 0.1, 0.4], [0.1, 0.85, 0.1, 0.38], [1.0, 1.6, 0.1, 0.34]],
+	"portes": [-0.95, 0.05]}
 # place du pilote, tableau de bord (z de la face, y du haut, largeur), longueur de cabine habillée
 const COCKPITS := {
-	"c172x": {"oeil": Vector3(-0.3, 0.66, -0.45), "tableau": -1.12, "haut": 0.4, "largeur": 1.0, "cabine": Vector2(-1.3, 0.9)},
-	"c310": {"oeil": Vector3(-0.3, 0.66, -1.0), "tableau": -1.7, "haut": 0.38, "largeur": 1.15, "cabine": Vector2(-1.9, 0.4)},
+	"c172x": {"oeil": Vector3(-0.27, 0.4, -0.08), "tableau": -0.62, "haut": 0.14, "largeur": 1.0, "cabine": Vector2(-0.8, 1.6)},
+	"c310": {"oeil": Vector3(-0.3, 0.75, -0.28), "tableau": -0.95, "haut": 0.5, "largeur": 1.15, "cabine": Vector2(-1.2, 1.0)},
 }
 # profil d'aile (fraction de corde, épaisseur relative), boucle fermée du bord de fuite dessus au bord de fuite dessous
 const PROFIL := [[1.0, 0.06], [0.6, 0.5], [0.3, 0.72], [0.12, 0.62], [0.03, 0.36], [0.0, 0.0], [0.03, -0.26], [0.12, -0.33],
@@ -76,56 +79,60 @@ func construire(n_livree: int) -> void:
 		_c310(l)
 		return
 	_ajouter(_fuselage(l, SECTIONS, PEINTURE_172))
-	# aile haute profilée : partie centrale, panneaux extérieurs effilés, saumons
+	# aile haute profilée (corde 1,63 m puis effilée, dièdre ~1,7°) : partie centrale, panneaux extérieurs, saumons
+	var y_aile := func(x: float) -> float: return 0.585 + 0.03 * absf(x)
 	var aile := SurfaceTool.new()
 	aile.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:
-		_aile(aile, 0.0, s * 2.9, 0.85, 0.85, -1.15, 0.42, -1.15, 0.42, l.base, 0.17, 0.17)  # devant du volet
-		_aile(aile, s * 2.9, s * 5.2, 0.85, 0.9, -1.15, 0.3, -0.95, 0.3, l.base, 0.17, 0.12)  # devant de l'aileron
-		_aile(aile, s * 5.2, s * 5.5, 0.9, 0.9, -0.95, 0.7, -0.8, 0.45, l.bande, 0.12, 0.05)  # saumon
+		_aile(aile, 0.0, s * 2.9, y_aile.call(0.0), y_aile.call(2.9), -0.38, 0.8, -0.38, 0.8, l.base, 0.17, 0.17)  # devant du volet
+		_aile(aile, s * 2.9, s * 5.2, y_aile.call(2.9), y_aile.call(5.2), -0.38, 0.72, -0.08, 0.72, l.base, 0.17, 0.12)  # devant de l'aileron
+		_aile(aile, s * 5.2, s * 5.5, y_aile.call(5.2), y_aile.call(5.5), -0.08, 1.05, 0.08, 0.85, l.bande, 0.12, 0.05)  # saumon
 	_ajouter(_maille(aile))
-	_volet_g = _gouverne(Vector3(-1.75, 0.85, 0.42), 2.3, 0.45, l.base)
-	_volet_d = _gouverne(Vector3(1.75, 0.85, 0.42), 2.3, 0.45, l.base)
-	_aileron_g = _gouverne(Vector3(-4.05, 0.87, 0.3), 2.3, 0.4, l.base)
-	_aileron_d = _gouverne(Vector3(4.05, 0.87, 0.3), 2.3, 0.4, l.base)
-	# haubans
+	_volet_g = _gouverne(Vector3(-1.75, y_aile.call(1.75), 0.8), 2.3, 0.45, l.base)
+	_volet_d = _gouverne(Vector3(1.75, y_aile.call(1.75), 0.8), 2.3, 0.45, l.base)
+	_aileron_g = _gouverne(Vector3(-4.05, y_aile.call(4.05), 0.72), 2.3, 0.33, l.base)
+	_aileron_d = _gouverne(Vector3(4.05, y_aile.call(4.05), 0.72), 2.3, 0.33, l.base)
+	# haubans : du bas du fuselage au longeron avant
 	for s in [-1.0, 1.0]:
-		_ajouter(_barre(Vector3(s * 0.55, -0.4, -0.55), Vector3(s * 2.75, 0.8, -0.55), 0.05, METAL))
-	# empennage horizontal et profondeur
+		_ajouter(_barre(Vector3(s * 0.52, -0.6, 0.15), Vector3(s * 2.65, 0.6, -0.05), 0.05, METAL))
+	# empennage horizontal (3,4 m) et profondeur
 	var plan := SurfaceTool.new()
 	plan.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:
-		_aile(plan, 0.0, s * 1.75, 0.42, 0.42, 4.0, 4.65, 4.35, 4.65, l.base, 0.08, 0.06)
+		_aile(plan, 0.0, s * 1.7, 0.12, 0.12, 4.55, 5.15, 4.85, 5.15, l.base, 0.08, 0.06)
 	_ajouter(_maille(plan))
-	_profondeur = _gouverne(Vector3(0, 0.42, 4.65), 3.3, 0.42, l.bande, 0.06)
-	# dérive en flèche et gouvernail
+	_profondeur = _gouverne(Vector3(0, 0.12, 5.15), 3.2, 0.42, l.bande, 0.06)
+	# dérive en flèche (sommet à 2,72 m du sol), raccord dorsal et gouvernail
 	var derive := SurfaceTool.new()
 	derive.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_derive(derive, [Vector3(0, 0.45, 3.5), Vector3(0, 0.45, 4.75), Vector3(0, 1.95, 4.95), Vector3(0, 1.95, 4.55)], l.base)
+	_derive(derive, [Vector3(0, 0.3, 3.9), Vector3(0, 0.3, 5.45), Vector3(0, 1.27, 5.5), Vector3(0, 1.27, 5.12)], l.base)
+	_derive(derive, [Vector3(0, 0.38, 2.7), Vector3(0, 0.3, 3.95), Vector3(0, 0.52, 3.95), Vector3(0, 0.41, 2.75)], l.base)
 	_ajouter(_maille(derive))
 	_direction = Node3D.new()
-	_direction.position = Vector3(0, 0.45, 4.75)
+	_direction.position = Vector3(0, 0.28, 5.45)
 	var gouv := SurfaceTool.new()
 	gouv.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_derive(gouv, [Vector3(0, 0, 0), Vector3(0, 0, 0.5), Vector3(0, 1.5, 0.5), Vector3(0, 1.5, 0.2)], l.bande)
+	_derive(gouv, [Vector3(0, 0, 0), Vector3(0, 0, 0.5), Vector3(0, 0.99, 0.42), Vector3(0, 0.99, 0.08)], l.bande)
 	_direction.add_child(_maille(gouv))
 	_ajouter(_direction)
-	# train fixe caréné
+	# train fixe caréné aux points de contact JSBSim : voie 2,55 m, empattement 1,65 m, roues au sol (y = -1,40)
 	for s in [-1.0, 1.0]:
-		_ajouter(_barre(Vector3(s * 0.4, -0.5, 0.35), Vector3(s * 1.2, -0.95, 0.4), 0.06, METAL))
-		_ajouter(_carenage(Vector3(s * 1.22, -1.0, 0.4), l.base))
-	_ajouter(_barre(Vector3(0, -0.5, -2.0), Vector3(0, -0.95, -2.0), 0.05, METAL))
-	_ajouter(_carenage(Vector3(0, -1.0, -2.0), l.base))
-	_helice_en(Vector3(0, -0.12, -2.78), l, 0.95)
-	# détails : antennes, Pitot, échappement, feux de bout d'aile
-	_antenne(SECTIONS, 1.25)
-	_antenne(SECTIONS, 1.9)
-	_antenne(SECTIONS, 0.6, true)
-	_ajouter(_barre(Vector3(-3.6, 0.76, -0.95), Vector3(-3.6, 0.76, -1.45), 0.025, METAL))
-	var b := _section(SECTIONS, -1.7)
-	_ajouter(_barre(Vector3(0.22, b.z - b.y * 0.38, -1.75), Vector3(0.22, b.z - b.y * 0.38 - 0.14, -1.55), 0.06, SOMBRE))
-	_feux_bouts(Vector3(5.52, 0.9, -0.8))
-	_immatriculation(l, Vector3(0.43, 0.22, 2.0), 0.0075)
+		_ajouter(_barre(Vector3(s * 0.45, -0.62, 0.4), Vector3(s * 1.25, -1.15, 0.437), 0.06, METAL))
+		_ajouter(_carenage(Vector3(s * 1.276, -1.12, 0.437), l.base))
+	_ajouter(_barre(Vector3(0, -0.5, -1.2), Vector3(0, -1.12, -1.214), 0.05, METAL))
+	_ajouter(_carenage(Vector3(0, -1.15, -1.214), l.base))
+	_helice_en(Vector3(0, -0.2, -2.03), l, 0.95)
+	# détails : antennes, Pitot, échappement, entrées d'air, feux de bout d'aile
+	_antenne(SECTIONS, 2.0)
+	_antenne(SECTIONS, 2.65)
+	_antenne(SECTIONS, 1.35, true)
+	_ajouter(_barre(Vector3(-3.6, 0.62, -0.25), Vector3(-3.6, 0.62, -0.72), 0.025, METAL))
+	var b := _section(SECTIONS, -1.0)
+	_ajouter(_barre(Vector3(0.22, b.z - b.y * 0.38, -1.05), Vector3(0.22, b.z - b.y * 0.38 - 0.14, -0.85), 0.06, SOMBRE))
+	for s in [-1.0, 1.0]:
+		_ajouter(_ovoide(Vector3(s * 0.22, -0.3, -1.84), Vector3(0.16, 0.1, 0.06), SOMBRE))
+	_feux_bouts(Vector3(5.52, 0.75, 0.15))
+	_immatriculation(l, Vector3(0.3, 0.02, 3.1), 0.0065)
 	_cockpit(l, SECTIONS, PEINTURE_172)
 
 
@@ -181,7 +188,7 @@ func animer(aileron_g: float, aileron_d: float, profondeur: float, direction: fl
 	_profondeur.rotation.x = profondeur
 	_direction.rotation.y = -direction
 	for t in _trains:  # train rentrant : remonte dans la nacelle ou le fuselage
-		t[0].position = t[1] + Vector3(0, 0.75 * (1.0 - train), 0)
+		t[0].position = t[1] + Vector3(0, 0.85 * (1.0 - train), 0)
 		t[0].visible = train > 0.08
 	var regimes := [regime, regime2 if _helices.size() > 1 else regime]
 	for k in _helices.size():
@@ -264,7 +271,7 @@ func _section(sections: Array, z: float) -> Vector3:
 
 func _peinture(l: Dictionary, p: Dictionary, z: float, h: float) -> Color:
 	var pb: Array = p.pare_brise
-	if z > pb[0] and z < pb[1] and h > 0.18:
+	if z > pb[0] and z < pb[1] and h > pb[2]:
 		return VITRE
 	for v in p.vitres:
 		if z > v[0] and z < v[1] and h > v[2] and h < v[3]:
@@ -412,8 +419,8 @@ func _carenage(p: Vector3, c: Color) -> Node3D:
 	n.add_child(ov)
 	var roue := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.24
-	cyl.bottom_radius = 0.24
+	cyl.top_radius = 0.2
+	cyl.bottom_radius = 0.2
 	cyl.height = 0.14
 	cyl.radial_segments = 10
 	roue.mesh = cyl
@@ -456,53 +463,59 @@ func _immatriculation(l: Dictionary, p: Vector3, taille: float) -> void:
 
 
 ## Cessna 310 : bimoteur à aile basse, nacelles, réservoirs de bout d'aile, train rentrant.
-const SECTIONS_310 := [[-4.3, 0.16, 0.16, -0.05], [-4.0, 0.62, 0.55, -0.05], [-3.0, 0.98, 0.9, 0.0], [-1.8, 1.25, 1.3, 0.1],
-	[-0.8, 1.3, 1.45, 0.2], [1.0, 1.25, 1.35, 0.2], [2.4, 0.85, 0.95, 0.3], [3.8, 0.45, 0.6, 0.45], [5.2, 0.15, 0.3, 0.6]]
+# 310 nez court (G à Q), sol à y = -1,01 ; roues aux points de contact JSBSim (voie 3,6 m, empattement 2,82 m)
+const SECTIONS_310 := [[-3.55, 0.16, 0.16, 0.3], [-3.3, 0.62, 0.55, 0.3], [-2.5, 1.0, 0.95, 0.33], [-1.6, 1.25, 1.3, 0.42],
+	[-0.6, 1.3, 1.45, 0.48], [1.2, 1.25, 1.35, 0.48], [2.5, 0.85, 0.95, 0.55], [3.8, 0.45, 0.6, 0.68], [5.0, 0.15, 0.3, 0.8]]
 
 
 func _c310(l: Dictionary) -> void:
 	_ajouter(_fuselage(l, SECTIONS_310, PEINTURE_310))
+	var y_aile := func(x: float) -> float: return 0.02 + 0.06 * absf(x)
 	var aile := SurfaceTool.new()
 	aile.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:
-		_aile(aile, 0.0, s * 3.5, -0.38, -0.2, -1.0, 0.75, -0.85, 0.75, l.base, 0.26, 0.2)
-		_aile(aile, s * 3.5, s * 5.4, -0.2, -0.08, -0.85, 0.4, -0.65, 0.4, l.base, 0.18, 0.14)
+		_aile(aile, 0.0, s * 3.5, y_aile.call(0.0), y_aile.call(3.5), -0.44, 0.95, -0.4, 0.95, l.base, 0.26, 0.2)
+		_aile(aile, s * 3.5, s * 5.25, y_aile.call(3.5), y_aile.call(5.25), -0.4, 0.62, -0.25, 0.62, l.base, 0.18, 0.14)
 	_ajouter(_maille(aile))
-	_volet_g = _gouverne(Vector3(-2.2, -0.3, 0.75), 2.6, 0.4, l.base)
-	_volet_d = _gouverne(Vector3(2.2, -0.3, 0.75), 2.6, 0.4, l.base)
-	_aileron_g = _gouverne(Vector3(-4.45, -0.14, 0.4), 1.8, 0.35, l.base)
-	_aileron_d = _gouverne(Vector3(4.45, -0.14, 0.4), 1.8, 0.35, l.base)
+	_volet_g = _gouverne(Vector3(-2.2, y_aile.call(2.2) - 0.06, 0.95), 2.6, 0.36, l.base)
+	_volet_d = _gouverne(Vector3(2.2, y_aile.call(2.2) - 0.06, 0.95), 2.6, 0.36, l.base)
+	_aileron_g = _gouverne(Vector3(-4.35, y_aile.call(4.35), 0.62), 1.7, 0.33, l.base)
+	_aileron_d = _gouverne(Vector3(4.35, y_aile.call(4.35), 0.62), 1.7, 0.33, l.base)
 	for s in [-1.0, 1.0]:
-		_ajouter(_ovoide(Vector3(s * 5.62, -0.1, -0.9), Vector3(0.42, 0.42, 2.5), l.bande))  # réservoir de bout d'aile
-		_ajouter(_ovoide(Vector3(s * 1.95, -0.2, -0.9), Vector3(0.8, 0.85, 3.6), l.base))  # nacelle moteur
-		_ajouter(_ovoide(Vector3(s * 1.95, -0.44, -2.5), Vector3(0.32, 0.14, 0.2), SOMBRE))  # entrée d'air
-		_ajouter(_barre(Vector3(s * 2.28, -0.38, -0.35), Vector3(s * 2.33, -0.44, 0.15), 0.07, SOMBRE))  # échappement
-		_helice_en(Vector3(s * 1.95, -0.18, -2.75), l, 0.95)
+		var reservoir := _ovoide(Vector3(s * 5.41, y_aile.call(5.25) + 0.03, -0.15), Vector3(0.42, 0.42, 2.5), l.bande)
+		reservoir.rotation.z = -s * deg_to_rad(12.0)  # « Stabila-Tip » : relevé vers l'extérieur
+		reservoir.rotation.x = deg_to_rad(-3.0)
+		_ajouter(reservoir)
+		_ajouter(_ovoide(Vector3(s * 1.8, 0.18, -0.65), Vector3(0.78, 0.82, 3.7), l.base))  # nacelle (dépasse derrière l'aile)
+		_ajouter(_ovoide(Vector3(s * 1.8, -0.05, -2.35), Vector3(0.32, 0.14, 0.2), SOMBRE))  # entrée d'air
+		_ajouter(_barre(Vector3(s * 2.13, 0.02, -0.6), Vector3(s * 2.16, -0.02, -0.1), 0.07, SOMBRE))  # échappement
+		_helice_en(Vector3(s * 1.8, 0.22, -2.55), l, 0.99)
 	var plan := SurfaceTool.new()
 	plan.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:
-		_aile(plan, 0.0, s * 2.3, 0.6, 0.65, 4.2, 4.95, 4.55, 4.95, l.base, 0.09, 0.06)
+		_aile(plan, 0.0, s * 2.3, 0.82, 0.87, 3.85, 4.55, 4.2, 4.55, l.base, 0.09, 0.06)
 	_ajouter(_maille(plan))
-	_profondeur = _gouverne(Vector3(0, 0.62, 4.95), 4.4, 0.4, l.bande, 0.06)
+	_profondeur = _gouverne(Vector3(0, 0.84, 4.55), 4.4, 0.4, l.bande, 0.06)
 	var derive := SurfaceTool.new()
 	derive.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_derive(derive, [Vector3(0, 0.5, 3.6), Vector3(0, 0.5, 5.1), Vector3(0, 2.35, 5.25), Vector3(0, 2.35, 4.75)], l.base)
+	_derive(derive, [Vector3(0, 0.95, 3.4), Vector3(0, 0.95, 4.9), Vector3(0, 2.01, 5.05), Vector3(0, 2.01, 4.55)], l.base)
 	_ajouter(_maille(derive))
 	_direction = Node3D.new()
-	_direction.position = Vector3(0, 0.5, 5.1)
+	_direction.position = Vector3(0, 0.95, 4.9)
 	var gouv := SurfaceTool.new()
 	gouv.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_derive(gouv, [Vector3(0, 0, 0), Vector3(0, 0, 0.45), Vector3(0, 1.85, 0.45), Vector3(0, 1.85, 0.15)], l.bande)
+	_derive(gouv, [Vector3(0, 0, 0), Vector3(0, 0, 0.45), Vector3(0, 1.06, 0.45), Vector3(0, 1.06, 0.15)], l.bande)
 	_direction.add_child(_maille(gouv))
 	_ajouter(_direction)
-	for p in [Vector3(0, -0.55, -3.0), Vector3(-1.95, -0.7, 0.3), Vector3(1.95, -0.7, 0.3)]:
+	for g in [[Vector3(0, -0.12, -2.7), 0.18], [Vector3(-1.8, -0.19, 0.12), 0.22], [Vector3(1.8, -0.19, 0.12), 0.22]]:
+		var p: Vector3 = g[0]
 		var jambe := Node3D.new()
 		jambe.position = p
 		jambe.add_child(_barre(Vector3(0, 0.25, 0), Vector3(0, -0.5, 0), 0.08, METAL))
 		var roue := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.28
-		cyl.bottom_radius = 0.28
+		cyl.top_radius = g[1]
+		cyl.bottom_radius = g[1]
 		cyl.height = 0.16
 		cyl.radial_segments = 10
 		roue.mesh = cyl
@@ -520,9 +533,9 @@ func _c310(l: Dictionary) -> void:
 	_antenne(SECTIONS_310, 1.6)
 	_antenne(SECTIONS_310, 2.5)
 	_antenne(SECTIONS_310, 0.8, true)
-	_ajouter(_barre(Vector3(-3.9, -0.3, -0.7), Vector3(-3.9, -0.3, -1.2), 0.025, METAL))
-	_feux_bouts(Vector3(5.85, -0.1, -0.9))
-	_immatriculation(l, Vector3(0.5, 0.35, 2.4), 0.0085)
+	_ajouter(_barre(Vector3(-3.9, 0.17, -0.3), Vector3(-3.9, 0.17, -0.75), 0.025, METAL))
+	_feux_bouts(Vector3(5.64, 0.4, -0.2))
+	_immatriculation(l, Vector3(0.43, 0.55, 2.4), 0.0085)
 	_cockpit(l, SECTIONS_310, PEINTURE_310)
 
 

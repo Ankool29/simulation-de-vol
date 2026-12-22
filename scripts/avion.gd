@@ -434,8 +434,8 @@ func _construire_modele() -> void:
 	_modele.type_avion = type_avion
 	add_child(_modele)
 	_modele.construire(livree_sauvee())
-	var bout := Vector3(5.75, -0.1, -0.9) if bimoteur else Vector3(5.55, 0.88, -0.4)  # bouts d'aile
-	var derive := Vector3(0, 2.35, 5.2) if bimoteur else Vector3(0, 1.98, 4.95)
+	var bout := Vector3(5.66, 0.42, -0.2) if bimoteur else Vector3(5.55, 0.77, 0.15)  # bouts d'aile
+	var derive := Vector3(0, 2.02, 5.05) if bimoteur else Vector3(0, 1.28, 5.5)
 	for f in _feux_avion:
 		f.queue_free()
 	_feux_avion.clear()

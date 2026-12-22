@@ -1,4 +1,4 @@
-# Étape 26 — Modèles d'avions fidèles aux cotes (à valider)
+# Étape 26 — Modèles d'avions fidèles aux cotes (validée)
 
 Objectif : des silhouettes justes (proportions, emplacements) sans alourdir le rendu : toujours générés en code, sans texture, nombre de triangles comparable (± 20 %).
 
