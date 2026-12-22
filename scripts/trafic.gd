@@ -48,6 +48,8 @@ static func prechauffer() -> void:
 	_mat_feu.set_shader_parameter("taille_px", 0.9)
 
 
+var _image_n := 0
+
 func construire(dossier: String, tuile_m: float, tuiles: int, taille: float, reglages: Dictionary) -> void:
 	var texte := FileAccess.get_file_as_string(dossier + "/reseau.json")
 	if texte == "" or reglages.is_empty():
@@ -80,12 +82,19 @@ func _process(delta: float) -> void:
 	var c := to_local(cam.global_position)
 	var nuit := Ambiance.nuit_globale > 0.02
 	var portee := float(_r.portee_voitures)
-	for g: Dictionary in _groupes:
-		var proche: bool = c.distance_to(g.centre) < portee + g.rayon
+	_image_n += 1
+	for i in _groupes.size():
+		var g: Dictionary = _groupes[i]
+		var d: float = c.distance_to(g.centre) - g.rayon
+		var proche: bool = d < portee
 		g.mm.visible = proche
 		g.feux.visible = proche and nuit
-		if proche:
-			_animer(g, delta, nuit)
+		if not proche:
+			continue
+		g.retard = g.get("retard", 0.0) + delta
+		if d < 1500.0 or (_image_n + i) % 3 == 0:  # loin : une image sur trois (même distance parcourue)
+			_animer(g, g.retard, nuit)
+			g.retard = 0.0
 	if _mm_wagons:
 		_animer_trains(delta, c, nuit)
 

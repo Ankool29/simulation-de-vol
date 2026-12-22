@@ -73,6 +73,10 @@ func _ready() -> void:
 	_info.position = Vector2(20, 14)
 	_bulle = _etiquette(police, 24)
 	_bulle.visible = false
+	_bulle.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bulle.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventScreenTouch and e.pressed:
+			_annonce_temps = 0.0)
 	_donnees = Donnees.new()
 	add_child(_donnees)
 	_donnees.base_url = _reglages.donnees.base_url
@@ -113,11 +117,12 @@ func _process(delta: float) -> void:
 		if _attente_depart:
 			_chargement(delta)
 		_station_proche(foyer, delta)
+		_info.visible = _bandeau == null or _attente_depart  # en vol : le bandeau remplace la ligne d'info
 		var lieu := " · ALT %d m" % roundi(cam.global_position.y) if cam == _camera else " · " + str(_depart.get("nom", ""))
 		var charge := "  ↓ " + _donnees.progression() if _donnees.en_attente() > 0 else ""
 		var etat := _message if _attente_depart else "%s · %s%s · %d img/s" % [_ambiance.heure_texte(), _ambiance.moment(), lieu, Engine.get_frames_per_second()]
-		_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
-		_info.visible = _bandeau == null or _attente_depart  # en vol : le bandeau remplace la ligne d'info
+		if _info.visible:  # texte mis en page seulement s'il est affiché
+			_info.text = "%s%s\n%s" % [etat, charge, _meteo.resume()]
 		if _avion and _carte_nav:
 			var dest := _carte_nav.texte_destination(_avion.mesures.vitesse_kt)
 			var mission := _missions.texte() if _missions else ""
@@ -130,7 +135,8 @@ func _process(delta: float) -> void:
 			if not _avion.gele:
 				var consigne := _carte_nav.route.avancer(Vector2(_avion.global_position.x, _avion.global_position.z), _avion.mesures.vitesse_kt)
 				if consigne != "":
-					_annoncer(consigne, 6.0)
+					_annoncer(consigne, 12.0)
+					_carte_nav.route.consigne = consigne
 	else:
 		_info.text = _message + " " + _donnees.progression()
 	_annonce_temps -= delta
@@ -292,6 +298,7 @@ func _preparer_avion() -> void:
 	_camera_avion.terrain = _terrain
 	_camera_avion.far = 30000.0
 	_monde.add_child(_camera_avion)
+	_camera_avion.mode = CameraAvion.ORBITE
 	_camera_avion.placer()
 	var instruments := Instruments.new()
 	instruments.avion = _avion
@@ -344,9 +351,11 @@ func _preparer_avion() -> void:
 	_bandeau.centre = Vector2(_terrain.centre_x, _terrain.centre_y)
 	RenderingServer.viewport_set_measure_render_time(_monde.get_viewport_rid(), true)
 	_bandeau.mesures = func() -> String:
-		return "%.1f ms GPU · %.1f ms CPU · pixels ×%d · %d blocs" % [RenderingServer.viewport_get_measured_render_time_gpu(_monde.get_viewport_rid()),
+		return "%.1f ms GPU · %.1f ms CPU · %dk triangles · %d appels · %d objets · ×%d · %d blocs" % [
+				RenderingServer.viewport_get_measured_render_time_gpu(_monde.get_viewport_rid()),
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
-				_cadre.stretch_shrink, _terrain._blocs.size()]
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), _cadre.stretch_shrink, _terrain._blocs.size()]
 	_calque.add_child(_bandeau)
 	_calque.move_child(_bandeau, _commandes.get_index())  # sous les commandes, la carte et les missions
 	_liste = Liste.new()
@@ -369,6 +378,7 @@ func _action(nom: String) -> void:
 			_mode_libre(not _commandes.mode_libre)
 		"recommencer":
 			_avion.recommencer()
+			_camera_avion.mode = CameraAvion.ORBITE
 			_camera_avion.placer()
 		"depart":
 			_liste_departs()
@@ -405,6 +415,7 @@ func _action(nom: String) -> void:
 		"avion":
 			if _avion.mesures.au_sol:
 				_annoncer("Avion : " + _avion.avion_suivant(), 2.0)
+				_camera_avion.mode = CameraAvion.ORBITE
 				_camera_avion.placer()
 			else:
 				_annoncer("Changement d'avion au sol seulement", 2.0)
@@ -496,6 +507,7 @@ func _depart_pret() -> void:
 		if _reprise.has("route"):
 			_carte_nav.route.restaurer(_reprise.route, _carte_nav.vent_dir)
 		_reprise = {}
+	_camera_avion.mode = CameraAvion.ORBITE
 	_camera_avion.placer()
 	_mode_libre(_commandes.mode_libre)
 

@@ -23,6 +23,7 @@ var _terrestres := {}  # Vector2i -> true
 var _pts := 65
 var _apercu_h := {}  # Vector2i -> PackedFloat32Array
 var _apercu_mi := {}  # Vector2i -> MeshInstance3D
+var _portee_apercu := 0.0
 var _blocs := {}  # Vector2i -> Node3D (bloc détaillé dans la scène)
 var _terrains := {}  # Vector2i -> Terrain
 var _demandes := {}  # Vector2i -> true (téléchargement ou construction en cours)
@@ -116,6 +117,11 @@ func mettre_a_jour(pos: Vector3, delta: float) -> void:
 	if _minuteur > 0.0:
 		return
 	_minuteur = 1.0
+	var portee := clampf(rayon_meteo * 2.5, 20000.0, 80000.0)  # au-delà, le brouillard cache tout
+	if absf(portee - _portee_apercu) > 2000.0:
+		_portee_apercu = portee
+		for mi in _apercu_mi.values():
+			mi.visibility_range_end = portee
 	var charge := minf(float(reglages.rayon_charge), rayon_meteo)
 	var libere := float(reglages.rayon_libere)
 	var proches := []
@@ -285,11 +291,17 @@ func _maille_apercu(h: PackedFloat32Array, img: Image) -> MeshInstance3D:
 			var dz := h[mini(r + 1, n - 1) * n + c] - h[maxi(r - 1, 0) * n + c]
 			normales[k] = Vector3(-dx, 2.0 * ecart, -dz).normalized()
 			uvs[k] = Vector2(float(c) / (n - 1), float(r) / (n - 1))
-	var indices := PackedInt32Array()
-	for r in n - 1:
-		for c in n - 1:
-			var a := r * n + c
-			indices.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
+	var niveaux := []  # pas de 1, 2 et 4 points : 65², 33², 17² quads
+	for pas in [1, 2, 4]:
+		var indices := PackedInt32Array()
+		for r in range(0, n - 1, pas):
+			for c in range(0, n - 1, pas):
+				var a := r * n + c
+				var b := mini(r + pas, n - 1) * n + c
+				var cd := mini(c + pas, n - 1) - c
+				indices.append_array(PackedInt32Array([a, a + cd, b, a + cd, b + cd, b]))
+		niveaux.append(indices)
+	var indices: PackedInt32Array = niveaux[0]
 	var tableaux := []
 	tableaux.resize(Mesh.ARRAY_MAX)
 	tableaux[Mesh.ARRAY_VERTEX] = sommets
@@ -297,7 +309,7 @@ func _maille_apercu(h: PackedFloat32Array, img: Image) -> MeshInstance3D:
 	tableaux[Mesh.ARRAY_TEX_UV] = uvs
 	tableaux[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tableaux)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tableaux, [], {ecart * 1.5: niveaux[1], ecart * 5.0: niveaux[2]})
 	var mat := StandardMaterial3D.new()
 	if img:
 		img.generate_mipmaps()
@@ -308,4 +320,5 @@ func _maille_apercu(h: PackedFloat32Array, img: Image) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 60000.0  # ajusté à la visibilité météo (mettre_a_jour)
 	return mi

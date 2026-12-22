@@ -12,6 +12,7 @@ var croisiere_ft := 2500.0
 var points: Array = []  # étapes choisies : {nom, p: Vector2 (jeu x, z), ad}
 var etapes: Array = []  # points + tour de piste : {nom, p, ad, alt_ft, annonce, circuit}
 var actuelle := 0  # étape visée (0 = départ, pas encore parti)
+var consigne := ""  # dernière consigne annoncée (rappelée dans le bandeau jusqu'à l'étape suivante)
 
 
 func active() -> bool:
@@ -19,6 +20,7 @@ func active() -> bool:
 
 
 func effacer() -> void:
+	consigne = ""
 	points.clear()
 	etapes.clear()
 	actuelle = 0

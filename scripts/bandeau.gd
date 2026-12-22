@@ -74,6 +74,10 @@ func _draw() -> void:
 			_texte(Vector2(x + 16, y + 58), suite, 19, PALE)
 			if minutes >= 0:
 				_droite(Vector2(x, y + 30), l - 16, "arrivée " + _heure_plus(minutes), 19, ORANGE)
+		if carte.route.consigne != "":
+			_cadre(Rect2(x, y + haut, l, 30))
+			_texte(Vector2(x + 16, y + haut + 22), carte.route.consigne, 17, ORANGE, l - 32)
+			haut += 30
 		y += haut + 8
 		if commandes.etiquette:
 			_etiquette(e, nm)

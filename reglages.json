@@ -7,7 +7,7 @@
   "decor": {
     "distance_batiments": 6000,
     "distance_arbres": 3500,
-    "distance_arbres_detail": 1400
+    "distance_arbres_detail": 900
   },
   "camera": {
     "altitude_depart": 900,
@@ -92,7 +92,7 @@
     "decor": {
       "distance_batiments": 6000,
       "distance_arbres": 3500,
-      "distance_arbres_detail": 1400
+      "distance_arbres_detail": 900
     },
     "trafic": {
       "portee_voitures": 3000,

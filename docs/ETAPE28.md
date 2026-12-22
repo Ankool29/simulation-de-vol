@@ -1,4 +1,4 @@
-# Étape 28 — Interface en icônes et optimisation (à valider)
+# Étape 28 — Interface en icônes et optimisation (validée)
 
 ## Interface
 - **Caméra orbite par défaut** au lancement, après un changement de départ et à la reprise (double toucher = poursuite, inchangé).

@@ -33,33 +33,52 @@ func construire(dossier: String, tuile_m: float, tuiles: int, sous: int, taille:
 					add_child(mi)
 	var ns := tuiles * sous
 	var cote := tuile_m / sous
+	var loin := {}  # Vector2i tuile -> {type: tampon} : niveau lointain regroupé par tuile (16 fois moins de nœuds)
 	for sj in ns:
 		for si in ns:
 			var centre := Vector3((si + 0.5) * cote - taille / 2, 0, (sj + 0.5) * cote - taille / 2)
+			var tuile := Vector2i(si / sous, sj / sous)
+			var ct := Vector3((tuile.x + 0.5) * tuile_m - taille / 2, 0, (tuile.y + 0.5) * tuile_m - taille / 2)
 			var tampons := _arbres_compacts("%s/arbres/a_%d_%d.bin" % [dossier, si, sj])
 			for t in arbres:
-				if tampons[t].is_empty():
+				var tampon: PackedFloat32Array = tampons[t]
+				if tampon.is_empty():
 					continue
 				var mm := MultiMesh.new()
 				mm.transform_format = MultiMesh.TRANSFORM_3D
 				mm.use_colors = true
-				mm.mesh = arbres[t][0]
-				mm.instance_count = tampons[t].size() / 16
-				mm.buffer = tampons[t]
-				var loin := MultiMeshInstance3D.new()
-				loin.multimesh = mm
-				loin.position = centre
-				loin.visibility_range_begin = detail
-				loin.visibility_range_end = float(reglages.distance_arbres)
-				loin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				add_child(loin)
-				var pres := MultiMeshInstance3D.new()  # même tampon, modèle détaillé
-				pres.multimesh = mm.duplicate()
-				pres.multimesh.mesh = arbres[t][1]
+				mm.mesh = arbres[t][1]
+				mm.instance_count = tampon.size() / 16
+				mm.buffer = tampon
+				var pres := MultiMeshInstance3D.new()
+				pres.multimesh = mm
 				pres.position = centre
 				pres.visibility_range_end = detail
 				pres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				add_child(pres)
+				var d := centre - ct  # positions ramenées au centre de la tuile
+				for k in range(0, tampon.size(), 16):
+					tampon[k + 3] += d.x
+					tampon[k + 11] += d.z
+				if not loin.has(tuile):
+					loin[tuile] = {}
+				loin[tuile][t] = loin[tuile].get(t, PackedFloat32Array()) + tampon
+	for tuile: Vector2i in loin:
+		for t in loin[tuile]:
+			var tampon: PackedFloat32Array = loin[tuile][t]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = arbres[t][0]
+			mm.instance_count = tampon.size() / 16
+			mm.buffer = tampon
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.position = Vector3((tuile.x + 0.5) * tuile_m - taille / 2, 0, (tuile.y + 0.5) * tuile_m - taille / 2)
+			mmi.visibility_range_begin = detail
+			mmi.visibility_range_end = float(reglages.distance_arbres)
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mmi)
 	_lampadaires(dossier, tuile_m, tuiles, taille)
 	for t in _couleurs:
 		var mm := _multimesh("%s/reperes/%s.bin" % [dossier, t], _modeles.reperes[t], false)
@@ -158,23 +177,23 @@ static func prechauffer() -> void:
 	# [modèle simple (loin), modèle détaillé (près)] ; feuillage en surface 0, tronc en surface 1
 	_modeles.arbres = {
 		"feuillu": [d._arbre([[d._sphere(0.5, 0.8, 6, 3), d._en(0.6)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._sphere(0.36, 0.55, 8, 4), d._en(0.68)], [d._sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.17, 0.52, 0.06))],
-				[d._sphere(0.26, 0.42, 7, 4), Transform3D(Basis(), Vector3(-0.13, 0.56, -0.14))]], d._cyl(0.025, 0.045, 0.5, 5), mat_feuillage, mat_tronc)],
+			d._arbre([[d._sphere(0.36, 0.55, 6, 3), d._en(0.68)], [d._sphere(0.26, 0.42, 6, 3), Transform3D(Basis(), Vector3(0.17, 0.52, 0.06))],
+				[d._sphere(0.26, 0.42, 6, 3), Transform3D(Basis(), Vector3(-0.13, 0.56, -0.14))]], d._cyl(0.025, 0.045, 0.5, 5), mat_feuillage, mat_tronc)],
 		"conifere": [d._arbre([[d._cyl(0.0, 0.5, 0.85, 5), d._en(0.575)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._cyl(0.0, 0.5, 0.42, 7), d._en(0.36)], [d._cyl(0.0, 0.38, 0.38, 7), d._en(0.6)], [d._cyl(0.0, 0.25, 0.34, 7), d._en(0.83)]],
+			d._arbre([[d._cyl(0.0, 0.5, 0.42, 5), d._en(0.36)], [d._cyl(0.0, 0.38, 0.38, 5), d._en(0.6)], [d._cyl(0.0, 0.25, 0.34, 5), d._en(0.83)]],
 				d._cyl(0.02, 0.035, 0.3, 5), mat_feuillage, mat_tronc)],
 		"hetre": [d._arbre([[d._sphere(0.5, 0.78, 6, 3), d._en(0.6)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._sphere(0.42, 0.62, 8, 4), d._en(0.66)], [d._sphere(0.3, 0.42, 7, 4), Transform3D(Basis(), Vector3(0.12, 0.4, -0.08))]],
+			d._arbre([[d._sphere(0.42, 0.62, 6, 3), d._en(0.66)], [d._sphere(0.3, 0.42, 6, 3), Transform3D(Basis(), Vector3(0.12, 0.4, -0.08))]],
 				d._cyl(0.022, 0.04, 0.4, 5), mat_feuillage, mat_tronc)],
 		"saule": [d._arbre([[d._sphere(0.5, 0.75, 6, 3), d._en(0.5)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._sphere(0.5, 0.7, 9, 4), d._en(0.55)], [d._cyl(0.42, 0.5, 0.3, 9), d._en(0.32)]],
+			d._arbre([[d._sphere(0.5, 0.7, 6, 3), d._en(0.55)], [d._cyl(0.42, 0.5, 0.3, 5), d._en(0.32)]],
 				d._cyl(0.04, 0.06, 0.3, 5), mat_feuillage, mat_tronc)],
 		"arbuste": [d._arbre([[d._sphere(0.5, 0.9, 6, 3), d._en(0.45)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._sphere(0.4, 0.75, 7, 4), d._en(0.42)], [d._sphere(0.32, 0.6, 7, 4), Transform3D(Basis(), Vector3(0.2, 0.34, 0.05))],
-				[d._sphere(0.3, 0.55, 7, 4), Transform3D(Basis(), Vector3(-0.2, 0.32, -0.04))]], null, mat_feuillage, mat_tronc)],
+			d._arbre([[d._sphere(0.4, 0.75, 6, 3), d._en(0.42)], [d._sphere(0.32, 0.6, 6, 3), Transform3D(Basis(), Vector3(0.2, 0.34, 0.05))],
+				[d._sphere(0.3, 0.55, 6, 3), Transform3D(Basis(), Vector3(-0.2, 0.32, -0.04))]], null, mat_feuillage, mat_tronc)],
 		"pin": [d._arbre([[d._sphere(0.5, 0.32, 6, 3), d._en(0.82)], [d._cyl(0.03, 0.04, 0.68, 4), d._en(0.34)]], null, mat_feuillage, mat_tronc),
-			d._arbre([[d._sphere(0.4, 0.26, 8, 3), d._en(0.84)], [d._sphere(0.3, 0.22, 7, 3), Transform3D(Basis(), Vector3(0.22, 0.78, 0.1))],
-				[d._sphere(0.28, 0.2, 7, 3), Transform3D(Basis(), Vector3(-0.2, 0.8, -0.12))]], d._cyl(0.025, 0.04, 0.8, 5), mat_feuillage, mat_tronc)],
+			d._arbre([[d._sphere(0.4, 0.26, 6, 3), d._en(0.84)], [d._sphere(0.3, 0.22, 6, 3), Transform3D(Basis(), Vector3(0.22, 0.78, 0.1))],
+				[d._sphere(0.28, 0.2, 6, 3), Transform3D(Basis(), Vector3(-0.2, 0.8, -0.12))]], d._cyl(0.025, 0.04, 0.8, 5), mat_feuillage, mat_tronc)],
 	}
 	_modeles.reperes = {}
 	for t in d._couleurs:

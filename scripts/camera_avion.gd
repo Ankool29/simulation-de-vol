@@ -8,7 +8,7 @@ enum { POURSUITE, COCKPIT, ORBITE }
 var avion: Avion
 var terrain: Carte
 var reglages := {}
-var mode := POURSUITE
+var mode := ORBITE  # vue par défaut (double toucher = poursuite)
 
 var _azimut := 0.0  # autour de l'avion, relatif à son cap (0 = derrière)
 var _elevation := deg_to_rad(15.0)

@@ -19,6 +19,8 @@ var _taille := Vector2.ONE
 var _rng := RandomNumberGenerator.new()
 
 
+var _image_n := 0
+
 func construire(carte: Carte, nav: CarteNav) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/mer.json"))
 	_image = nav._image
@@ -106,10 +108,19 @@ func _process(delta: float) -> void:
 		if ph.pinceau:
 			ph.pinceau.visible = nuit > 0.05
 			ph.pinceau.rotation.y = t * TAU / ph.p
+	var cam := get_viewport().get_camera_3d()
+	var c := Vector2(cam.global_position.x, cam.global_position.z) if cam else Vector2.ZERO
+	_image_n += 1
 	for i in _bateaux.size():
 		var b: Dictionary = _bateaux[i]
+		var loin: bool = b.pos.distance_to(c) > 8000.0
+		if loin and (_image_n + i) % 6 != 0:  # loin : une image sur six (avec le temps cumulé)
+			b.retard = b.get("retard", 0.0) + delta
+			continue
+		var dt: float = delta + b.get("retard", 0.0)
+		b.retard = 0.0
 		if b.type == "ferry":
-			b.s += b.v * b.sens * delta
+			b.s += b.v * b.sens * dt
 			if b.s > b.long or b.s < 0.0:
 				b.sens = -b.sens
 				b.s = clampf(b.s, 0.0, b.long)
@@ -118,12 +129,12 @@ func _process(delta: float) -> void:
 			b.cap = atan2(e[1].x, e[1].y) + (PI if b.sens < 0 else 0.0)
 		else:
 			var dir := Vector2(sin(b.cap), cos(b.cap))
-			var suivant: Vector2 = b.pos + dir * b.v * delta
+			var suivant: Vector2 = b.pos + dir * b.v * dt
 			if _eau(b.pos + dir * 60.0):
 				b.pos = suivant
 			else:
 				b.cap += PI * 0.6  # côte devant : demi-tour
-			if _rng.randf() < delta * 0.02:
+			if _rng.randf() < dt * 0.02:
 				b.cap += _rng.randf_range(-0.6, 0.6)
 		var dir2 := Vector2(sin(b.cap), cos(b.cap))
 		var base := Basis(Vector3.UP, b.cap - PI / 2)  # modèles orientés le long de +X

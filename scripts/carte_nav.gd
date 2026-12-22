@@ -31,6 +31,7 @@ var centre_y := 0.0
 var _route_libre := false
 var _axes := []  # voies ferrées et routes principales (carte.json de l'aperçu)
 var zone := []  # zone de recherche [x, z, rayon] (missions), vide sinon
+var _rafraichir := 0.0
 var plein := false
 var mini := false
 
@@ -141,8 +142,10 @@ func _ajouter_etape(p: Vector2) -> void:
 		route.ajouter(route._nom_lieu(q, "Point %d" % route.points.size()), q)
 
 
-func _process(_delta: float) -> void:
-	if plein or mini:
+func _process(delta: float) -> void:
+	_rafraichir -= delta
+	if plein or (mini and _rafraichir <= 0.0):  # mini-carte : 10 fois par seconde suffisent
+		_rafraichir = 0.1
 		queue_redraw()
 
 
