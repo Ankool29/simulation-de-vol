@@ -69,26 +69,31 @@ func _disposer() -> void:
 	const C := 56.0  # boutons icônes : petits carrés groupés (le décor reste dégagé)
 	const P := 62.0
 	if portrait:
-		_manche_centre = Vector2(145, t.y - 420)
-		_manche_rayon = 110.0
-		_trim_texte = Vector2(20, t.y - 650)
+		_manche_centre = Vector2(150, t.y - 420)
+		_manche_rayon = 100.0
+		_trim_texte = Vector2(_manche_centre.x - P + 3, _manche_centre.y - _manche_rayon - 94)
 		_zones = {
-			"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
-			"trim_haut": Rect2(20, t.y - 640, C, C), "trim_bas": Rect2(20 + P, t.y - 640, C, C),
+			"manche": Rect2(_manche_centre - Vector2.ONE * (_manche_rayon + 25), Vector2.ONE * (2 * _manche_rayon + 50)),
+			"trim_haut": Rect2(_manche_centre.x - P + 3, _manche_centre.y - _manche_rayon - 86, C, C),
+			"trim_bas": Rect2(_manche_centre.x + 3, _manche_centre.y - _manche_rayon - 86, C, C),
 			"gaz": Rect2(t.x - 95, t.y - 600, 76, 310), "volets": Rect2(t.x - 95, t.y - 690, 76, C), "train": Rect2(t.x - 95, t.y - 754, 76, C),
-			"pal_g": Rect2(t.x - 120 - 3 * P, t.y - 300, C, C), "freins": Rect2(t.x - 120 - 2 * P, t.y - 300, C, C),
-			"pal_d": Rect2(t.x - 120 - P, t.y - 300, C, C),
+			"pal_g": Rect2(_manche_centre.x - 1.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
+			"freins": Rect2(_manche_centre.x - 0.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
+			"pal_d": Rect2(_manche_centre.x + 0.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
 		}
 		_barre(Vector2(14, barre_y))
 	else:
-		_manche_centre = Vector2(170, t.y - 200)
-		_manche_rayon = 95.0
-		_trim_texte = Vector2(390, t.y - 338)
+		_manche_centre = Vector2(170, t.y - 230)
+		_manche_rayon = 90.0
+		_trim_texte = Vector2(_manche_centre.x - P + 3, _manche_centre.y - _manche_rayon - 94)
 		_zones = {
-			"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
-			"trim_haut": Rect2(390, t.y - 330, C, C), "trim_bas": Rect2(390 + P, t.y - 330, C, C),
+			"manche": Rect2(_manche_centre - Vector2.ONE * (_manche_rayon + 25), Vector2.ONE * (2 * _manche_rayon + 50)),
+			"trim_haut": Rect2(_manche_centre.x - P + 3, _manche_centre.y - _manche_rayon - 86, C, C),
+			"trim_bas": Rect2(_manche_centre.x + 3, _manche_centre.y - _manche_rayon - 86, C, C),
 			"gaz": Rect2(t.x - 100, t.y - 380, 76, 310), "volets": Rect2(t.x - 100, t.y - 470, 76, C), "train": Rect2(t.x - 100, t.y - 534, 76, C),
-			"pal_g": Rect2(390, t.y - 264, C, C), "freins": Rect2(390 + P, t.y - 264, C, C), "pal_d": Rect2(390 + 2 * P, t.y - 264, C, C),
+			"pal_g": Rect2(_manche_centre.x - 1.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
+			"freins": Rect2(_manche_centre.x - 0.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
+			"pal_d": Rect2(_manche_centre.x + 0.5 * P + 3, _manche_centre.y + _manche_rayon + 28, C, C),
 		}
 		_barre(Vector2(390, barre_y))
 	# menu : panneau centré
@@ -348,5 +353,6 @@ func _draw() -> void:
 	draw_rect(g, bord, false, 2.0)
 	var y: float = g.position.y + 20 + (1.0 - avion.commandes.gaz) * (g.size.y - 40)
 	draw_rect(Rect2(g.position.x + 8, y - 16, g.size.x - 16, 32), Color(0.9, 0.2, 0.15, 0.9))
-	draw_string(police, g.position + Vector2(0, -10), "GAZ %d%%" % roundi(avion.commandes.gaz * 100), HORIZONTAL_ALIGNMENT_CENTER, g.size.x, 22, texte_c)
+	var tg := Instruments.ajuste(police, "GAZ %d%%" % roundi(avion.commandes.gaz * 100), 20, g.size.x + 20.0)
+	draw_string(police, g.position + Vector2(-10, -10), tg[0], HORIZONTAL_ALIGNMENT_CENTER, g.size.x + 20.0, tg[1], texte_c)
 	draw_string(police, _trim_texte, "TRIM %+d" % roundi(-avion.commandes.trim * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, texte_c)
