@@ -173,6 +173,31 @@ def pieces(rid):
     print(f"{r['nom']} : {presents}/{len(plan_r)} blocs, {len(carte['villes'])} communes, {len(carte['reperes'])} repères, {len(carte['axes'])} axes")
 
 
+PISTE = (205, 205, 198)
+
+
+def pistes_l93():
+    """Pistes revêtues de donnees/aerodromes_france.json en Lambert 93 : [(xa, ya, xb, yb)]."""
+    from pyproj import Transformer
+    vers = Transformer.from_crs("EPSG:4326", "EPSG:2154", always_xy=True)
+    sortie = []
+    for ad in json.load(open(os.path.join(os.path.dirname(__file__), "..", "donnees", "aerodromes_france.json"))):
+        for p in ad["pistes"]:
+            if p.get("revetue", True):
+                xa, ya = vers.transform(p["a"][1], p["a"][0])
+                xb, yb = vers.transform(p["b"][1], p["b"][0])
+                sortie.append((xa, ya, xb, yb))
+    return sortie
+
+
+def dessiner_pistes(img, x0, y0, m_px, pistes):
+    """Pistes en gris clair (au moins 1 px) sur une image dont le coin nord-ouest est (x0, y0) en Lambert 93."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    for xa, ya, xb, yb in pistes:
+        d.line([((xa - x0) / m_px, (y0 - ya) / m_px), ((xb - x0) / m_px, (y0 - yb) / m_px)], fill=PISTE, width=1)
+
+
 def apercu():
     """Tuiles d'aperçu et index national à partir des pièces de chaque région (data/pieces_<id>.zip)."""
     plan_f = json.load(open("data/plan.json"))
@@ -201,6 +226,7 @@ def apercu():
     tuiles = sorted({(bx // TB, by // TB) for bx, by in pieces})
     os.makedirs("data/france", exist_ok=True)
     W, H = CFG["bx_max"], CFG["by_max"] - CFG["by_min"]
+    pistes = pistes_l93()
     fond = Image.new("RGB", (W * fp, H * fp), MER)  # hors tuiles : mer (comme la mer plate du jeu)
     for tx, ty in tuiles:
         with zipfile.ZipFile(f"data/france/a_{tx}_{ty}.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
@@ -210,12 +236,16 @@ def apercu():
                         continue
                     z = pieces[(bx, by)]
                     sortie.writestr(f"r_{bx}_{by}.bin", z.read(f"r_{bx}_{by}.bin"))
-                    s = z.read(f"s_{bx}_{by}.png")
-                    sortie.writestr(f"s_{bx}_{by}.png", s)
-                    fond.paste(Image.open(io.BytesIO(s)).convert("RGB").resize((fp, fp), Image.BOX), (bx * fp, (by - CFG["by_min"]) * fp))
+                    sol = Image.open(io.BytesIO(z.read(f"s_{bx}_{by}.png"))).convert("RGB")
+                    fond.paste(sol.resize((fp, fp), Image.BOX), (bx * fp, (by - CFG["by_min"]) * fp))
+                    dessiner_pistes(sol, X0 + bx * B, Y0 - by * B, B / px, pistes)  # vues de loin avant le bloc détaillé
+                    o = io.BytesIO()
+                    sol.save(o, "PNG")
+                    sortie.writestr(f"s_{bx}_{by}.png", o.getvalue())
             c = par_tuile.get((tx, ty), {"villes": [], "reperes": [], "axes": []})
             sortie.writestr("carte.json", json.dumps(c, ensure_ascii=False, separators=(",", ":")))
             sortie.writestr("index.json", json.dumps({"version": APERCU_VERSION, "tuile": [tx, ty]}))
+    dessiner_pistes(fond, X0, Y0 - CFG["by_min"] * B, B / fp, pistes)
     villes = sorted([v for v in carte["villes"] if v["p"] >= CFG["villes_france_min"]], key=lambda v: -v["p"])
     with zipfile.ZipFile("data/france/france.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
         o = io.BytesIO()
