@@ -65,31 +65,32 @@ func _process(_delta: float) -> void:
 func _disposer() -> void:
 	var t := size
 	var portrait := t.y > t.x
-	var barre_y := t.y - 196  # rangée de boutons juste au-dessus de la bande d'instruments
+	var barre_y := t.y - 186  # rangée de boutons juste au-dessus de la bande d'instruments
+	const C := 56.0  # boutons icônes : petits carrés groupés (le décor reste dégagé)
+	const P := 62.0
 	if portrait:
 		_manche_centre = Vector2(145, t.y - 420)
 		_manche_rayon = 110.0
 		_trim_texte = Vector2(20, t.y - 650)
 		_zones = {
 			"manche": Rect2(_manche_centre - Vector2(130, 130), Vector2(260, 260)),
-			"trim_haut": Rect2(20, t.y - 640, 110, 56), "trim_bas": Rect2(150, t.y - 640, 110, 56),
-			"gaz": Rect2(t.x - 115, t.y - 620, 100, 360), "volets": Rect2(t.x - 175, t.y - 712, 160, 56), "train": Rect2(t.x - 175, t.y - 776, 160, 56),
-			"pal_g": Rect2(t.x - 445, t.y - 300, 90, 64), "freins": Rect2(t.x - 345, t.y - 300, 120, 64),
-			"pal_d": Rect2(t.x - 215, t.y - 300, 90, 64),
+			"trim_haut": Rect2(20, t.y - 640, C, C), "trim_bas": Rect2(20 + P, t.y - 640, C, C),
+			"gaz": Rect2(t.x - 95, t.y - 600, 76, 310), "volets": Rect2(t.x - 95, t.y - 690, 76, C), "train": Rect2(t.x - 95, t.y - 754, 76, C),
+			"pal_g": Rect2(t.x - 120 - 3 * P, t.y - 300, C, C), "freins": Rect2(t.x - 120 - 2 * P, t.y - 300, C, C),
+			"pal_d": Rect2(t.x - 120 - P, t.y - 300, C, C),
 		}
-		_barre(Rect2(10, barre_y, t.x - 20, 58))
+		_barre(Vector2(14, barre_y))
 	else:
-		_manche_centre = Vector2(190, t.y - 230)
-		_manche_rayon = 120.0
-		_trim_texte = Vector2(390, t.y - 358)
+		_manche_centre = Vector2(170, t.y - 200)
+		_manche_rayon = 95.0
+		_trim_texte = Vector2(390, t.y - 338)
 		_zones = {
 			"manche": Rect2(_manche_centre - Vector2(160, 160), Vector2(320, 320)),
-			"trim_haut": Rect2(390, t.y - 350, 120, 60), "trim_bas": Rect2(520, t.y - 350, 120, 60),
-			"gaz": Rect2(t.x - 150, t.y - 470, 110, 400), "volets": Rect2(t.x - 210, t.y - 560, 190, 56), "train": Rect2(t.x - 210, t.y - 624, 190, 56),
-			"pal_g": Rect2(390, t.y - 276, 110, 64), "freins": Rect2(t.x / 2 - 70, t.y - 276, 140, 64),
-			"pal_d": Rect2(t.x - 500, t.y - 276, 110, 64),
+			"trim_haut": Rect2(390, t.y - 330, C, C), "trim_bas": Rect2(390 + P, t.y - 330, C, C),
+			"gaz": Rect2(t.x - 100, t.y - 380, 76, 310), "volets": Rect2(t.x - 100, t.y - 470, 76, C), "train": Rect2(t.x - 100, t.y - 534, 76, C),
+			"pal_g": Rect2(390, t.y - 264, C, C), "freins": Rect2(390 + P, t.y - 264, C, C), "pal_d": Rect2(390 + 2 * P, t.y - 264, C, C),
 		}
-		_barre(Rect2(390, barre_y, t.x - 390 - 175, 58))
+		_barre(Vector2(390, barre_y))
 	# menu : panneau centré
 	var cols := 1 if MENU.size() * 66 + 100 < t.y else 2  # paysage : deux colonnes
 	var l := minf(560.0, (t.x - 40) / cols - 10)
@@ -101,12 +102,11 @@ func _disposer() -> void:
 	queue_redraw()
 
 
-## Rangée Menu · Vue · Carte · Libre · Masquer.
-func _barre(r: Rect2) -> void:
+## Rangée Menu · Vue · Carte · Libre · Masquer : petits carrés à partir de p.
+func _barre(p: Vector2) -> void:
 	var noms := ["menu", "vue", "carte", "libre", "masquer"]
-	var l := r.size.x / noms.size()
 	for k in noms.size():
-		_zones[noms[k]] = Rect2(r.position.x + k * l + 3, r.position.y, l - 6, r.size.y)
+		_zones[noms[k]] = Rect2(p.x + k * 62.0, p.y, 56.0, 56.0)
 
 
 func _visible(nom: String) -> bool:
