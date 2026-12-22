@@ -52,14 +52,14 @@ func _ready() -> void:
 		var f := FileAccess.open("user://icones_vues.txt", FileAccess.WRITE)
 		if f:
 			f.store_string("1")
+	_police = Instruments.police_fixe()
+	resized.connect(_disposer)
+	_disposer()
 
 
 func _process(_delta: float) -> void:
 	if not _appui_temps.is_empty() or Time.get_ticks_msec() / 1000.0 < _noms_jusqu_a + 1.0:
 		queue_redraw()  # nom à l'appui long, noms de la première minute
-	_police = Instruments.police_fixe()
-	resized.connect(_disposer)
-	_disposer()
 
 
 func _disposer() -> void:
