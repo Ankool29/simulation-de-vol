@@ -1,4 +1,4 @@
-# Étape 29 — Préparer la France entière (validée)
+# Étape 29 — Préparer la France entière (terminée)
 
 But : rendre le jeu capable d'afficher toute la France sans perte de fluidité, en testant d'abord avec deux régions voisines (Normandie, Pays de la Loire). La génération de toute la France sera l'étape 30.
 
