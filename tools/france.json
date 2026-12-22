@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 14,
+  "apercu_version": 15,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -15,10 +15,99 @@
   "taches": 20,
   "couche_departements": "ADMINEXPRESS-COG-CARTO.LATEST:departement",
   "regions": [
-    {"id": "bretagne", "nom": "Bretagne", "release": "donnees-finistere", "insee": ["22", "29", "35", "56"]},
-    {"id": "normandie", "nom": "Normandie", "release": "donnees-normandie", "insee": ["14", "27", "50", "61", "76"]},
-    {"id": "pays-de-la-loire", "nom": "Pays de la Loire", "release": "donnees-pays-de-la-loire", "insee": ["44", "49", "53", "72", "85"]}
+    {
+      "id": "bretagne",
+      "nom": "Bretagne",
+      "release": "donnees-finistere",
+      "insee": ["22", "29", "35", "56"]
+    },
+    {
+      "id": "normandie",
+      "nom": "Normandie",
+      "release": "donnees-normandie",
+      "insee": ["14", "27", "50", "61", "76"]
+    },
+    {
+      "id": "pays-de-la-loire",
+      "nom": "Pays de la Loire",
+      "release": "donnees-pays-de-la-loire",
+      "insee": ["44", "49", "53", "72", "85"]
+    },
+    {
+      "id": "hauts-de-france",
+      "nom": "Hauts-de-France",
+      "release": "donnees-hauts-de-france",
+      "insee": ["02", "59", "60", "62", "80"]
+    },
+    {
+      "id": "ile-de-france",
+      "nom": "Île-de-France",
+      "release": "donnees-ile-de-france",
+      "insee": ["75", "77", "78", "91", "92", "93", "94", "95"]
+    },
+    {
+      "id": "centre-val-de-loire",
+      "nom": "Centre-Val de Loire",
+      "release": "donnees-centre-val-de-loire",
+      "insee": ["18", "28", "36", "37", "41", "45"]
+    }
   ],
-  "a_preparer": [],
-  "revision": 1
+  "a_preparer": ["hauts-de-france", "ile-de-france", "centre-val-de-loire"],
+  "a_venir": [
+    {
+      "id": "grand-est",
+      "nom": "Grand Est",
+      "release": "donnees-grand-est",
+      "insee": ["08", "10", "51", "52", "54", "55", "57", "67", "68", "88"]
+    },
+    {
+      "id": "bourgogne-franche-comte",
+      "nom": "Bourgogne-Franche-Comté",
+      "release": "donnees-bourgogne-franche-comte",
+      "insee": ["21", "25", "39", "58", "70", "71", "89", "90"]
+    },
+    {
+      "id": "nouvelle-aquitaine-nord",
+      "nom": "Nouvelle-Aquitaine (nord)",
+      "release": "donnees-nouvelle-aquitaine-nord",
+      "insee": ["16", "17", "19", "23", "79", "86", "87"]
+    },
+    {
+      "id": "nouvelle-aquitaine-sud",
+      "nom": "Nouvelle-Aquitaine (sud)",
+      "release": "donnees-nouvelle-aquitaine-sud",
+      "insee": ["24", "33", "40", "47", "64"]
+    },
+    {
+      "id": "auvergne-rhone-alpes",
+      "nom": "Auvergne-Rhône-Alpes",
+      "release": "donnees-auvergne-rhone-alpes",
+      "insee": ["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"]
+    },
+    {
+      "id": "occitanie-ouest",
+      "nom": "Occitanie (ouest)",
+      "release": "donnees-occitanie-ouest",
+      "insee": ["09", "31", "32", "46", "65", "81", "82"]
+    },
+    {
+      "id": "occitanie-est",
+      "nom": "Occitanie (est)",
+      "release": "donnees-occitanie-est",
+      "insee": ["11", "12", "30", "34", "48", "66"]
+    },
+    {
+      "id": "provence-alpes-cote-d-azur",
+      "nom": "Provence-Alpes-Côte d'Azur",
+      "release": "donnees-provence-alpes-cote-d-azur",
+      "insee": ["04", "05", "06", "13", "83", "84"]
+    },
+    {
+      "id": "corse",
+      "nom": "Corse",
+      "release": "donnees-corse",
+      "insee": ["2A", "2B"]
+    }
+  ],
+  "revision": 2
 }

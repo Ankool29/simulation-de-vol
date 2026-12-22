@@ -1,10 +1,12 @@
-# Blocs de contrôle (tools/essai.json) générés sans rien publier : à lancer avant une vague de régions quand preparer_zone.py change.
+# Blocs de contrôle (tools/essai.json) générés sans publier les blocs (planche essai.png dans donnees-france) : à lancer avant une vague de régions quand preparer_zone.py change.
 name: Essai de blocs
 on:
   workflow_dispatch:
   push:
     paths:
       - "tools/essai.json"
+permissions:
+  contents: write
 jobs:
   essai:
     runs-on: ubuntu-latest
@@ -13,7 +15,6 @@ jobs:
       - run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
           python tools/france.py essai 2>&1 | grep -v "^tuile"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: essai
-          path: data/essai.png
+          gh release upload donnees-france data/essai.png --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
