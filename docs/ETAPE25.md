@@ -1,4 +1,4 @@
-# Étape 25 — Pilotage plus vivant (à valider)
+# Étape 25 — Pilotage plus vivant (terminée)
 
 ## Contenu
 - **Niveaux d'aide** (menu « Pilotage : Facile / Normal / Réaliste », gardé d'une partie à l'autre) :
