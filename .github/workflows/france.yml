@@ -65,6 +65,7 @@ jobs:
             [ -d "$d" ] || continue
             for f in "$d"*.zip; do gh release upload "$(basename "$d")" "$f" --clobber; done
           done
+          true
   pieces:
     needs: [plan, blocs]
     if: always() && needs.plan.result == 'success'

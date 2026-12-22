@@ -70,9 +70,8 @@ func preparer(index: Dictionary, cx: float, cy: float) -> void:
 	_mer = MeshInstance3D.new()
 	var plan := PlaneMesh.new()
 	plan.size = Vector2(240000, 240000)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color8(44, 64, 86)  # couleur mer de la carte du sol
-	mat.roughness = 1.0
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/mer_plate.gdshader")
 	plan.material = mat
 	_mer.mesh = plan
 	_mer.position.y = -4.0

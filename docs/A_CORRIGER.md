@@ -56,3 +56,4 @@
 - Phares, ferries et bateaux : Bretagne seulement (donnees/mer.json).
 - Repères du carnet de route : seulement ceux des tuiles déjà chargées (une route longue vers une région pas encore survolée en a moins).
 - Voies de circulation OSM : Bretagne, Normandie et Pays de la Loire seulement.
+- Corrigé : mer « trouée » loin des côtes (mer plate terne à côté du reflet du soleil des blocs) : même teinte et même reflet ; fond de carte en mer hors des tuiles (au lieu d'un rectangle gris).
