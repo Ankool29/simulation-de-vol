@@ -228,7 +228,7 @@ func _ajouter_construits() -> void:
 		_taches.erase(cle)
 		_demandes.erase(cle)
 		for n in c[1].get_children():
-			if n is Decor:
+			if n is Decor or n is Trafic or n is Routes:  # gros paquets de nœuds (arbres, bâtiments, voitures, lampadaires)
 				for e in n.get_children():
 					n.remove_child(e)
 					_a_attacher.append([n, e])
