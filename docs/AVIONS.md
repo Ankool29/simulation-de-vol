@@ -35,6 +35,18 @@ Les IO-470 correspondent aux 310 « nez court » (G à Q, 1962-1974), avec rése
 | Surface alaire | 16,6 m² | ≈ |
 Silhouette : aile basse, nacelles moteurs longues qui dépassent derrière l'aile, réservoirs de bout d'aile en fuseau relevés vers le haut, dérive en flèche, train rentrant dans les nacelles (principales vers l'intérieur) et dans le nez.
 
+## Robin DR400/180 (modèle Blender, pas encore dans le jeu)
+Fichiers : `tools/modeles/dr400/` (`dr400.py` reconstruit `dr400.blend` et `dr400.glb` : `pip install bpy` puis `python3 dr400.py`). Dossier ignoré par Godot (`.gdignore`) : copier le `.glb` ailleurs pour le brancher.
+| Mesure | Réel | Modèle |
+|---|---|---|
+| Envergure / longueur / hauteur | 8,72 / 6,96 / 2,23 m | 8,72 / 6,95 / 2,21 m |
+| Voie / empattement | 2,58 / 1,65 m | 2,48 / 1,55 m (contacts JSBSim) |
+| Hélice | 1,93 m | 1,93 m |
+- 6 206 triangles (172 : 5 926). Origine au CG à vide, sol à y = -0,93, avant = -Z.
+- Pièces mobiles, repos à rotation nulle : `volet_g/d`, `aileron_g/d`, `profondeur` (monobloc) en `rotation.x` ; `direction` en `rotation.y` ; `helice` en `rotation.z`. Volets réels : 15° et 60° (30° au plus dans `animer()` aujourd'hui).
+- Matières : `base`, `bande`, `bande2` (livrées), `vitre`, `sombre`, `metal`, `pale`, feux.
+- À faire : cockpit, disque d'hélice, immatriculation. Corde au saumon (1,18 m) calculée pour retrouver 14,2 m², à confirmer sur un plan.
+
 ## Sources
 - Fiche de certification EASA / CAA du 172 (envergure 10,998 m, longueur 8,205 m, hélice 75 in).
 - AOPA, Plane & Pilot, dimensions.com (172 : 8,28 m, 11 m, 2,72 m, empennage 3,4 m, voie 2,54 m) ; Cessna (empattement 65 in).
