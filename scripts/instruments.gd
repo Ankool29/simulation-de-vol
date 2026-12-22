@@ -16,6 +16,17 @@ var avion: Avion
 var police: Font
 
 
+## Texte qui tient dans largeur : police réduite jusqu'à 13, puis coupé avec « … ». Renvoie [texte, taille].
+static func ajuste(police: Font, t: String, taille: int, largeur: float) -> Array:
+	if largeur <= 0.0:
+		return [t, taille]
+	while taille > 13 and police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > largeur:
+		taille -= 1
+	while t.length() > 2 and police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x > largeur:
+		t = t.substr(0, t.length() - 2) + "…"
+	return [t, taille]
+
+
 static func police_fixe() -> Font:
 	var f := SystemFont.new()
 	f.font_names = PackedStringArray(["monospace", "Droid Sans Mono", "DejaVu Sans Mono", "Courier New"])
@@ -91,7 +102,8 @@ func _bande_vitesse(p: Vector2, l: float, v: float, au_sol: bool) -> void:
 
 
 func _texte(p: Vector2, t: String, taille: int, couleur: Color) -> void:
-	draw_string(police, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
+	var a := Instruments.ajuste(police, t, taille, size.x - p.x - 10.0)
+	draw_string(police, p, a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, a[1], couleur)
 
 
 func _milliers(v: int) -> String:

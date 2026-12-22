@@ -553,7 +553,7 @@ func _draw() -> void:
 			if y > size.y - 60:
 				break
 			_cadre(Rect2(x, y, l, 64))
-			_texte(Vector2(x + 14, y + 28), "%s  %s" % ["★".repeat(int(h.etoiles)) + "☆".repeat(3 - int(h.etoiles)), h.titre], 20, TEXTE)
+			_texte(Vector2(x + 14, y + 28), "%s  %s" % ["★".repeat(int(h.etoiles)) + "☆".repeat(3 - int(h.etoiles)), h.titre], 20, TEXTE, l - 130)
 			_texte(Vector2(x + 14, y + 54), h.date, 16, PALE)
 			draw_string(_police, Vector2(x, y + 28), "+%d €" % int(h.paie), HORIZONTAL_ALIGNMENT_RIGHT, l - 14, 20, ORANGE)
 			y += 72
@@ -573,7 +573,7 @@ func _draw() -> void:
 			var r := Rect2(x, y, l, 104)
 			_cartes.append(r)
 			_cadre(r)
-			_texte(Vector2(x + 14, y + 34), m.titre, 22, TEXTE)
+			_texte(Vector2(x + 14, y + 34), m.titre, 22, TEXTE, l - 150)
 			draw_string(_police, Vector2(x, y + 34), "%d €" % m.paie, HORIZONTAL_ALIGNMENT_RIGHT, l - 14, 22, ORANGE)
 			_texte(Vector2(x + 14, y + 64), m.motif, 18, PALE)
 			_texte(Vector2(x + 14, y + 92), "%d km · %s · délai %d min · %s" % [roundi(m.km), m.dest.oaci, m.delai_min, _difficulte(m)], 18, VERT)
@@ -599,8 +599,9 @@ func _cadre(r: Rect2) -> void:
 	draw_rect(r, BORD, false, 2.0)
 
 
-func _texte(p: Vector2, t: String, taille: int, c: Color) -> void:
-	draw_string(_police, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, c)
+func _texte(p: Vector2, t: String, taille: int, c: Color, largeur := -1.0) -> void:
+	var a := Instruments.ajuste(_police, t, taille, largeur if largeur > 0.0 else size.x - p.x - 28.0)
+	draw_string(_police, p, a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, a[1], c)
 
 
 ## Mission en cours pour une sauvegarde (aérodrome par son code, repère en tableau).

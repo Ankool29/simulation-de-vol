@@ -101,4 +101,5 @@ func _draw() -> void:
 
 
 func _texte(p: Vector2, t: String, taille: int, c: Color) -> void:
-	draw_string(_police, p, t, HORIZONTAL_ALIGNMENT_LEFT, size.x - p.x - 20, taille, c)
+	var a := Instruments.ajuste(_police, t, taille, size.x - p.x - 24.0)
+	draw_string(_police, p, a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, a[1], c)

@@ -402,7 +402,8 @@ func _barre() -> void:
 		draw_rect(b, BORD, false, 2.0)
 		var t: String = {"fermer": "Fermer", "centrer": "Centrer", "effacer": "Effacer" if creation else "Effacer la route",
 			"creer": "Créer un vol", "retirer": "Retirer la dernière", "valider": "Valider"}[nom]
-		draw_string(_police, b.position + Vector2(0, b.size.y / 2 + 8), t, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 21, TEXTE)
+		var a := Instruments.ajuste(_police, t, 21, b.size.x - 12.0)
+		draw_string(_police, b.position + Vector2(0, b.size.y / 2 + 8), a[0], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, a[1], TEXTE)
 	var info := texte_destination(avion.get("mesures").vitesse_kt if avion and avion.get("mesures") else 0.0)
 	if creation:
 		info = "Touchez un aérodrome ou un point du sol : étape %d" % maxi(route.points.size(), 1)
@@ -410,7 +411,8 @@ func _barre() -> void:
 		info = "Touchez un aérodrome (route directe) ou « Créer un vol »"
 	var y := 84.0 if size.x < 1000 else 14.0  # écran étroit : sous les boutons
 	draw_rect(Rect2(14, y, minf(760, size.x - 28), 56), FOND)
-	draw_string(_police, Vector2(28, y + 36), info, HORIZONTAL_ALIGNMENT_LEFT, minf(740, size.x - 56), 21, TEXTE)
+	var a := Instruments.ajuste(_police, info, 21, minf(740, size.x - 56))
+	draw_string(_police, Vector2(28, y + 36), a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, a[1], TEXTE)
 
 
 ## Légende des symboles (plein écran, en bas à gauche).

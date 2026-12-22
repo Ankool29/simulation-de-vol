@@ -76,7 +76,7 @@ func _draw() -> void:
 	var x := (size.x - l) / 2
 	_fermer = Rect2(x + l - 160, 14, 160, 56)
 	_cadre(Rect2(x, 14, l - 170, 56))
-	draw_string(_police, Vector2(x + 14, 50), _titre, HORIZONTAL_ALIGNMENT_LEFT, l - 190, 22, ORANGE)
+	draw_string(_police, Vector2(x + 14, 50), Instruments.ajuste(_police, _titre, 22, l - 190)[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Instruments.ajuste(_police, _titre, 22, l - 190)[1], ORANGE)
 	_cadre(_fermer)
 	draw_string(_police, _fermer.position + Vector2(0, 36), "Fermer", HORIZONTAL_ALIGNMENT_CENTER, 160, 21, TEXTE)
 	_cases.clear()
@@ -86,8 +86,8 @@ func _draw() -> void:
 		_cases.append(r if y > 70.0 else Rect2())
 		if y > 70.0 and y < size.y:
 			_cadre(r)
-			draw_string(_police, Vector2(x + 14, y + 32), ligne[0], HORIZONTAL_ALIGNMENT_LEFT, l - 28, 21, TEXTE)
-			draw_string(_police, Vector2(x + 14, y + 60), ligne[1], HORIZONTAL_ALIGNMENT_LEFT, l - 28, 17, PALE)
+			draw_string(_police, Vector2(x + 14, y + 32), Instruments.ajuste(_police, ligne[0], 21, l - 28)[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Instruments.ajuste(_police, ligne[0], 21, l - 28)[1], TEXTE)
+			draw_string(_police, Vector2(x + 14, y + 60), Instruments.ajuste(_police, ligne[1], 17, l - 28)[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Instruments.ajuste(_police, ligne[1], 17, l - 28)[1], PALE)
 		y += 84.0
 
 

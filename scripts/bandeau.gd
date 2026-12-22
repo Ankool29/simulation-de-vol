@@ -59,7 +59,7 @@ func _draw() -> void:
 		var haut := 104.0 if not m.is_empty() else 70.0
 		_cadre(Rect2(x, y, l, haut))
 		var titre: String = m.titre if not m.is_empty() else "Vers %s" % (fin.ad.nom if not fin.ad.is_empty() else fin.nom)
-		_texte(Vector2(x + 16, y + 30), titre, 21, TEXTE)
+		_texte(Vector2(x + 16, y + 30), titre, 21, TEXTE, l - (32 if not m.is_empty() else 230))
 		var vitesse: float = avion.mesures.vitesse_kt
 		var minutes := km / (vitesse * 1.852) * 60.0 if vitesse > 20.0 else -1.0
 		var suite := "→ %s · %.1f NM · cap %03d° · %d ft" % [e.nom, nm, roundi(carte.route.cap_vers(pos, e.p)) % 360, roundi(e.alt_ft / 100.0) * 100]
@@ -138,8 +138,9 @@ func _cadre(r: Rect2) -> void:
 	draw_rect(r, BORD, false, 2.0)
 
 
-func _texte(p: Vector2, t: String, taille: int, c: Color) -> void:
-	draw_string(_police, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, c)
+func _texte(p: Vector2, t: String, taille: int, c: Color, largeur := -1.0) -> void:
+	var a := Instruments.ajuste(_police, t, taille, largeur if largeur > 0.0 else size.x - p.x - 30.0)
+	draw_string(_police, p, a[0], HORIZONTAL_ALIGNMENT_LEFT, -1, a[1], c)
 
 
 func _droite(p: Vector2, largeur: float, t: String, taille: int, c: Color) -> void:

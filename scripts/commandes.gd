@@ -231,7 +231,8 @@ func _draw() -> void:
 			"fermer_menu": "Fermer", "carnet": "Carnet de route", "carnet_vol": "Carnet de vol", "etiquette": "Étiquette décor " + ("oui" if etiquette else "non"),
 			"pilotage": "Pilotage " + pilotage, "son": "Son " + ("oui" if son else "non"), "vibration": "Vibrations " + ("oui" if vibration else "non"), "livree": "Livrée", "sauver": "Sauvegarder", "reprendre": "Reprendre", "avion": "Changer d'avion",
 			"train": "Train " + ("sorti" if avion and avion.commandes.train > 0.5 else "rentré")}[nom]
-		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), texte, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 21, texte_c)
+		var a := Instruments.ajuste(police, texte, 21, r.size.x - 12.0)
+		draw_string(police, r.position + Vector2(0, r.size.y / 2 + 8), a[0], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, a[1], texte_c)
 	if mode_libre or menu_ouvert:
 		return
 	draw_circle(_manche_centre, _manche_rayon + 20, fond)
