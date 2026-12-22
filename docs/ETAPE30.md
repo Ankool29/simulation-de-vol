@@ -1,4 +1,4 @@
-# Étape 30 — Pistes bien visibles (à valider)
+# Étape 30 — Pistes bien visibles (validée)
 
 But : repérer une piste de loin et la lire de près, comme sur une vraie approche à vue.
 

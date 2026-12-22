@@ -34,8 +34,9 @@ func construire(terrain: Carte, ad: Dictionary) -> void:
 		var pts: Array = v.p.map(jeu)
 		if pts[0].distance_to(ici) > 4000.0:
 			continue
-		_ruban(st, terrain, pts, float(v.l), 0.22, Color(0.3, 0.3, 0.32))
-		_ruban(st, terrain, pts, 0.5, 0.26, Color(0.85, 0.7, 0.2))  # axe jaune
+		_ruban(st, terrain, pts, float(v.l), 0.42, Color(0.3, 0.3, 0.32))  # au-dessus de la bande tondue de la piste
+		_ruban(st, terrain, pts, 1.0, 0.46, Color(0.85, 0.7, 0.2))  # axe jaune
+		_arrets(st, terrain, pts, ad, float(v.l))
 		var reste := 0.0
 		for k in pts.size() - 1:
 			var a: Vector2 = pts[k]
@@ -61,7 +62,7 @@ func construire(terrain: Carte, ad: Dictionary) -> void:
 			var q := poly[i]
 			st.set_color(Color(0.36, 0.36, 0.38))
 			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(q.x, terrain.hauteur_lisse(Vector3(q.x, 0, q.y)) + 0.18, q.y))
+			st.add_vertex(Vector3(q.x, terrain.hauteur_lisse(Vector3(q.x, 0, q.y)) + 0.38, q.y))
 		var r := Rect2(poly[0], Vector2.ZERO)
 		for q in poly:
 			r = r.expand(q)
@@ -97,6 +98,26 @@ func _process(_delta: float) -> void:
 	var d := deg_to_rad(float(vent.dir))
 	var gonfle := clampf(float(vent.kt) / 15.0, 0.0, 1.0)
 	_pivot.basis = Basis(Vector3.UP, -d) * Basis(Vector3.RIGHT, deg_to_rad(lerpf(80.0, 5.0, gonfle)))
+
+
+## Marque d'arrêt (double trait jaune en travers) là où la voie entre dans la bande de la piste.
+func _arrets(st: SurfaceTool, terrain: Carte, pts: Array, ad: Dictionary, l: float) -> void:
+	for p in ad.pistes:
+		var a := Geo.vers_jeu(p.a[0], p.a[1], terrain.centre_x, terrain.centre_y)
+		var b := Geo.vers_jeu(p.b[0], p.b[1], terrain.centre_x, terrain.centre_y)
+		var limite := float(p.largeur_m) / 2 + (45.0 if float(p.longueur_m) >= 1200.0 else 25.0)
+		var dist := func(q: Vector2) -> float: return q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b))
+		for k in pts.size() - 1:
+			var d0: float = dist.call(pts[k])
+			var d1: float = dist.call(pts[k + 1])
+			if (d0 - limite) * (d1 - limite) >= 0.0:
+				continue
+			var u: Vector2 = (pts[k + 1] - pts[k]).normalized()
+			var c: Vector2 = pts[k].lerp(pts[k + 1], (d0 - limite) / (d0 - d1))
+			var dehors := -u if d1 < d0 else u
+			for e in [0.0, 1.6]:
+				var m: Vector2 = c + dehors * e
+				_ruban(st, terrain, [m - u.orthogonal() * l / 2, m + u.orthogonal() * l / 2], 0.6, 0.47, Color(0.85, 0.7, 0.2))
 
 
 ## Bande au sol le long d'une polyligne (voie de circulation, axe jaune).

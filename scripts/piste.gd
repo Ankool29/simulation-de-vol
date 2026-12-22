@@ -17,27 +17,42 @@ func construire(terrain: Carte, p: Dictionary) -> void:
 	var axe := (bout - seuil) / longueur  # x est, y = z du jeu (sud)
 	var travers := Vector2(-axe.y, axe.x)  # vers la droite
 	var largeur := float(p.largeur_m)
-	var segments := ceili(longueur / 40.0)
+	var revetue: bool = p.get("revetue", true)
+	var bande := 60.0 if longueur >= 1200.0 else 30.0  # bande tondue de chaque côté
+	var prolong := 60.0 if revetue and longueur >= 1500.0 else 30.0
+	# en travers : bande sur le relief (sous les voies de circulation), piste plane à la hauteur de l'axe
+	var travers_x := [-bande, 0.0, 0.0, largeur, largeur, largeur + bande]
+	var sur_piste := [false, false, true, true, false, false]
+	var segments := ceili((longueur + 2.0 * prolong) / 40.0)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var precedent := []
 	for k in segments + 1:
-		var s := longueur * k / segments
+		var s := -prolong + (longueur + 2.0 * prolong) * k / segments
 		var c := seuil + axe * s
-		var y := terrain.hauteur_lisse(Vector3(c.x, 0, c.y)) + 0.3
-		var g := c - travers * largeur / 2
-		var d := c + travers * largeur / 2
-		var ligne := [[Vector3(g.x, y, g.y), Vector2(0, s)], [Vector3(d.x, y, d.y), Vector2(1, s)]]
+		var y := terrain.hauteur_lisse(Vector3(c.x, 0, c.y)) + 0.5
+		var ligne := []
+		for i in 6:
+			var q: Vector2 = c + travers * (travers_x[i] - largeur / 2)
+			var h := y if sur_piste[i] else terrain.hauteur_lisse(Vector3(q.x, 0, q.y)) + 0.15
+			ligne.append([Vector3(q.x, h, q.y), Vector2(travers_x[i], s)])
 		if precedent:
-			for q in [precedent[0], precedent[1], ligne[1], precedent[0], ligne[1], ligne[0]]:
-				st.set_uv(q[1])
-				st.set_normal(Vector3.UP)
-				st.add_vertex(q[0])
+			for i in 5:
+				for q in [precedent[i], ligne[i + 1], precedent[i + 1], precedent[i], ligne[i], ligne[i + 1]]:  # face vers le haut
+					st.set_uv(q[1])
+					st.set_normal(Vector3.UP)
+					st.add_vertex(q[0])
 		precedent = ligne
 	var mat := ShaderMaterial.new()
 	mat.shader = MARQUAGES
 	mat.set_shader_parameter("longueur", longueur)
 	mat.set_shader_parameter("largeur", largeur)
+	mat.set_shader_parameter("revetue", revetue)
+	mat.set_shader_parameter("chevrons", prolong >= 60.0)
+	var noms: Array = p.get("noms", [])
+	if noms.size() == 2:
+		mat.set_shader_parameter("num_a", Piste._numero(str(noms[0])))
+		mat.set_shader_parameter("num_b", Piste._numero(str(noms[1])))
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
@@ -106,6 +121,15 @@ func _process(_delta: float) -> void:
 		var mm: MultiMesh = p[0].multimesh
 		for i in 4:
 			mm.set_instance_color(i, Color(1, 1, 0.95) if angle > [3.5, 3.17, 2.83, 2.5][i] else Color(1, 0.15, 0.1))
+
+
+## « 07 », « 13L » -> Vector3i(chiffre, chiffre, lettre 10 L / 11 R / 12 C ou -1) ; -1 partout si illisible.
+static func _numero(nom: String) -> Vector3i:
+	var chiffres := nom.left(2)
+	if not chiffres.is_valid_int():
+		return Vector3i(-1, -1, -1)
+	var lettre := {"L": 10, "R": 11, "C": 12}.get(nom.substr(2, 1), -1) as int
+	return Vector3i(int(chiffres[0]), int(chiffres[1]), lettre)
 
 
 ## MultiMesh de points lumineux (taille fixe à l'écran) ; feux = [[Vector2 position, Color], ...].

@@ -58,3 +58,8 @@
 - Voies de circulation OSM : Bretagne, Normandie et Pays de la Loire seulement.
 - Corrigé : mer « trouée » loin des côtes (mer plate terne à côté du reflet du soleil des blocs) : même teinte et même reflet ; fond de carte en mer hors des tuiles (au lieu d'un rectangle gris).
 - Corrigé : grandes bandes concentriques sur la mer (paliers de couleur sur un dégradé doux) : tramage ordonné (`rendu.tramage`).
+
+## Étape 30
+- Corrigé : la piste dessinée n'a jamais été visible (faces tournées vers le bas, éliminées) ; on ne voyait que la piste peinte sur la carte du sol.
+- Prolongements à chevrons ajoutés sur toutes les pistes revêtues ≥ 1 500 m, sans vérifier la place réelle au bout.
+- Le workflow France sort en échec sur le lot vide quand aucun bloc n'est à préparer (sans conséquence).
