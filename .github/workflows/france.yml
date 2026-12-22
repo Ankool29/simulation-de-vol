@@ -59,6 +59,7 @@ jobs:
       - run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
           python tools/france.py blocs ${{ matrix.lot }} > lot.txt 2>&1 || echo "ÉCHEC du lot" >> lot.txt
+          echo "fin du lot" >> lot.txt  # journal jamais vide (l'envoi d'un fichier vide échoue)
           grep -vE "^tuile|réessai" lot.txt > "journal_lot_${{ matrix.lot }}.txt" || true
           gh release upload donnees-france "journal_lot_${{ matrix.lot }}.txt" --clobber
           for d in data/donnees-*/; do

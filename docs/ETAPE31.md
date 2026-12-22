@@ -1,4 +1,4 @@
-# Étape 31 — Générer toute la France (à valider)
+# Étape 31 — Générer toute la France (validée)
 
 But : toute la France métropolitaine (Corse comprise) jouable, avec le système de l'étape 29.
 

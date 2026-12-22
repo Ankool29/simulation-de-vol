@@ -352,7 +352,7 @@ func _draw() -> void:
 			if r.has_point(p):
 				_symbole(p, q.t)
 	# villes
-	var seuil := 15000 if m_par_px > 150.0 else 3000 if m_par_px > 60.0 else 800 if m_par_px > 25.0 else 0
+	var seuil := 100000 if m_par_px > 600.0 else 40000 if m_par_px > 300.0 else 15000 if m_par_px > 150.0 else 3000 if m_par_px > 60.0 else 800 if m_par_px > 25.0 else 0
 	if plein:
 		for v in _villes:
 			if v.p < seuil:

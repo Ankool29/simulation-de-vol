@@ -1,0 +1,19 @@
+# Blocs de contrôle (tools/essai.json) générés sans rien publier : à lancer avant une vague de régions quand preparer_zone.py change.
+name: Essai de blocs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/essai.json"
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q pyproj mapbox-earcut shapely numpy pillow
+          python tools/france.py essai 2>&1 | grep -v "^tuile"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: essai
+          path: data/essai.png

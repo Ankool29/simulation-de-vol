@@ -51,7 +51,6 @@
 
 ## Étape 29
 - Régions sans données (hors Bretagne, Normandie, Pays de la Loire) : vues comme de la mer en 3D et en gris sur la carte ; leurs aérodromes sont masqués.
-- `preparer_zone.decoder_bil` borne le relief à 1 500 m : à relever avant les Alpes et les Pyrénées (étape 30).
 - Une release GitHub est limitée à 1 000 fichiers : Nouvelle-Aquitaine (~850 blocs) et Occitanie (~730) seront à couper en deux releases.
 - Phares, ferries et bateaux : Bretagne seulement (donnees/mer.json).
 - Repères du carnet de route : seulement ceux des tuiles déjà chargées (une route longue vers une région pas encore survolée en a moins).

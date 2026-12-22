@@ -333,6 +333,11 @@ func _fixer_depart(oaci: String, piste := 0, inverse := false) -> void:
 	_depart_cap = fposmod(float(p.cap) + (180.0 if inverse else 0.0), 360.0)
 	var pos := Geo.vers_jeu(_depart_lat, _depart_lon, _terrain.centre_x, _terrain.centre_y)
 	_depart_pos = Vector3(pos.x, 0, pos.y)
+	var alt := float(_depart.get("altitude_m", _reglages.meteo.altitude_aerodrome_m))  # nuages et brume comptés depuis l'aérodrome (montagne)
+	_env.fog_height = alt - float(_reglages.meteo.altitude_aerodrome_m) + float(_reglages.lumiere.brume_hauteur_m)
+	_nuages.altitude_terrain_m = alt
+	if not _meteo.etat.is_empty():
+		_nuages.construire(_meteo.etat)
 	if _avion:
 		_avion.definir_depart(_depart_lat, _depart_lon, _depart_cap)
 	if _commandes:

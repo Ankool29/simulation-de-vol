@@ -29,25 +29,35 @@ def nombre(v, defaut=0.0):
         return defaut
 
 
+def revetue(r):
+    return any(s in (r["surface"] or "").upper() for s in ("ASP", "CON", "PEM", "BIT"))
+
+
 ports = [a for a in lire("https://davidmegginson.github.io/ourairports-data/airports.csv")
          if a["iso_region"] in REGIONS and a["ident"].startswith("LF") and a["type"] in ("small_airport", "medium_airport", "large_airport")]
 pistes = {}
 for r in lire("https://davidmegginson.github.io/ourairports-data/runways.csv"):
     pistes.setdefault(r["airport_ident"], []).append(r)
-sortie = []
+sortie = []  # pistes sans coordonnées d'extrémités : a et b à None, complétées par OpenStreetMap (aerodromes_osm.py)
 for a in ports:
     liste = []
     for r in pistes.get(a["ident"], []):
-        if r["closed"] == "1" or not r["le_latitude_deg"] or not r["he_latitude_deg"]:
+        if r["closed"] == "1":
+            continue
+        mini = 300 if nombre(a["elevation_ft"]) > 2500 else 500  # altiports : pistes courtes acceptées
+        if not r["le_latitude_deg"] or not r["he_latitude_deg"]:
+            if nombre(r["length_ft"]) * 0.3048 >= mini:
+                liste.append({"noms": [r["le_ident"], r["he_ident"]], "a": None, "b": None, "cap": 0.0, "longueur_m": round(nombre(r["length_ft"]) * 0.3048),
+                              "largeur_m": round(nombre(r["width_ft"], 82) * 0.3048, 1), "revetue": revetue(r)})
             continue
         la, lo, lb, mb = (nombre(r[k]) for k in ("le_latitude_deg", "le_longitude_deg", "he_latitude_deg", "he_longitude_deg"))
         longueur = nombre(r["length_ft"]) * 0.3048 or math.hypot((lb - la) * 111320, (mb - lo) * 111320 * math.cos(math.radians(la)))
-        if longueur < 500:
+        if longueur < mini:
             continue
         cap = nombre(r["le_heading_degT"], math.degrees(math.atan2((mb - lo) * math.cos(math.radians(la)), lb - la)) % 360)
         liste.append({"noms": [r["le_ident"], r["he_ident"]], "a": [la, lo], "b": [lb, mb], "cap": round(cap, 1),
                       "longueur_m": round(longueur), "largeur_m": round(nombre(r["width_ft"], 82) * 0.3048, 1),
-                      "revetue": any(s in (r["surface"] or "").upper() for s in ("ASP", "CON", "PEM", "BIT"))})
+                      "revetue": revetue(r)})
     if liste:
         liste.sort(key=lambda p: -p["longueur_m"])
         sortie.append({"oaci": a["ident"], "nom": NOMS.get(a["ident"], a["municipality"] or a["name"]), "lat": nombre(a["latitude_deg"]), "lon": nombre(a["longitude_deg"]),

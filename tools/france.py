@@ -257,6 +257,22 @@ def apercu():
     print(f"aperçu : {len(pieces)} blocs, {len(tuiles)} tuiles, {len(villes)} villes, france.zip {os.path.getsize('data/france/france.zip') / 1e6:.1f} Mo")
 
 
+def essai():
+    """Blocs de contrôle (tools/essai.json : [[bx, by], ...]) sans rien publier : bilan du relief et planche des sols (data/essai.png)."""
+    zone = json.load(open(os.path.join(os.path.dirname(__file__), "zone_quimper.json")))
+    liste = json.load(open(os.path.join(os.path.dirname(__file__), "essai.json")))
+    planche = Image.new("RGB", (512 * len(liste), 512))
+    for k, (bx, by) in enumerate(liste):
+        x0, _, _, y0 = bbox_bloc(bx, by)
+        pz.preparer({**zone, "nom": f"b_{bx}_{by}", "x0": x0, "y0": y0, "version": CFG["version"]})
+        z = zipfile.ZipFile(f"data/b_{bx}_{by}.zip")
+        relief, sol = piece_bloc(z, CFG["apercu_pts"], 512)
+        planche.paste(sol, (512 * k, 0))
+        nuls = sum(1 for h in relief if h == 0.0)
+        print(f"ESSAI {bx},{by} : {min(relief):.0f} à {max(relief):.0f} m, {100 * nuls // len(relief)} % sans relief", flush=True)
+    planche.save("data/essai.png")
+
+
 if __name__ == "__main__":
     action = sys.argv[1]
     if action == "plan":
@@ -267,3 +283,5 @@ if __name__ == "__main__":
         pieces(sys.argv[2])
     elif action == "apercu":
         apercu()
+    elif action == "essai":
+        essai()

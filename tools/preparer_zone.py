@@ -48,6 +48,8 @@ WMS = "https://data.geopf.fr/wms-r/wms"
 WFS = "https://data.geopf.fr/wfs/ows"
 ORTHO = "ORTHOIMAGERY.ORTHOPHOTOS"
 ALTI = ["ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES", "ELEVATION.ELEVATIONGRIDCOVERAGE"]
+ALTI_MONDE = "ELEVATION.ELEVATIONGRIDCOVERAGE.SRTM3"  # relief hors de France (blocs à cheval sur une frontière)
+NEIGE_M = 2500.0
 
 
 def telecharger(url, essais=5):
@@ -105,7 +107,7 @@ def _wfs(couche, bbox):
         depart += 5000
 
 
-def decoder_bil(brut, n, mini=-80.0, maxi=1500.0):
+def decoder_bil(brut, n, mini=-80.0, maxi=4900.0):
     """float32 -> (altitudes, masque mer). Ordre des octets : celui où apparaît exactement la valeur « pas de
     donnée » d'IGN (-99999), sinon celui qui donne un relief régulier (voisins à moins de 30 m) ; des octets lus
     à l'envers donnent des nombres aléatoires. Hors plage = mer, 0 m."""
@@ -211,6 +213,7 @@ class Zone:
 
 def relief_et_photos(zone, z):
     n, px = zone.n, zone.cfg["ortho_px"]
+    hors_france = 0
     for j in range(zone.nt):
         for i in range(zone.nt):
             gx, hy = zone.x0 + i * zone.tm, zone.y0 - j * zone.tm
@@ -226,11 +229,20 @@ def relief_et_photos(zone, z):
                 except Exception as ex:
                     print(f"  couche {c} refusée : {ex}")
             h, mer = decoder_bil(brut, n * n)  # pas de donnée (mer) -> 0
+            if any(mer):  # sans donnée : mer, ou pays voisin (relief mondial de plus de 10 m, la mer y vaut 0)
+                try:
+                    monde, vide = decoder_bil(wms(ALTI_MONDE, "image/x-bil;bits=32", bb, n, n), n * n)
+                    for q in range(n * n):
+                        if mer[q] and not vide[q] and monde[q] > 10.0:
+                            h[q], mer[q] = monde[q], False
+                            hors_france += 1
+                except Exception as ex:
+                    print(f"  relief mondial refusé : {str(ex)[:200]}")
             zone.alti[(i, j)] = h
             zone.mer[(i, j)] = mer
             z.writestr(f"tuiles/t_{i}_{j}.bin", struct.pack(f"<{n * n}f", *h))
     toutes = [a for h in zone.alti.values() for a in h]
-    print(f"relief : {min(toutes):.0f} à {max(toutes):.0f} m")
+    print(f"relief : {min(toutes):.0f} à {max(toutes):.0f} m, {hors_france} points hors de France")
 
 
 def anneaux(geom):
@@ -576,6 +588,7 @@ PALETTE = {
     "mer": (44, 64, 86), "sport": (96, 126, 70), "estran": (104, 98, 82), "parking": (82, 82, 86), "cimetiere": (86, 96, 76),
     "chemin": (122, 112, 88), "bati": (92, 90, 94), "piste": (62, 62, 66), "rail": (72, 66, 62),
     "ballast": (112, 104, 96), "route3": (138, 134, 124), "route2": (156, 151, 138), "route1": (172, 166, 150),
+    "neige": (222, 228, 236),
 }
 RPG_COULEUR = {1: "ble", 2: "mais", 3: "orge", 4: "cereales", 5: "colza", 6: "colza", 7: "colza",
                8: "cultures", 15: "cultures", 16: "fourrage", 17: "lande", 18: "prairie", 19: "prairie2",
@@ -685,6 +698,13 @@ def sol(zone, z):
             "verger" if ("verger" in n or "vigne" in n) else "feuillus" if ("forêt" in n or "bois" in n or "peupleraie" in n) else None
         if c:
             poly(f.get("geometry"), c)
+    for (i, j), (im, _) in images.items():  # neige en altitude, limite irrégulière (± 60 m)
+        h = zone.alti[(i, j)]
+        if max(h) > NEIGE_M - 60:
+            n = zone.n
+            masque = Image.fromarray(np.asarray(h, np.float32).reshape(n, n)).resize((px, px), Image.BILINEAR)
+            grain = Image.fromarray(np.random.default_rng(i * 7 + j).uniform(-60, 60, (n, n)).astype(np.float32)).resize((px, px), Image.BILINEAR)
+            im.paste(idx["neige"], (0, 0), Image.fromarray(((np.asarray(masque) + np.asarray(grain)) > NEIGE_M).astype(np.uint8) * 255))
     for f in wfs("BDTOPO_V3:haie", zone.bbox):  # bocage : liseré sombre des haies (talus), visible de loin
         ligne(f.get("geometry"), "haie", 2)
     for f in wfs("BDTOPO_V3:surface_hydrographique", zone.bbox):

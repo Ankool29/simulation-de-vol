@@ -16,7 +16,7 @@ var _pivot: Node3D  # manche à air
 static func _donnees() -> Dictionary:
 	if _osm.is_empty():
 		var t := FileAccess.get_file_as_string(CHEMIN_OSM)
-		_osm = JSON.parse_string(t) if t != "" else {"voies": [], "aires": []}
+		_osm = JSON.parse_string(t) if t != "" else {"": {}}
 		_mat = StandardMaterial3D.new()
 		_mat.vertex_color_use_as_albedo = true
 		_mat.roughness = 1.0
@@ -24,7 +24,7 @@ static func _donnees() -> Dictionary:
 
 
 func construire(terrain: Carte, ad: Dictionary) -> void:
-	var osm := Aerodrome._donnees()
+	var osm: Dictionary = Aerodrome._donnees().get(ad.oaci, {"voies": [], "aires": []})
 	var ici := Geo.vers_jeu(ad.lat, ad.lon, terrain.centre_x, terrain.centre_y)
 	var jeu := func(q: Array) -> Vector2: return Geo.vers_jeu(q[0], q[1], terrain.centre_x, terrain.centre_y)
 	var st := SurfaceTool.new()

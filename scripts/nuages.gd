@@ -22,7 +22,7 @@ var _signature := ""  # couches et vent déjà construits (le METAR rafraîchi n
 
 
 func construire(etat: Dictionary) -> void:
-	var signature := "%s|%s|%s|%s" % [etat.couches, etat.visibilite_m, etat.vent_dir, etat.vent_kt]
+	var signature := "%s|%s|%s|%s|%s" % [altitude_terrain_m, etat.couches, etat.visibilite_m, etat.vent_dir, etat.vent_kt]
 	if signature == _signature:
 		return
 	_signature = signature
