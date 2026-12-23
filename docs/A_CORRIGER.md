@@ -62,3 +62,7 @@
 - Corrigé : la piste dessinée n'a jamais été visible (faces tournées vers le bas, éliminées) ; on ne voyait que la piste peinte sur la carte du sol.
 - Prolongements à chevrons ajoutés sur toutes les pistes revêtues ≥ 1 500 m, sans vérifier la place réelle au bout.
 - Le workflow France sort en échec sur le lot vide quand aucun bloc n'est à préparer (sans conséquence).
+
+## Étape 31
+- Paris : blocs très denses (jusqu'à 69 Mo contre ~7 Mo en Bretagne) : fluidité, mémoire et temps de téléchargement à vérifier sur téléphone.
+- Pays voisins : relief présent dans les blocs à cheval sur la frontière, mer plate au-delà.
