@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 16,
+  "apercu_version": 17,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -62,10 +62,7 @@
       "nom": "Bourgogne-Franche-Comté",
       "release": "donnees-bourgogne-franche-comte",
       "insee": ["21", "25", "39", "58", "70", "71", "89", "90"]
-    }
-  ],
-  "a_preparer": ["grand-est", "bourgogne-franche-comte"],
-  "a_venir": [
+    },
     {
       "id": "nouvelle-aquitaine-nord",
       "nom": "Nouvelle-Aquitaine (nord)",
@@ -77,7 +74,10 @@
       "nom": "Nouvelle-Aquitaine (sud)",
       "release": "donnees-nouvelle-aquitaine-sud",
       "insee": ["24", "33", "40", "47", "64"]
-    },
+    }
+  ],
+  "a_preparer": ["nouvelle-aquitaine-nord", "nouvelle-aquitaine-sud"],
+  "a_venir": [
     {
       "id": "auvergne-rhone-alpes",
       "nom": "Auvergne-Rhône-Alpes",
@@ -109,5 +109,5 @@
       "insee": ["2A", "2B"]
     }
   ],
-  "revision": 4
+  "revision": 5
 }
