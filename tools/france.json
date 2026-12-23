@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 15,
+  "apercu_version": 16,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -50,10 +50,7 @@
       "nom": "Centre-Val de Loire",
       "release": "donnees-centre-val-de-loire",
       "insee": ["18", "28", "36", "37", "41", "45"]
-    }
-  ],
-  "a_preparer": ["hauts-de-france", "ile-de-france", "centre-val-de-loire"],
-  "a_venir": [
+    },
     {
       "id": "grand-est",
       "nom": "Grand Est",
@@ -65,7 +62,10 @@
       "nom": "Bourgogne-Franche-Comté",
       "release": "donnees-bourgogne-franche-comte",
       "insee": ["21", "25", "39", "58", "70", "71", "89", "90"]
-    },
+    }
+  ],
+  "a_preparer": ["grand-est", "bourgogne-franche-comte"],
+  "a_venir": [
     {
       "id": "nouvelle-aquitaine-nord",
       "nom": "Nouvelle-Aquitaine (nord)",
@@ -109,5 +109,5 @@
       "insee": ["2A", "2B"]
     }
   ],
-  "revision": 2
+  "revision": 3
 }
