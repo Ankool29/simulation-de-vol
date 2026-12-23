@@ -118,6 +118,12 @@ def piece_bloc(z, n, px):
     return relief, sol
 
 
+def telecharger_public(release, nom, chemin):
+    """Lien public de la release : ne compte pas dans la limite horaire de l'API GitHub (1 000 appels par dépôt)."""
+    url = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'Ankool29/simulation-de-vol')}/releases/download/{release}/{nom}"
+    subprocess.run(["curl", "-sSfL", "--retry", "6", "--retry-delay", "10", "--retry-all-errors", "-o", chemin, url])
+
+
 def pieces(rid):
     """Télécharge les blocs de la région un par un (gh) et garde leur aperçu ; villes de la région (ADMIN EXPRESS)."""
     r = region(rid)
@@ -126,13 +132,13 @@ def pieces(rid):
     carte = {"villes": [], "reperes": [], "axes": []}
     os.makedirs("data/tmp", exist_ok=True)
     with zipfile.ZipFile(f"data/pieces_{rid}.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
-        presents = 0
+        presents, absents = 0, []
         for bx, by in plan_r:
             nom = f"b_{bx}_{by}.zip"
             chemin = f"data/tmp/{nom}"
-            subprocess.run(["gh", "release", "download", r["release"], "-p", nom, "-D", "data/tmp", "--clobber"], capture_output=True)
+            telecharger_public(r["release"], nom, chemin)
             if not os.path.exists(chemin):
-                print(f"bloc {bx},{by} absent de {r['release']}")
+                absents.append(f"{bx},{by}")
                 continue
             presents += 1
             z = zipfile.ZipFile(chemin)
@@ -170,6 +176,8 @@ def pieces(rid):
                 q = shape(f["geometry"]).representative_point()
                 carte["villes"].append({"n": p.get("nom") or p.get("nom_officiel") or "?", "p": int(p.get("population") or 0), "x": round(q.x), "y": round(q.y)})
         sortie.writestr("carte.json", json.dumps(carte, ensure_ascii=False, separators=(",", ":")))
+    if absents:
+        sys.exit(f"ÉCHEC : {len(absents)} blocs absents de {r['release']} : {' '.join(absents[:30])}")
     print(f"{r['nom']} : {presents}/{len(plan_r)} blocs, {len(carte['villes'])} communes, {len(carte['reperes'])} repères, {len(carte['axes'])} axes")
 
 
@@ -206,8 +214,9 @@ def apercu():
     for r in REGIONS:
         chemin = f"data/pieces_{r['id']}.zip"
         if not os.path.exists(chemin):
-            print(f"pièces absentes : {r['nom']}")
-            continue
+            telecharger_public(r["release"], "pieces.zip", chemin)
+        if not os.path.exists(chemin):
+            sys.exit(f"ÉCHEC : pièces absentes, rien n'est publié : {r['nom']}")
         z = zipfile.ZipFile(chemin)
         for nom in z.namelist():
             if nom.startswith("r_"):

@@ -61,10 +61,10 @@ jobs:
           python tools/france.py blocs ${{ matrix.lot }} > lot.txt 2>&1 || echo "ÉCHEC du lot" >> lot.txt
           echo "fin du lot" >> lot.txt  # journal jamais vide (l'envoi d'un fichier vide échoue)
           grep -vE "^tuile|réessai" lot.txt > "journal_lot_${{ matrix.lot }}.txt" || true
-          gh release upload donnees-france "journal_lot_${{ matrix.lot }}.txt" --clobber
+          bash tools/envoyer.sh donnees-france "journal_lot_${{ matrix.lot }}.txt"
           for d in data/donnees-*/; do
             [ -d "$d" ] || continue
-            for f in "$d"*.zip; do gh release upload "$(basename "$d")" "$f" --clobber; done
+            bash tools/envoyer.sh "$(basename "$d")" "$d"*.zip
           done
           true
   pieces:
@@ -85,12 +85,12 @@ jobs:
         run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
           rel=$(python -c "import json;print(next(r['release'] for r in json.load(open('tools/france.json'))['regions'] if r['id']=='${{ matrix.region }}'))")
-          python tools/france.py pieces ${{ matrix.region }} > pieces.txt 2>&1 || echo "ÉCHEC des pièces" >> pieces.txt
+          python tools/france.py pieces ${{ matrix.region }} > pieces.txt 2>&1 || { cat pieces.txt; exit 1; }
           tail -5 pieces.txt
-          mkdir -p sortie && cp "data/pieces_${{ matrix.region }}.zip" sortie/pieces.zip && gh release upload "$rel" sortie/pieces.zip pieces.txt --clobber
+          mkdir -p sortie && cp "data/pieces_${{ matrix.region }}.zip" sortie/pieces.zip && bash tools/envoyer.sh "$rel" sortie/pieces.zip pieces.txt
   apercu:
     needs: pieces
-    if: always()
+    if: always() && needs.pieces.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,9 +100,6 @@ jobs:
           path: data
       - run: |
           pip install -q pyproj mapbox-earcut shapely numpy pillow
-          python -c "import json;[print(r['id'],r['release']) for r in json.load(open('tools/france.json'))['regions']]" > regions.txt
-          while read id rel; do gh release download "$rel" -p pieces.zip -O "data/pieces_$id.zip" --clobber || echo "pièces absentes : $id"; done < regions.txt
-          python tools/france.py apercu > apercu.txt 2>&1 || echo "ÉCHEC de l'aperçu" >> apercu.txt
+          python tools/france.py apercu > apercu.txt 2>&1 || { cat apercu.txt; exit 1; }
           cat apercu.txt
-          gh release upload donnees-france apercu.txt --clobber
-          for f in data/france/*.zip; do gh release upload donnees-france "$f" --clobber; done
+          bash tools/envoyer.sh donnees-france data/france/a_*.zip data/france/france.zip apercu.txt  # l'index en dernier
