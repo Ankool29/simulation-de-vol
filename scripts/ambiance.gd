@@ -29,6 +29,7 @@ var lon := 0.0
 var _env: Environment
 var _ciel: ProceduralSkyMaterial
 var _soleil: DirectionalLight3D
+var _disque: DirectionalLight3D  # soleil dessiné dans le ciel : la lumière du décor, trop faible au crépuscule, en faisait une tache sombre
 var _minuteur := 0.0
 
 
@@ -36,6 +37,11 @@ func preparer(env: Environment, soleil: DirectionalLight3D, latitude: float, lon
 	_env = env
 	_ciel = env.sky.sky_material
 	_soleil = soleil
+	_soleil.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	_disque = DirectionalLight3D.new()
+	_disque.sky_mode = DirectionalLight3D.SKY_MODE_SKY_ONLY
+	_disque.light_angular_distance = _soleil.light_angular_distance
+	_soleil.add_sibling(_disque)
 	lat = latitude
 	lon = longitude
 	_actualiser()
@@ -119,6 +125,13 @@ func _appliquer() -> void:
 	var az := deg_to_rad(azimut)
 	var vers_soleil := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	_soleil.global_basis = Basis.looking_at(-vers_soleil, Vector3.UP if absf(vers_soleil.y) < 0.99 else Vector3.BACK)
+	_disque.visible = elevation > -1.0 and couverture < 0.7
+	if _disque.visible:
+		var bas := clampf(inverse_lerp(12.0, 2.0, elevation), 0.0, 1.0)  # près de l'horizon : plus vif que le ciel
+		_disque.light_color = _soleil.light_color
+		_disque.light_energy = maxf(_soleil.light_energy, lerpf(1.0, 2.0, bas) * (1.0 - 0.6 * couverture))
+		var ed := deg_to_rad(elevation)
+		_disque.global_basis = Basis.looking_at(-Vector3(sin(az) * cos(ed), sin(ed), -cos(az) * cos(ed)), Vector3.UP if absf(sin(ed)) < 0.99 else Vector3.BACK)
 	nuit = clampf(inverse_lerp(3.0, -6.0, elevation), 0.0, 1.0)
 	nuit_globale = nuit
 	RenderingServer.global_shader_parameter_set("nuit", nuit)

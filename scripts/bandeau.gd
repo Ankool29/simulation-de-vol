@@ -96,20 +96,27 @@ func _meteo_ligne(y: float) -> void:
 	var comp := float(e.vent_kt) * cos(deg_to_rad(float(e.vent_dir) - avion.mesures.cap_deg))  # > 0 : vent de face
 	var morceaux := [[ambiance.heure_texte(), ORANGE], [" %d°C " % roundi(e.temperature), TEXTE], [ciel.left(1).to_upper() + ciel.substr(1) + " ", TEXTE],
 		[vent, BLEU], [" %d kt %s" % [absi(roundi(comp)), "face" if comp >= 0 else "arrière"], ROUGE if comp >= 0 else VERT]]
-	if commandes.fps:
-		morceaux.append([" · %d img/s" % Engine.get_frames_per_second(), PALE])
-		if mesures.is_valid():
-			morceaux.append([" · " + mesures.call(), PALE])
 	if donnees.en_attente() > 0:
 		morceaux.append([" · ↓ " + donnees.progression(), PALE])
-	var taille := 19
-	var largeur := 0.0
+	_ligne_centree(y, morceaux, 19)
+	if commandes.fps:  # mesures sur leur propre ligne (trop long en portrait)
+		var perf := "%d img/s" % Engine.get_frames_per_second()
+		if mesures.is_valid():
+			perf += " · " + mesures.call()
+		_ligne_centree(y + 40, [[perf, PALE]], 17)
+
+
+## Cadre centré d'une ligne de morceaux [texte, couleur], police réduite pour tenir dans l'écran.
+func _ligne_centree(y: float, morceaux: Array, taille: int) -> void:
+	var texte := "".join(morceaux.map(func(mo): return mo[0]))
+	var w := _police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+	if w > size.x - 56.0:
+		taille = maxi(11, floori(taille * (size.x - 56.0) / w))
+		w = _police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+	var x := (size.x - w) / 2
+	_cadre(Rect2(x - 14, y, w + 28, 36))
 	for mo in morceaux:
-		largeur += _police.get_string_size(mo[0], HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-	var x := (size.x - largeur) / 2
-	_cadre(Rect2(x - 14, y, largeur + 28, 36))
-	for mo in morceaux:
-		_texte(Vector2(x, y + 25), mo[0], taille, mo[1])
+		draw_string(_police, Vector2(x, y + 25), mo[0], HORIZONTAL_ALIGNMENT_LEFT, -1, taille, mo[1])
 		x += _police.get_string_size(mo[0], HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
 
 

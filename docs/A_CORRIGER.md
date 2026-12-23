@@ -66,3 +66,5 @@
 ## Étape 31
 - Paris : blocs très denses (jusqu'à 69 Mo contre ~7 Mo en Bretagne) : fluidité, mémoire et temps de téléchargement à vérifier sur téléphone.
 - Pays voisins : relief présent dans les blocs à cheval sur la frontière, mer plate au-delà.
+- Corrigé : tache sombre dans le ciel au crépuscule (soleil dessiné avec la faible lumière du décor) : lumière à part pour le disque (`Ambiance._disque`), cachée sous l'horizon.
+- Corrigé : ligne météo coupée en portrait avec les images/s : mesures sur une seconde ligne, police réduite si besoin.
