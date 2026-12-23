@@ -74,7 +74,7 @@
   "donnees": {
     "base_url": "https://github.com/Ankool29/simulation-de-vol/releases/download/",
     "version": 10,
-    "version_apercu": 16
+    "version_apercu": 17
   },
   "lumiere": {
     "ombres": true,
