@@ -57,7 +57,7 @@ func valider(vent_dir: float) -> void:
 	etapes.clear()
 	for k in points.size():
 		var e: Dictionary = points[k].duplicate()
-		e.alt_ft = croisiere_ft
+		e.alt_ft = croisiere_ft if k == 0 else _alt_sure(points[k - 1].p, e.p)
 		e.annonce = ""
 		e.circuit = false
 		etapes.append(e)
@@ -97,10 +97,29 @@ func valider(vent_dir: float) -> void:
 		["Début de finale", seuil - u * 1500.0, "Base : virer à gauche, réduire, volets 10°"],
 	]
 	etapes.pop_back()
+	# relief avant le terrain : rester haut, puis point de descente (3 NM par 1 000 ft à perdre)
+	var avant: Vector2 = etapes[-1].p
+	var entree: Vector2 = circuit[0][1]
+	var sure := _alt_sure(avant, entree)
+	if sure > tdp + 500.0:
+		var d := avant.distance_to(entree)
+		var descente := minf((sure - tdp) / 1000.0 * 3.0 * NM, d)
+		var annonce := "Descendre vers %d ft" % _arrondi(tdp)
+		var p := entree + (avant - entree).normalized() * descente
+		if carte.relief_max(p, entree) * 3.281 > tdp - 500.0:
+			annonce += " en suivant la vallée : relief proche"
+		if d - descente > 2.0 * NM:
+			etapes.append({"nom": "Début de descente", "p": p, "ad": {}, "alt_ft": sure, "annonce": "", "circuit": false})
+		circuit[0][2] = annonce + ", vent arrière piste %s (à gauche)" % nom
 	for c in circuit:
 		etapes.append({"nom": c[0], "p": c[1], "ad": {}, "alt_ft": tdp, "annonce": c[2], "circuit": true})
 	etapes.append({"nom": "%s piste %s" % [ad.nom, nom], "p": seuil, "ad": ad, "alt_ft": tdp - 1000.0,
 		"annonce": "Finale piste %s, cap %03d° : volets 30°, descendre" % [nom, cap_piste], "circuit": true})
+
+
+## Altitude de croisière d'une branche : au moins 1 000 ft au-dessus du relief, arrondie aux 500 ft supérieurs.
+func _alt_sure(a: Vector2, b: Vector2) -> float:
+	return maxf(croisiere_ft, ceilf((carte.relief_max(a, b) * 3.281 + 1000.0) / 500.0) * 500.0)
 
 
 ## Appelé en vol : passe à l'étape suivante à moins de 0,5 NM (ou une fois dépassée) ; renvoie la consigne à annoncer.

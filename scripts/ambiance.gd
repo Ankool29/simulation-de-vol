@@ -36,6 +36,7 @@ var _minuteur := 0.0
 func preparer(env: Environment, soleil: DirectionalLight3D, latitude: float, longitude: float) -> void:
 	_env = env
 	_ciel = env.sky.sky_material
+	_ciel.ground_curve = 1.0  # sous l'horizon, couleur de la brume gardée longtemps (sinon bande sombre au bout du décor, vu de haut)
 	_soleil = soleil
 	_soleil.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_disque = DirectionalLight3D.new()

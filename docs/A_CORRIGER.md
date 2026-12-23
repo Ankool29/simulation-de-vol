@@ -62,8 +62,11 @@
 
 ## Étape 31
 - Paris : blocs très denses (jusqu'à 69 Mo contre ~7 Mo en Bretagne) : fluidité, mémoire et temps de téléchargement à vérifier sur téléphone.
-- Pays voisins : relief présent dans les blocs à cheval sur la frontière, mer plate au-delà.
+- Pays voisins : relief présent sur une partie seulement des blocs à cheval sur la frontière (falaise à 0 m côté espagnol au bloc 82,64), mer plate au-delà. Pic aberrant de 4 900 m au même endroit (bord sans donnée mal interpolé) : fausse montagne, altitude de route trop haute autour.
 - Corrigé : tache sombre dans le ciel au crépuscule (soleil dessiné avec la faible lumière du décor) : lumière à part pour le disque (`Ambiance._disque`), cachée sous l'horizon.
 - Corrigé : ligne météo coupée en portrait avec les images/s : mesures sur une seconde ligne, police réduite si besoin.
 - Corrigé : crash en roulant vers le bas d'un altiport (vitesse verticale comptée sans la pente) : `Avion._vario_sol()`.
 - Altiports : l'avion reste horizontal sur une piste en pente (JSBSim voit un sol plat sous lui) et rebondit un peu en descendant la piste ; messages « Décollage / Toucher » répétés.
+- Corrigé : altitude de croisière fixe (2 500 ft) même en montagne : `Route._alt_sure()` (relief maximal à 1 km de chaque côté + 1 000 ft, `relief_max.bin` dans `france`), point « Début de descente ».
+- Corrigé : bande sombre à l'horizon vu de haut (bas du ciel trop vite sombre : `ground_curve`).
+- À confirmer sur téléphone : pixels noirs isolés sur les forêts lointaines (calcul du reflet des arbres supposé invalide) : reflet retiré, et pixel noir remplacé par son voisin dans `paliers.gdshader`.

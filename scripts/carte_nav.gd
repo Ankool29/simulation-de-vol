@@ -44,6 +44,7 @@ var _b := 10240.0
 var _tb := 4
 var _px := 128
 var _by_min := 0
+var _relief := PackedByteArray()  # relief_max.bin : altitude maximale (int16, m) par carré de 2,56 km, toute la France
 var _tuiles := {}  # Vector2i -> [ImageTexture, Image, coin Vector2] (tuiles d'aperçu chargées)
 var _lues := {}  # Vector2i -> true : villes, repères et axes de la tuile déjà ajoutés (gardés ensuite)
 var _cles_villes := {}
@@ -75,6 +76,7 @@ func preparer(dossier: String, index: Dictionary, centre_x: float, centre_y: flo
 	_image = Image.load_from_file(dossier + "/fond.png")
 	_image.convert(Image.FORMAT_RGB8)
 	_fond = ImageTexture.create_from_image(_image)
+	_relief = FileAccess.get_file_as_bytes(dossier + "/relief_max.bin")
 	var v = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/villes.json"))
 	_ajouter_lieux({"villes": v if v is Array else []})
 	for ad in aerodromes:
@@ -150,6 +152,25 @@ func _tout_voir() -> void:
 	var ecran := get_viewport_rect().size
 	_echelle = minf(ecran.x, ecran.y) / 250000.0  # 250 km
 	_centre = _pos_avion()
+
+
+## Altitude maximale du sol (m) entre a et b, sur ~1 km de chaque côté ; 0 hors de France.
+func relief_max(a: Vector2, b: Vector2) -> float:
+	var cote := _b / 4.0
+	var cols := roundi(_taille.x / cote)
+	var lignes := roundi(_taille.y / cote)
+	if _relief.size() != cols * lignes * 2:
+		return 0.0
+	var travers := (b - a).normalized().orthogonal() * 1000.0
+	var n := ceili(a.distance_to(b) / 1000.0)
+	var m := 0
+	for k in n + 1:
+		var c := a.lerp(b, float(k) / maxi(n, 1))
+		for e in [-1.0, 0.0, 1.0]:
+			var q := Vector2i(((c + travers * e - _coin) / cote).floor())
+			if q.x >= 0 and q.y >= 0 and q.x < cols and q.y < lignes:
+				m = maxi(m, _relief.decode_s16((q.y * cols + q.x) * 2))
+	return float(m)
 
 
 ## Tuile d'aperçu chargée (Carte) : image détaillée du sol, villes, repères et axes.

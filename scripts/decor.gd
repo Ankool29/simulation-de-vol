@@ -174,6 +174,7 @@ static func prechauffer() -> void:
 	mat_feuillage.vertex_color_use_as_albedo = true
 	mat_feuillage.vertex_color_is_srgb = true
 	mat_feuillage.roughness = 1.0
+	mat_feuillage.specular_mode = BaseMaterial3D.SPECULAR_DISABLED  # inutile sur du mat ; calcul instable sur téléphone (pixels noirs)
 	# [modèle simple (loin), modèle détaillé (près)] ; feuillage en surface 0, tronc en surface 1
 	_modeles.arbres = {
 		"feuillu": [d._arbre([[d._sphere(0.5, 0.8, 6, 3), d._en(0.6)]], null, mat_feuillage, mat_tronc),
