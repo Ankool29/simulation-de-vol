@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 17,
+  "apercu_version": 18,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -74,10 +74,7 @@
       "nom": "Nouvelle-Aquitaine (sud)",
       "release": "donnees-nouvelle-aquitaine-sud",
       "insee": ["24", "33", "40", "47", "64"]
-    }
-  ],
-  "a_preparer": ["nouvelle-aquitaine-nord", "nouvelle-aquitaine-sud"],
-  "a_venir": [
+    },
     {
       "id": "auvergne-rhone-alpes",
       "nom": "Auvergne-Rhône-Alpes",
@@ -95,7 +92,10 @@
       "nom": "Occitanie (est)",
       "release": "donnees-occitanie-est",
       "insee": ["11", "12", "30", "34", "48", "66"]
-    },
+    }
+  ],
+  "a_preparer": ["auvergne-rhone-alpes", "occitanie-ouest", "occitanie-est"],
+  "a_venir": [
     {
       "id": "provence-alpes-cote-d-azur",
       "nom": "Provence-Alpes-Côte d'Azur",
@@ -109,5 +109,5 @@
       "insee": ["2A", "2B"]
     }
   ],
-  "revision": 5
+  "revision": 6
 }
