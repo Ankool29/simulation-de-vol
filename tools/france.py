@@ -17,6 +17,7 @@ import subprocess
 import sys
 import zipfile
 
+import numpy as np
 from PIL import Image
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
@@ -237,6 +238,13 @@ def apercu():
     W, H = CFG["bx_max"], CFG["by_max"] - CFG["by_min"]
     pistes = pistes_l93()
     fond = Image.new("RGB", (W * fp, H * fp), MER)  # hors tuiles : mer (comme la mer plate du jeu)
+    relief_max = np.zeros((H * 4, W * 4), "<i2")  # altitude maximale par carré de 2,56 km : altitudes de sécurité du plan de vol
+    pas = (n - 1) // 4
+    for (bx, by), z in pieces.items():
+        h = np.frombuffer(z.read(f"r_{bx}_{by}.bin"), "<f4").reshape(n, n)
+        for j in range(4):
+            for i in range(4):
+                relief_max[(by - CFG["by_min"]) * 4 + j, bx * 4 + i] = int(np.ceil(h[j * pas:(j + 1) * pas + 1, i * pas:(i + 1) * pas + 1].max()))
     for tx, ty in tuiles:
         with zipfile.ZipFile(f"data/france/a_{tx}_{ty}.zip", "w", zipfile.ZIP_DEFLATED) as sortie:
             for by in range(ty * TB, ty * TB + TB):
@@ -260,9 +268,11 @@ def apercu():
         o = io.BytesIO()
         fond.save(o, "PNG")
         sortie.writestr("fond.png", o.getvalue())
+        sortie.writestr("relief_max.bin", relief_max.tobytes())
         sortie.writestr("villes.json", json.dumps(villes, ensure_ascii=False, separators=(",", ":")))
         sortie.writestr("index.json", json.dumps({**plan_f, "version": APERCU_VERSION, "pts": n, "px": px, "fond_px": fp,
                                                   "tuiles": [list(t) for t in tuiles]}, separators=(",", ":")))
+    print(f"relief maximal : {relief_max.max()} m")
     print(f"aperçu : {len(pieces)} blocs, {len(tuiles)} tuiles, {len(villes)} villes, france.zip {os.path.getsize('data/france/france.zip') / 1e6:.1f} Mo")
 
 

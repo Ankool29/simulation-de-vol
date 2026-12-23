@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 19,
+  "apercu_version": 20,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -106,7 +106,7 @@
       "insee": ["2A", "2B"]
     }
   ],
-  "a_preparer": ["provence-alpes-cote-d-azur", "corse"],
+  "a_preparer": [],
   "a_venir": [],
-  "revision": 7
+  "revision": 8
 }
