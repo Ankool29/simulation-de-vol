@@ -1,6 +1,6 @@
 {
   "version": 10,
-  "apercu_version": 18,
+  "apercu_version": 19,
   "x0": 92160,
   "y0": 6881280,
   "bloc_m": 10240,
@@ -92,10 +92,7 @@
       "nom": "Occitanie (est)",
       "release": "donnees-occitanie-est",
       "insee": ["11", "12", "30", "34", "48", "66"]
-    }
-  ],
-  "a_preparer": ["auvergne-rhone-alpes", "occitanie-ouest", "occitanie-est"],
-  "a_venir": [
+    },
     {
       "id": "provence-alpes-cote-d-azur",
       "nom": "Provence-Alpes-Côte d'Azur",
@@ -109,5 +106,7 @@
       "insee": ["2A", "2B"]
     }
   ],
-  "revision": 6
+  "a_preparer": ["provence-alpes-cote-d-azur", "corse"],
+  "a_venir": [],
+  "revision": 7
 }
