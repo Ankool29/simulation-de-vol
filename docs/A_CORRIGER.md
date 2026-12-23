@@ -68,3 +68,5 @@
 - Pays voisins : relief présent dans les blocs à cheval sur la frontière, mer plate au-delà.
 - Corrigé : tache sombre dans le ciel au crépuscule (soleil dessiné avec la faible lumière du décor) : lumière à part pour le disque (`Ambiance._disque`), cachée sous l'horizon.
 - Corrigé : ligne météo coupée en portrait avec les images/s : mesures sur une seconde ligne, police réduite si besoin.
+- Corrigé : crash en roulant vers le bas d'un altiport (vitesse verticale comptée sans la pente) : `Avion._vario_sol()`.
+- Altiports : l'avion reste horizontal sur une piste en pente (JSBSim voit un sol plat sous lui) et rebondit un peu en descendant la piste ; messages « Décollage / Toucher » répétés.

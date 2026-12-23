@@ -386,9 +386,9 @@ func _lire_etat() -> void:
 	var etait_au_sol: bool = mesures.au_sol
 	mesures.au_sol = _fdm.lire("gear/unit[0]/WOW") > 0.5 or _fdm.lire("gear/unit[1]/WOW") > 0.5 or _fdm.lire("gear/unit[2]/WOW") > 0.5
 	if etait_au_sol != mesures.au_sol and _attente_crash <= 0.0 and mesures.vitesse_kt > 30.0:
-		message.emit("Décollage" if not mesures.au_sol else "Toucher des roues, %d ft/min" % roundi(mesures.vario_ftmin))
+		message.emit("Décollage" if not mesures.au_sol else "Toucher des roues, %d ft/min" % roundi(_vario_sol()))
 		if mesures.au_sol:
-			touche.emit(mesures.vario_ftmin)
+			touche.emit(_vario_sol())
 			if bimoteur and mesures.train < 0.9:
 				_attente_crash = 2.0
 				message.emit("Crash : atterrissage train rentré ! Retour au départ…")
@@ -398,12 +398,22 @@ func _lire_etat() -> void:
 		_phare.visible = Ambiance.nuit_globale > 0.3
 
 
+## Vitesse verticale au contact (ft/min), pente du sol déduite si elle descend devant l'avion : rouler vers le bas d'un altiport n'est pas un choc.
+func _vario_sol() -> float:
+	var v := Vector3(_fdm.lire("velocities/v-east-fps"), 0.0, -_fdm.lire("velocities/v-north-fps")) * PIEDS  # m/s
+	if v.length() < 1.0:
+		return mesures.vario_ftmin
+	var d := v.normalized() * 15.0
+	var pente := (_terrain.hauteur_lisse(position + d) - _terrain.hauteur_lisse(position - d)) / 30.0
+	return mesures.vario_ftmin - minf(pente, 0.0) * 1.5 * v.length() / PIEDS * 60.0  # × 1,5 : petites bosses de la pente
+
+
 func _verifier_crash() -> void:
 	var agl: float = mesures.hauteur_sol_ft
 	var phi := absf(rad_to_deg(_fdm.lire("attitude/phi-rad")))
 	var theta := absf(rad_to_deg(_fdm.lire("attitude/theta-rad")))
 	var trop_bas: bool = agl < float(_reglages.hauteur_roues_ft) + 1.0
-	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or mesures.vario_ftmin < (-1100.0 if niveau == 0 else -700.0))):
+	if agl < -3.0 or (trop_bas and (phi > 45.0 or theta > 35.0 or _vario_sol() < (-1100.0 if niveau == 0 else -700.0))):
 		_attente_crash = 2.0
 		message.emit("Crash ! Retour au départ…")
 
