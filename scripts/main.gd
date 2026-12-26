@@ -589,7 +589,7 @@ func _station_proche(p: Vector3, delta: float) -> void:
 	if _minuteur_station > 0.0:
 		return
 	_minuteur_station = 30.0
-	var meilleur := ""
+	var meilleur := {}
 	var dmin := INF
 	for ad in _aerodromes:
 		if not ad.metar:
@@ -598,9 +598,9 @@ func _station_proche(p: Vector3, delta: float) -> void:
 		var d := Vector2(p.x, p.z).distance_to(q)
 		if d < dmin:
 			dmin = d
-			meilleur = ad.oaci
-	if meilleur != "" and meilleur != _meteo.oaci:
-		_meteo.changer_station(meilleur)
+			meilleur = ad
+	if not meilleur.is_empty() and meilleur.oaci != _meteo.oaci:
+		_meteo.changer_station(meilleur.oaci, meilleur.lat, meilleur.lon)
 
 
 func _meteo_changee() -> void:

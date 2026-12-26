@@ -47,6 +47,8 @@ var _by_min := 0
 var _relief := PackedByteArray()  # relief_max.bin : altitude maximale (int16, m) par carré de 2,56 km, toute la France
 var _tuiles := {}  # Vector2i -> [ImageTexture, Image, coin Vector2] (tuiles d'aperçu chargées)
 var _lues := {}  # Vector2i -> true : villes, repères et axes de la tuile déjà ajoutés (gardés ensuite)
+var _voulues := {}  # Vector2i -> true : tuiles demandées ou affichées (lecture en tâche de fond)
+var _taches := []
 var _cles_villes := {}
 var _villes := []
 var _reperes := []
@@ -78,7 +80,7 @@ func preparer(dossier: String, index: Dictionary, centre_x: float, centre_y: flo
 	_fond = ImageTexture.create_from_image(_image)
 	_relief = FileAccess.get_file_as_bytes(dossier + "/relief_max.bin")
 	var v = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/villes.json"))
-	_ajouter_lieux({"villes": v if v is Array else []})
+	_ranger(_lieux({"villes": v if v is Array else []}))
 	for ad in aerodromes:
 		var pistes := []
 		for p in ad.pistes:
@@ -175,6 +177,24 @@ func relief_max(a: Vector2, b: Vector2) -> float:
 
 ## Tuile d'aperçu chargée (Carte) : image détaillée du sol, villes, repères et axes.
 func ajouter_tuile(t: Vector2i, dossier: String) -> void:
+	_voulues[t] = true
+	_taches.append(WorkerThreadPool.add_task(_lire_tuile.bind(t, dossier, not _lues.has(t))))
+	_lues[t] = true
+
+
+func retirer_tuile(t: Vector2i) -> void:
+	_voulues.erase(t)
+	_tuiles.erase(t)
+
+
+func _exit_tree() -> void:
+	for id in _taches:
+		WorkerThreadPool.wait_for_task_completion(id)
+	_taches.clear()
+
+
+## En tâche de fond : image assemblée et lieux de la tuile.
+func _lire_tuile(t: Vector2i, dossier: String, avec_lieux: bool) -> void:
 	var n := _tb * _px
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
 	img.fill(Color8(44, 64, 86))
@@ -185,35 +205,47 @@ func ajouter_tuile(t: Vector2i, dossier: String) -> void:
 				var s := Image.load_from_file(chemin)
 				s.convert(Image.FORMAT_RGB8)
 				img.blit_rect(s, Rect2i(0, 0, _px, _px), Vector2i(i * _px, j * _px))
-	var coin := _coin + Vector2(t.x * _tb, t.y * _tb - _by_min) * _b
-	_tuiles[t] = [ImageTexture.create_from_image(img), img, coin]
-	if not _lues.has(t):
-		_lues[t] = true
-		var c = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/carte.json"))
-		if c is Dictionary:
-			_ajouter_lieux(c)
+	var c = JSON.parse_string(FileAccess.get_file_as_string(dossier + "/carte.json")) if avec_lieux else null
+	_tuile_lue.call_deferred(t, img, _lieux(c if c is Dictionary else {}))
+
+
+func _tuile_lue(t: Vector2i, img: Image, lieux: Array) -> void:
+	for id in _taches.duplicate():
+		if WorkerThreadPool.is_task_completed(id):
+			WorkerThreadPool.wait_for_task_completion(id)
+			_taches.erase(id)
+	_ranger(lieux)
+	if _voulues.has(t):
+		_tuiles[t] = [ImageTexture.create_from_image(img), img, _coin + Vector2(t.x * _tb, t.y * _tb - _by_min) * _b]
 	queue_redraw()
 
 
-func retirer_tuile(t: Vector2i) -> void:
-	_tuiles.erase(t)
-
-
-## Villes, repères, axes en Lambert 93 -> coordonnées du jeu, ajoutés aux tableaux existants (partagés avec Missions).
-func _ajouter_lieux(c: Dictionary) -> void:
+## [villes, repères, axes] de Lambert 93 en coordonnées du jeu (utilisable hors du fil principal).
+func _lieux(c: Dictionary) -> Array:
+	var villes := []
 	for v in c.get("villes", []):
-		var cle := "%s|%d|%d" % [v.n, v.x, v.y]
-		if not _cles_villes.has(cle):
-			_cles_villes[cle] = true
-			_villes.append({"n": v.n, "p": v.p, "x": float(v.x) - centre_x, "z": centre_y - float(v.y)})
-	_villes.sort_custom(func(a, b): return a.p > b.p)
+		villes.append({"n": v.n, "p": v.p, "x": float(v.x) - centre_x, "z": centre_y - float(v.y), "cle": "%s|%d|%d" % [v.n, v.x, v.y]})
+	var reperes := []
 	for q in c.get("reperes", []):
-		_reperes.append({"t": q.t, "x": float(q.x) - centre_x, "z": centre_y - float(q.y)})
+		reperes.append({"t": q.t, "x": float(q.x) - centre_x, "z": centre_y - float(q.y)})
+	var axes := []
 	for ax in c.get("axes", []):
 		var p := []
 		for k in range(0, ax.p.size(), 2):
-			p.append_array([float(ax.p[k]) - centre_x, centre_y - float(ax.p[k + 1])])
-		_axes.append({"t": ax.t, "p": p})
+			p.append(float(ax.p[k]) - centre_x)
+			p.append(centre_y - float(ax.p[k + 1]))
+		axes.append({"t": ax.t, "p": p})
+	return [villes, reperes, axes]
+
+
+## Ajoute aux tableaux existants (partagés avec Missions) ; villes gardées triées par population décroissante.
+func _ranger(lieux: Array) -> void:
+	for v in lieux[0]:
+		if not _cles_villes.has(v.cle):
+			_cles_villes[v.cle] = true
+			_villes.insert(_villes.bsearch_custom(v, func(a, b): return a.p > b.p, false), v)
+	_reperes.append_array(lieux[1])
+	_axes.append_array(lieux[2])
 
 
 ## Eau d'après la carte du sol (tuile chargée, sinon fond national) : couleurs mer/eau de la palette.

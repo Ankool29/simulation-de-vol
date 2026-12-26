@@ -70,3 +70,10 @@
 - Corrigé : altitude de croisière fixe (2 500 ft) même en montagne : `Route._alt_sure()` (relief maximal à 1 km de chaque côté + 1 000 ft, `relief_max.bin` dans `france`), point « Début de descente ».
 - Corrigé : bande sombre à l'horizon vu de haut (bas du ciel trop vite sombre : `ground_curve`).
 - À confirmer sur téléphone : pixels noirs isolés sur les forêts lointaines (calcul du reflet des arbres supposé invalide) : reflet retiré, et pixel noir remplacé par son voisin dans `paliers.gdshader`.
+
+## Étape 32
+- Corrigé : moteur du 172 étouffé en altitude (mélange plein riche) : mélange réglé sur la densité de l'air (`Avion`).
+- Corrigé : téléchargement raté jamais retenté : `Donnees._rate()` (essais espacés de 5 à 120 s, ancienne version gardée s'il y en a une) ; blocage détecté après 20 s sans données.
+- Corrigé : records de rallye liés à l'origine du jeu (clé en Lambert 93 ; les anciens records ne sont pas repris).
+- Corrigé : un phare de plus à chaque changement d'avion ; blocs non affichés gardés en mémoire au rechargement ; météo de secours demandée au départ et non près de l'avion.
+- Corrigé : décompression des archives, image et lieux des tuiles de carte, maillages de l'aperçu : en tâche de fond.

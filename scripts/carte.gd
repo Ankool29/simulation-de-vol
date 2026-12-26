@@ -25,7 +25,8 @@ var _releases := []
 var _tb := 4  # blocs par tuile d'aperçu
 var _tuiles_dispo := {}  # Vector2i -> true (tuiles publiées)
 var _tuiles := {}  # Vector2i -> true (demandée ou chargée)
-var _a_apercu := []  # [cle, relief, image] : maillages d'aperçu à construire (un par image)
+var _a_apercu := []  # [cle, MeshInstance3D] : maillages d'aperçu à poser (un par image), protégé par _verrou
+var _taches_apercu := []
 var _ad_blocs := {}  # Vector2i -> [aérodromes dont le centre est dans le bloc, pistes dont le seuil a est dans le bloc]
 var _mer: MeshInstance3D
 var _pts := 65
@@ -223,7 +224,6 @@ func _liberer_tuile(t: Vector2i) -> void:
 				_apercu_mi[cle].queue_free()
 				_apercu_mi.erase(cle)
 			_apercu_h.erase(cle)
-	_a_apercu = _a_apercu.filter(func(a): return _tuiles.has(Vector2i(floori(float(a[0].x) / _tb), floori(float(a[0].y) / _tb))))
 	tuile_liberee.emit(t)
 
 
@@ -233,6 +233,7 @@ func _tuile_prete(nom: String, dossier: String) -> void:
 	var t := Vector2i(int(m[1]), int(m[2]))
 	if not _tuiles.has(t):
 		return
+	var lot := []
 	for by in range(t.y * _tb, t.y * _tb + _tb):
 		for bx in range(t.x * _tb, t.x * _tb + _tb):
 			var cle := Vector2i(bx, by)
@@ -242,8 +243,19 @@ func _tuile_prete(nom: String, dossier: String) -> void:
 			if h.size() != _pts * _pts:
 				continue
 			_apercu_h[cle] = h
-			_a_apercu.append([cle, h, "%s/s_%d_%d.png" % [dossier, bx, by]])
+			lot.append([cle, h, "%s/s_%d_%d.png" % [dossier, bx, by]])
+	if not lot.is_empty():
+		_taches_apercu.append(WorkerThreadPool.add_task(_construire_apercu.bind(lot)))
 	tuile_chargee.emit(t, dossier)
+
+
+## En tâche de fond : maillages d'une tuile d'aperçu, posés ensuite par _ajouter_construits.
+func _construire_apercu(lot: Array) -> void:
+	for a in lot:
+		var mi := _maille_apercu(a[1], Image.load_from_file(a[2]))
+		_verrou.lock()
+		_a_apercu.append([a[0], mi])
+		_verrou.unlock()
 
 
 func _archive_prete(nom: String, dossier: String) -> void:
@@ -279,10 +291,19 @@ func _distance(cle: Vector2i) -> float:
 ## À la sortie du jeu, attendre la construction en cours (sinon plantage en quittant).
 func _exit_tree() -> void:
 	var debut := Time.get_ticks_msec()
-	for t in _taches.values():
+	for t in _taches.values() + _taches_apercu:
 		while not WorkerThreadPool.is_task_completed(t) and Time.get_ticks_msec() - debut < 5000:
 			OS.delay_msec(10)
 	_taches.clear()
+	_taches_apercu.clear()
+	_verrou.lock()  # nœuds construits mais pas encore dans la scène (rechargement pour un départ lointain)
+	for n in _construits.map(func(c): return c[1]) + _a_apercu.map(func(a): return a[1]) + _a_attacher.slice(_a_attacher_i).map(func(p): return p[1]):
+		if is_instance_valid(n):
+			n.free()
+	_construits.clear()
+	_a_apercu.clear()
+	_a_attacher.clear()
+	_verrou.unlock()
 
 
 ## En tâche de fond : bloc complet hors de la scène (relief, décor, pistes).
@@ -335,9 +356,17 @@ func _attacher() -> void:
 
 func _ajouter_construits() -> void:
 	_attacher()
-	if not _a_apercu.is_empty():  # un maillage d'aperçu par image
-		var a: Array = _a_apercu.pop_front()
-		var mi := _maille_apercu(a[1], Image.load_from_file(a[2]))
+	for id in _taches_apercu.duplicate():
+		if WorkerThreadPool.is_task_completed(id):
+			WorkerThreadPool.wait_for_task_completion(id)
+			_taches_apercu.erase(id)
+	_verrou.lock()
+	var a = _a_apercu.pop_front()  # un maillage d'aperçu par image
+	_verrou.unlock()
+	if a != null and (not _apercu_h.has(a[0]) or _apercu_mi.has(a[0])):  # tuile libérée (ou redemandée) entre-temps
+		a[1].free()
+	elif a != null:
+		var mi: MeshInstance3D = a[1]
 		mi.position = _coin(a[0])
 		mi.visibility_range_end = _portee_apercu
 		mi.visible = not _blocs.has(a[0])

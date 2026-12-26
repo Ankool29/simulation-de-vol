@@ -1,4 +1,4 @@
-# Étape 32 — Code plus solide et avions remodelés (à valider)
+# Étape 32 — Code plus solide et avions remodelés (validée)
 
 But : supprimer les défauts et les à-coups trouvés par l'audit du 26/12/2026, puis refaire les deux avions au niveau du DR400 modélisé sous Blender.
 

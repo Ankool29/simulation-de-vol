@@ -284,6 +284,8 @@ func _physics_process(delta: float) -> void:
 		_fdm.ecrire("fcs/advance-cmd-norm", 1.0)
 		_fdm.ecrire("fcs/advance-cmd-norm[1]", 1.0)
 		_fdm.ecrire("gear/gear-cmd-norm", 1.0 if mesures.au_sol else commandes.train)  # pas de rentrée au sol
+	else:  # mélange appauvri avec l'altitude (fait par le pilote en vrai) : plein riche, le moteur du 172 s'étouffe dès 9 000 ft
+		_fdm.ecrire("fcs/mixture-cmd-norm", clampf(_fdm.lire("atmosphere/rho-slugs_ft3") / 0.0023769 * 1.03, 0.4, 1.0))
 	_fdm.ecrire("fcs/pitch-trim-cmd-norm", commandes.trim)
 	_fdm.ecrire("fcs/left-brake-cmd-norm", freins_g)
 	_fdm.ecrire("fcs/right-brake-cmd-norm", freins_d)
@@ -454,8 +456,10 @@ func _construire_modele() -> void:
 	_feu(derive, Color(1, 1, 1), 0.0)
 	_feu(Vector3(-bout.x, bout.y + 0.04, bout.z + 0.1), Color(1, 1, 1), 1.2)  # flashs
 	_feu(Vector3(bout.x, bout.y + 0.04, bout.z + 0.1), Color(1, 1, 1), 1.2)
+	if _phare:  # changement d'avion
+		_phare.queue_free()
 	var phare := SpotLight3D.new()  # phare d'atterrissage
-	phare.position = Vector3(-1.6, 0.75, -1.2)
+	phare.position = Vector3(0, -0.05, -3.7) if bimoteur else Vector3(-1.6, 0.75, -1.2)
 	phare.rotation_degrees = Vector3(-6, 0, 0)
 	phare.spot_range = 250.0
 	phare.spot_angle = 18.0

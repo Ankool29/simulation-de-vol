@@ -41,8 +41,11 @@ func preparer(code_oaci: String, latitude: float, longitude: float) -> void:
 	_demander()
 
 
-func changer_station(code_oaci: String) -> void:
+## Station proche de l'avion ; sa position sert au secours Open-Meteo.
+func changer_station(code_oaci: String, latitude: float, longitude: float) -> void:
 	oaci = code_oaci
+	lat = latitude
+	lon = longitude
 	if mode == 0:
 		_http.cancel_request()
 		_demander()

@@ -340,8 +340,9 @@ func _longueur(depart: Vector2, points: Array) -> float:
 	return l + prec.distance_to(depart)
 
 
+## Clé du record en Lambert 93 : ne dépend pas de l'origine du jeu, qui change avec le départ.
 func _cle_rallye(points: Array) -> String:
-	return _ici.oaci + ":" + ",".join(points.map(func(q): return "%d_%d" % [int(q[1]) / 100, int(q[2]) / 100]))
+	return _ici.oaci + ":" + ",".join(points.map(func(q): return "%d_%d" % [roundi(centre.x + q[1]) / 100, roundi(centre.y - q[2]) / 100]))
 
 
 ## Point de mer près de p (à moins de r), le long d'une côte ; Vector2.INF si aucun.
