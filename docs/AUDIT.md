@@ -26,3 +26,19 @@
 Mesures au départ de Quimper (4 blocs) : ~3 000 MultiMesh d'arbres (6 000 la nuit avec les feux des voitures), 550 appels de dessin, ~3 millions de triangles dessinés ; en triangles chargés : arbres et bâtiments ≈ 15 M, relief de l'aperçu ≈ 4,8 M (toute la Bretagne en 65² par bloc), relief détaillé ≈ 2,2 M.
 Fait : aperçu en 3 niveaux (65²/33²/17²) et masqué au-delà de 2,5 × la visibilité ; arbres proches allégés (sphères 6×3, troncs 5 faces) et limités à 900 m (au lieu de 1 400) ; arbres lointains regroupés par tuile (16 fois moins de nœuds) ; voitures au-delà de 1,5 km et bateaux au-delà de 8 km animés une image sur 3 / 6 ; mini-carte à 10 Hz ; ligne d'info mise en page seulement si visible ; affichage « Images/s » enrichi (triangles, appels, objets) pour mesurer sur le téléphone.
 Restant possible : regrouper les feux des voitures par bloc (un nœud par morceau de route aujourd'hui), réduire le nombre de bâtiments lointains (glb par tuile déjà regroupés).
+
+# Audit du 26/12/2026 (avant l'étape 32)
+Tout le code du vol, du chargement, de la carte et des missions relu ; mesures faites sur PC, sans écran (compter plus sur téléphone).
+| Constat | Mesure |
+|---|---|
+| 172 plein gaz, mélange plein riche (3 000 / 9 000 / 12 500 ft) | 950 / −176 / −745 ft/min |
+| 172, meilleur mélange essayé (0,85 ou 0,7) à 9 000 / 12 500 ft | 663 / 515 ft/min |
+| 310, plein riche (3 000 / 9 000 / 12 500 ft) | 1 688 / 1 127 / 746 ft/min |
+| Décompression d'un bloc du centre de Paris (320 fichiers, 30 Mo) | 560 ms sur le fil principal |
+| Tuile ajoutée à la carte de navigation (86 tuiles) | 68 ms en moyenne, 449 ms au pire |
+| Maille d'aperçu | 4,2 ms chacune |
+| Son généré | 10 ms par seconde de son : négligeable |
+| Avions : triangles / pièces | 172 : 4 816 / 53 ; 310 : 5 600 / 63 ; DR400 (Blender) : 6 206 / 22 |
+
+Défauts trouvés et plan de correction : `ETAPE32.md`. Toujours valables de l'audit précédent : couplages entre `CarteNav`, `Route` et `Missions`, crash détecté par le texte du message, `main.gd` trop long (807 lignes).
+Rendu de contrôle : si Godot plante avec « Illegal instruction », lancer avec `MESA_SHADER_CACHE_DISABLE=true` (cache de shaders d'une autre machine).
