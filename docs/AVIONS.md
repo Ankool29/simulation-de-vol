@@ -47,6 +47,15 @@ Fichiers : `tools/modeles/dr400/` (`dr400.py` reconstruit `dr400.blend` et `dr40
 - Matières : `base`, `bande`, `bande2` (livrées), `vitre`, `sombre`, `metal`, `pale`, feux.
 - À faire : cockpit, disque d'hélice, immatriculation. Corde au saumon (1,18 m) calculée pour retrouver 14,2 m², à confirmer sur un plan.
 
+## Cessna 172 et 310 refaits sous Blender (étape 32, à valider sur images avant d'entrer dans le jeu)
+`tools/modeles/c172/c172.py`, `tools/modeles/c310/c310.py` (outils partagés : `commun.py`) : `pip install bpy` puis `python3 c172.py` → `.blend` + `.glb`.
+| | Envergure | Longueur | Hauteur | Triangles | Pièces |
+|---|---|---|---|---|---|
+| 172 | 11,01 m | 8,28 m | 2,77 m | 5 558 | 16 |
+| 310 | 11,32 m | 8,92 m | 3,01 m | 6 304 | 24 |
+- Mêmes noms de pièces et de matières que le DR400 ; 310 : `helice_g/d`, `volet_int_g/d` (entre fuselage et nacelle), `train_avant/gauche/droit` (pivot en haut de la jambe).
+- 310 : envergure du plan fixe (5,16 m) à confirmer sur un plan.
+
 ## Sources
 - Fiche de certification EASA / CAA du 172 (envergure 10,998 m, longueur 8,205 m, hélice 75 in).
 - AOPA, Plane & Pilot, dimensions.com (172 : 8,28 m, 11 m, 2,72 m, empennage 3,4 m, voie 2,54 m) ; Cessna (empattement 65 in).
